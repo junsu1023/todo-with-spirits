@@ -211,7 +211,7 @@ private fun CalendarHeader(
                 )
             } else {
                 Image(
-                    painter = painterResource(R.drawable.widgetly_search_24),
+                    painter = painterResource(R.drawable.widgetly_search_26),
                     contentDescription = null,
                     modifier = Modifier.noRippleClickable { onSearchClicked() }
                 )
