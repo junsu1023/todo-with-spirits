@@ -205,7 +205,7 @@ private fun CalendarHeader(
         rightComposable = {
             if (isSearchOpen) {
                 Image(
-                    painter = painterResource(R.drawable.widgetly_cross_24),
+                    painter = painterResource(R.drawable.widgetly_cross_26),
                     contentDescription = null,
                     modifier = Modifier.noRippleClickable { onSearchClosed() }
                 )
