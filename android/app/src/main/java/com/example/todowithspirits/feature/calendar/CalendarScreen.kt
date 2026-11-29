@@ -124,7 +124,7 @@ fun CalendarScreen(
                             onSortSelected = { idx -> onEvent(CalendarEvent.SortOptionSelected(uiState.sortOptions[idx])) },
                             modifier = Modifier
                                 .padding(horizontal = 18.dp)
-                                .padding(top = 28.dp, bottom = 16.dp)
+                                .padding(top = 24.dp, bottom = 16.dp)
                         )
                     }
                 }
