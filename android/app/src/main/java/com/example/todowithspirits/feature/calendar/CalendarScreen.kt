@@ -194,7 +194,7 @@ private fun CalendarHeader(
 ) {
     TopNaviBar(
         modifier = Modifier.padding(horizontal = 17.dp),
-        title = stringResource(R.string.calendar),
+        title = if(isSearchOpen) stringResource(R.string.task_search) else stringResource(R.string.calendar),
         leftComposable = {
             Image(
                 painter = painterResource(R.drawable.widgetly_back_26),

@@ -114,6 +114,7 @@
     <string name="search_title">일정 검색</string>
     <string name="year_format">%d년도</string>
     <string name="search_no_result">검색 결과 없음</string>
+    <string name="task_search">일정 검색</string>
 
     <!-- 홈 화면 위젯 -->
     <string name="widget_today_label">오늘 일정</string>
