@@ -93,7 +93,7 @@ fun AlarmScreen(
         modifier = Modifier
             .fillMaxSize()
             .navigationBarsPadding()
-            .background(SpiritTodoTheme.color.surfaceColor4)
+            .background(SpiritTodoTheme.color.back01)
     ) {
         AlarmHeader(
             onBackClick = { onEvent(AlarmEvent.BackClicked) },
@@ -102,7 +102,7 @@ fun AlarmScreen(
             modifier = Modifier
                 .zIndex(1f)
                 .shadow(headerElevation)
-                .background(SpiritTodoTheme.color.surfaceColor4)
+                .background(SpiritTodoTheme.color.back01)
         )
 
         Column(
