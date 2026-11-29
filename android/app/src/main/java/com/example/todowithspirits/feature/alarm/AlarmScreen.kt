@@ -20,10 +20,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -44,6 +46,9 @@ import com.example.todowithspirits.feature.alarm.viewmodel.AlarmViewModel
 import com.example.todowithspirits.theme.SpiritTodoTheme
 import com.example.todowithspirits.util.ObserveAsEffect
 import com.example.todowithspirits.util.ToastUtil
+import kotlinx.coroutines.flow.first
+
+private val LoadMoreThreshold = 200.dp
 
 @Composable
 fun AlarmRoute(
@@ -89,11 +94,20 @@ fun AlarmScreen(
         label = "alarmHeaderElevation"
     )
 
+    // 끝에서 LoadMoreThreshold 안쪽까지 내려오면 다음 페이지를 요청한다.
+    // 목록이 한 화면을 다 채우지 못해 스크롤할 수 없을 때도 바로 이어서 불러온다.
+    val loadMoreThresholdPx = with(LocalDensity.current) { LoadMoreThreshold.roundToPx() }
+    LaunchedEffect(uiState.hasNext, uiState.notifications.size) {
+        if (!uiState.hasNext) return@LaunchedEffect
+        snapshotFlow { scrollState.value >= scrollState.maxValue - loadMoreThresholdPx }.first { it }
+        onEvent(AlarmEvent.ListEndReached)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .navigationBarsPadding()
-            .background(SpiritTodoTheme.color.surfaceColor4)
+            .background(SpiritTodoTheme.color.back01)
     ) {
         AlarmHeader(
             onBackClick = { onEvent(AlarmEvent.BackClicked) },
@@ -102,7 +116,7 @@ fun AlarmScreen(
             modifier = Modifier
                 .zIndex(1f)
                 .shadow(headerElevation)
-                .background(SpiritTodoTheme.color.surfaceColor4)
+                .background(SpiritTodoTheme.color.back01)
         )
 
         Column(

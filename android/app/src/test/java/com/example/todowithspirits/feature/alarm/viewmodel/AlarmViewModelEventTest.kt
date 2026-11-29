@@ -96,4 +96,40 @@ class AlarmViewModelEventTest {
         advanceUntilIdle()
         assertEquals(0, repository.markAllReadCount)
     }
+
+    @Test fun listEndReachedAppendsNextPageWhenHasNext() = runTest(testDispatcher) {
+        val repository = FakeNotificationRepository(
+            page = NotificationPage(listOf(notification(1, read = true)), nextCursor = "c1", hasNext = true),
+            nextPages = mapOf("c1" to NotificationPage(listOf(notification(2, read = true)), nextCursor = null, hasNext = false))
+        )
+        val viewModel = buildViewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.onEvent(AlarmEvent.ListEndReached)
+        advanceUntilIdle()
+
+        assertEquals(listOf(1L, 2L), viewModel.uiState.value.notifications.map { it.id })
+        assertEquals(false, viewModel.uiState.value.hasNext)
+
+        // 더 불러올 페이지가 없으면 요청하지 않는다.
+        viewModel.onEvent(AlarmEvent.ListEndReached)
+        advanceUntilIdle()
+        assertEquals(listOf("c1"), repository.requestedCursors)
+    }
+
+    @Test fun listEndReachedTwiceWhileLoadingRequestsOnce() = runTest(testDispatcher) {
+        val repository = FakeNotificationRepository(
+            page = NotificationPage(listOf(notification(1, read = true)), nextCursor = "c1", hasNext = true),
+            nextPages = mapOf("c1" to NotificationPage(listOf(notification(2, read = true)), nextCursor = "c2", hasNext = true))
+        )
+        val viewModel = buildViewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.onEvent(AlarmEvent.ListEndReached)
+        viewModel.onEvent(AlarmEvent.ListEndReached)
+        advanceUntilIdle()
+
+        assertEquals(listOf("c1"), repository.requestedCursors)
+        assertEquals(listOf(1L, 2L), viewModel.uiState.value.notifications.map { it.id })
+    }
 }

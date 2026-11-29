@@ -10,6 +10,7 @@ import com.example.todowithspirits.feature.alarm.state.AlarmEffect
 import com.example.todowithspirits.feature.alarm.state.AlarmEvent
 import com.example.todowithspirits.feature.alarm.state.AlarmUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,8 @@ class AlarmViewModel @Inject constructor(
     private val _effect = Channel<AlarmEffect>(Channel.BUFFERED)
     val effect: Flow<AlarmEffect> = _effect.receiveAsFlow()
 
+    private var loadMoreJob: Job? = null
+
     init {
         loadNotifications()
     }
@@ -47,6 +50,7 @@ class AlarmViewModel @Inject constructor(
         when (event) {
             AlarmEvent.BackClicked -> leaveScreen(AlarmEffect.NavigateBack)
             AlarmEvent.SettingClicked -> leaveScreen(AlarmEffect.NavigateToSetting)
+            AlarmEvent.ListEndReached -> loadMore()
         }
     }
 
@@ -76,12 +80,13 @@ class AlarmViewModel @Inject constructor(
         }
     }
 
-    fun loadMore() {
+    // 스크롤 중 화면 전체를 덮지 않도록 로딩 오버레이 없이 불러온다. 요청이 겹쳐 같은 페이지를 두 번 붙이지 않게 막는다.
+    private fun loadMore() {
         val state = _uiState.value
         val cursor = state.nextCursor
-        if (!state.hasNext || cursor == null) return
+        if (!state.hasNext || cursor == null || loadMoreJob?.isActive == true) return
 
-        viewModelScope.launchWithLoading {
+        loadMoreJob = viewModelScope.launch {
             getNotificationsUseCase(cursor = cursor)
                 .onSuccess { page ->
                     Log.d(TAG, "loadMore notifications = $page")
