@@ -3,6 +3,7 @@ package com.example.todowithspirits.feature.bestiary.component
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -91,7 +92,7 @@ fun BestiarySpiritCard(
 
 // 호감도 단계만큼 채운 하트 5개
 @Composable
-private fun AffectionHearts(level: Int) {
+internal fun AffectionHearts(level: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
         repeat(5) { index ->
             Image(

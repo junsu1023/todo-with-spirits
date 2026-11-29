@@ -2,8 +2,10 @@ package com.example.todowithspirits.feature.bestiary.state
 
 import androidx.compose.runtime.Immutable
 import com.example.domain.model.SpiritCollectionItem
+import com.example.todowithspirits.feature.bestiary.model.BestiaryCollection
 import com.example.todowithspirits.feature.bestiary.model.BestiarySortOption
 import com.example.todowithspirits.feature.bestiary.model.BestiaryTab
+import com.example.todowithspirits.feature.bestiary.model.groupByDummyCollection
 
 @Immutable
 data class BestiaryUiState(
@@ -31,4 +33,21 @@ data class BestiaryUiState(
             // 미보유를 앞에 두고, 각 묶음 안에서는 도감 순서를 유지한다.
             BestiarySortOption.UNOWNED -> spirits.sortedBy { it.isOwned }
         }
+
+    // 컬렉션 별 탭. 컬렉션마다 도감 순서로 보여준다.
+    val collectionSections: List<BestiaryCollectionSection>
+        get() = spirits.groupByDummyCollection().map { (collection, items) ->
+            BestiaryCollectionSection(
+                collection = collection,
+                spirits = items,
+                collectedCountText = "(${items.count { it.isOwned }}/${items.size})"
+            )
+        }
 }
+
+@Immutable
+data class BestiaryCollectionSection(
+    val collection: BestiaryCollection,
+    val spirits: List<SpiritCollectionItem>,
+    val collectedCountText: String // 예: (4/5)
+)

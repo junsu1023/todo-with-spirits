@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -31,8 +33,11 @@ import com.example.todowithspirits.R
 import com.example.todowithspirits.component.LoadingOverlay
 import com.example.todowithspirits.component.SortDropdown
 import com.example.todowithspirits.component.TopNaviBar
+import com.example.todowithspirits.feature.bestiary.component.BestiaryCollectionBox
 import com.example.todowithspirits.feature.bestiary.component.BestiarySpiritCard
 import com.example.todowithspirits.feature.bestiary.component.BestiaryTabRow
+import com.example.todowithspirits.feature.bestiary.model.BestiaryTab
+import com.example.todowithspirits.feature.bestiary.state.BestiaryCollectionSection
 import com.example.todowithspirits.feature.bestiary.state.BestiaryEffect
 import com.example.todowithspirits.feature.bestiary.state.BestiaryEvent
 import com.example.todowithspirits.feature.bestiary.state.BestiaryUiState
@@ -96,47 +101,86 @@ fun BestiaryScreen(
                     .padding(top = 6.dp)
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 12.dp)
-                    .padding(start = 18.dp, end = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = uiState.collectedCountText,
-                    color = SpiritTodoTheme.color.font01,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 2.4.sp
+            when (uiState.selectedTab) {
+                BestiaryTab.ALL -> AllSpiritsContent(
+                    uiState = uiState,
+                    onEvent = onEvent,
+                    modifier = Modifier.weight(1f)
                 )
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                SortDropdown(
-                    sortLabel = stringResource(uiState.sortOption.labelRes),
-                    sortLabels = uiState.sortOptions.map { stringResource(it.labelRes) },
-                    onSortSelected = { index ->
-                        onEvent(BestiaryEvent.SortOptionSelected(uiState.sortOptions[index]))
-                    }
+                BestiaryTab.CATEGORY -> CollectionContent(
+                    sections = uiState.collectionSections,
+                    modifier = Modifier.weight(1f)
                 )
-            }
-
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                items(uiState.visibleSpirits, key = { it.speciesId }) { spirit ->
-                    BestiarySpiritCard(spirit = spirit)
-                }
             }
         }
 
         LoadingOverlay(isLoading = isLoading)
+    }
+}
+
+// 전체 탭. 보유 수와 정렬을 위에 두고 전체 정령 종류를 3열 격자로 보여준다.
+@Composable
+private fun AllSpiritsContent(
+    uiState: BestiaryUiState,
+    onEvent: (BestiaryEvent) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp)
+                .padding(start = 18.dp, end = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = uiState.collectedCountText,
+                color = SpiritTodoTheme.color.font01,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 2.4.sp
+            )
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            SortDropdown(
+                sortLabel = stringResource(uiState.sortOption.labelRes),
+                sortLabels = uiState.sortOptions.map { stringResource(it.labelRes) },
+                onSortSelected = { index ->
+                    onEvent(BestiaryEvent.SortOptionSelected(uiState.sortOptions[index]))
+                }
+            )
+        }
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            items(uiState.visibleSpirits, key = { it.speciesId }) { spirit ->
+                BestiarySpiritCard(spirit = spirit)
+            }
+        }
+    }
+}
+
+// 컬렉션 별 탭. 컬렉션마다 박스 하나씩 세로로 쌓는다.
+@Composable
+private fun CollectionContent(
+    sections: List<BestiaryCollectionSection>,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(start = 14.dp, top = 22.dp, end = 14.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        items(sections, key = { it.collection }) { section ->
+            BestiaryCollectionBox(section = section)
+        }
     }
 }
