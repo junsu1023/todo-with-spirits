@@ -55,7 +55,8 @@ fun TaskTitleField(
                     Text(
                         text = stringResource(R.string.task_title_placeholder),
                         style = textStyle.copy(color = SpiritTodoTheme.color.fontGrey),
-                        modifier = Modifier.alpha(if (title.isEmpty()) 1f else 0f)
+                        modifier = Modifier.alpha(if (title.isEmpty()) 1f else 0f),
+                        fontSize = 20.sp
                     )
 
                     innerTextField()

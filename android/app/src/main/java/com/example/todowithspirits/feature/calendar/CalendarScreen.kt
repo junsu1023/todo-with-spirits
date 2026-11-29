@@ -3,6 +3,7 @@ package com.example.todowithspirits.feature.calendar
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -124,7 +126,7 @@ fun CalendarScreen(
                             onSortSelected = { idx -> onEvent(CalendarEvent.SortOptionSelected(uiState.sortOptions[idx])) },
                             modifier = Modifier
                                 .padding(horizontal = 18.dp)
-                                .padding(top = 28.dp, bottom = 16.dp)
+                                .padding(top = 24.dp, bottom = 16.dp)
                         )
                     }
                 }
@@ -155,7 +157,11 @@ fun CalendarScreen(
             }
 
             if (uiState.isSearchOpen) {
-                Column(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(Unit) { detectDragGestures { change, _ -> change.consume() } }
+                ) {
                     SearchPanel(
                         input = uiState.searchInput,
                         recentSearches = uiState.recentSearches,
@@ -194,7 +200,7 @@ private fun CalendarHeader(
 ) {
     TopNaviBar(
         modifier = Modifier.padding(horizontal = 17.dp),
-        title = stringResource(R.string.calendar),
+        title = if(isSearchOpen) stringResource(R.string.task_search) else stringResource(R.string.calendar),
         leftComposable = {
             Image(
                 painter = painterResource(R.drawable.widgetly_back_26),
@@ -205,13 +211,13 @@ private fun CalendarHeader(
         rightComposable = {
             if (isSearchOpen) {
                 Image(
-                    painter = painterResource(R.drawable.widgetly_cross_24),
+                    painter = painterResource(R.drawable.widgetly_cross_26),
                     contentDescription = null,
                     modifier = Modifier.noRippleClickable { onSearchClosed() }
                 )
             } else {
                 Image(
-                    painter = painterResource(R.drawable.widgetly_search_24),
+                    painter = painterResource(R.drawable.widgetly_search_26),
                     contentDescription = null,
                     modifier = Modifier.noRippleClickable { onSearchClicked() }
                 )
@@ -255,7 +261,7 @@ private fun EmptyTaskSection() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 60.dp),
+            .padding(vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(

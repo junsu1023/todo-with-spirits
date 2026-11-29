@@ -141,7 +141,7 @@ fun SettingSwitchItem(
                     Text(
                         text = valueText,
                         fontSize = 16.sp,
-                        color = SpiritTodoTheme.color.fontGrey,
+                        color = SpiritTodoTheme.color.font02,
                         modifier = Modifier.noRippleClickable(onClick = onValueClick)
                     )
 
@@ -209,7 +209,7 @@ fun SettingSelectorItem(
                 ) {
                     Text(
                         text = value,
-                        fontSize = 14.sp,
+                        fontSize = 16.sp,
                         color = SpiritTodoTheme.color.font01,
                         modifier = Modifier.offset(y = (-1).dp)
                     )
@@ -219,7 +219,7 @@ fun SettingSelectorItem(
                     Image(
                         painter = painterResource(R.drawable.widgetly_expand_18),
                         contentDescription = null,
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }

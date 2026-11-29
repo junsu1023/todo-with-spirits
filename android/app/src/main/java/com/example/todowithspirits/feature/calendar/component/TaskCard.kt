@@ -167,7 +167,7 @@ private fun TaskDateTime(
                 append(date.format(KoreanMonthDayWithDayFormatter))
                 if(!isAllDay) endTime?.let { append(" ${it.format(KoreanHourMinuteFormatter)}") }
             },
-            fontSize = 12.sp,
+            fontSize = 14.sp,
             color = SpiritTodoTheme.color.font02,
             modifier = Modifier.padding(start = 26.dp, top = 4.dp)
         )
@@ -191,7 +191,7 @@ private fun TaskButtons(
         CalendarTaskActionButton(
             text = stringResource(R.string.modify),
             fontColor = SpiritTodoTheme.color.font01,
-            borderColor = SpiritTodoTheme.color.stroke01,
+            borderColor = SpiritTodoTheme.color.font01,
             onClick = onEdit,
             modifier = Modifier.weight(1f)
         )
@@ -210,7 +210,7 @@ private fun CalendarTaskActionButton(
         modifier = modifier
             .height(32.dp)
             .background(SpiritTodoTheme.color.white, RoundedCornerShape(6.dp))
-            .border(1.dp, borderColor, RoundedCornerShape(6.dp))
+            .border(0.5.dp, borderColor, RoundedCornerShape(6.dp))
             .noRippleClickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

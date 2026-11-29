@@ -150,7 +150,7 @@ private fun AddHeader(
         title = stringResource(if (isEditMode) R.string.edit_todo else R.string.add_todo),
         leftComposable = {
             Image(
-                painter = painterResource(R.drawable.todo_back1),
+                painter = painterResource(R.drawable.widgetly_back_26),
                 contentDescription = null,
                 modifier = Modifier
                     .size(26.dp)

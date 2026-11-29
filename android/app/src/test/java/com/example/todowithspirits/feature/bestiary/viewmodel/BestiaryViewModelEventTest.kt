@@ -2,6 +2,7 @@ package com.example.todowithspirits.feature.bestiary.viewmodel
 
 import com.example.domain.model.SpiritCollectionItem
 import com.example.domain.usecase.GetSpiritCollectionUseCase
+import com.example.todowithspirits.feature.bestiary.model.BestiaryCollection
 import com.example.todowithspirits.feature.bestiary.model.BestiarySortOption
 import com.example.todowithspirits.feature.bestiary.model.BestiaryTab
 import com.example.todowithspirits.feature.bestiary.state.BestiaryEvent
@@ -57,7 +58,7 @@ class BestiaryViewModelEventTest {
         val viewModel = buildViewModel()
         advanceUntilIdle()
 
-        viewModel.onEvent(BestiaryEvent.SortOptionSelected(BestiarySortOption.BESTIARY))
+        viewModel.onEvent(BestiaryEvent.SortOptionSelected(BestiarySortOption.ACQUIRED))
         viewModel.onEvent(BestiaryEvent.SortOptionSelected(BestiarySortOption.AFFECTION))
 
         assertEquals(listOf(3L, 1L, 4L, 2L), viewModel.uiState.value.visibleSpirits.map { it.speciesId })
@@ -81,5 +82,35 @@ class BestiaryViewModelEventTest {
 
         assertEquals(BestiarySortOption.AFFECTION, viewModel.uiState.value.sortOption)
         assertEquals(listOf(3L, 1L, 4L, 2L), viewModel.uiState.value.visibleSpirits.map { it.speciesId })
+    }
+
+    @Test fun unownedSortPutsUnownedFirstAndKeepsBestiaryOrder() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(BestiaryEvent.SortOptionSelected(BestiarySortOption.UNOWNED))
+
+        assertEquals(listOf(2L, 1L, 3L, 4L), viewModel.uiState.value.visibleSpirits.map { it.speciesId })
+    }
+
+    @Test fun collectedCountTextShowsOwnedOverTotal() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        assertEquals("3/4", viewModel.uiState.value.collectedCountText)
+    }
+
+    @Test fun collectionSectionsGroupSpiritsInBestiaryOrderWithCount() = runTest(testDispatcher) {
+        val viewModel = BestiaryViewModel(
+            GetSpiritCollectionUseCase(FakeSpiritRepository(collection + spirit(5, affectionLevel = 1) + spirit(6, affectionLevel = 0, isOwned = false)))
+        )
+        advanceUntilIdle()
+
+        val sections = viewModel.uiState.value.collectionSections
+
+        assertEquals(listOf(BestiaryCollection.NATURE, BestiaryCollection.SPECIAL), sections.map { it.collection })
+        assertEquals(listOf(1L, 2L, 3L, 4L, 5L), sections[0].spirits.map { it.speciesId })
+        assertEquals("(4/5)", sections[0].collectedCountText)
+        assertEquals("(0/1)", sections[1].collectedCountText)
     }
 }
