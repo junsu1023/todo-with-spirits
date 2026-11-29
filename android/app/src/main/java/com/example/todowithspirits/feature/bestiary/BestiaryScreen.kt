@@ -1,11 +1,12 @@
 package com.example.todowithspirits.feature.bestiary
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -13,13 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,7 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.LoadingOverlay
-import com.example.todowithspirits.component.TaskFilterBar
+import com.example.todowithspirits.component.SortDropdown
 import com.example.todowithspirits.component.TopNaviBar
 import com.example.todowithspirits.feature.bestiary.component.BestiarySpiritCard
 import com.example.todowithspirits.feature.bestiary.component.BestiaryTabRow
@@ -40,9 +40,6 @@ import com.example.todowithspirits.feature.bestiary.viewmodel.BestiaryViewModel
 import com.example.todowithspirits.theme.SpiritTodoTheme
 import com.example.todowithspirits.util.ObserveAsEffect
 import com.example.todowithspirits.util.ToastUtil
-
-private val BestiaryHorizontalMargin = 18.dp
-private val BestiaryBoxShape = RoundedCornerShape(8.dp)
 
 @Composable
 fun BestiaryRoute(
@@ -70,7 +67,6 @@ fun BestiaryRoute(
     )
 }
 
-// 정령도감. 전체 정령 종류를 3열 격자로 보여주고, 아직 못 만난 정령은 발견 전으로 표시한다.
 @Composable
 fun BestiaryScreen(
     uiState: BestiaryUiState,
@@ -95,38 +91,45 @@ fun BestiaryScreen(
                 tabs = uiState.tabs,
                 selectedTab = uiState.selectedTab,
                 onTabSelected = { onEvent(BestiaryEvent.TabSelected(it)) },
-                modifier = Modifier.padding(start = BestiaryHorizontalMargin, top = 8.dp, end = BestiaryHorizontalMargin)
+                modifier = Modifier
+                    .padding(horizontal = 14.dp)
+                    .padding(top = 6.dp)
             )
 
-            TaskFilterBar(
-                checkLabel = stringResource(R.string.show_unowned_only),
-                isChecked = uiState.isUnownedOnly,
-                onCheckToggled = { onEvent(BestiaryEvent.UnownedOnlyToggled) },
-                sortLabel = stringResource(uiState.sortOption.labelRes),
-                sortLabels = uiState.sortOptions.map { stringResource(it.labelRes) },
-                onSortSelected = { index ->
-                    onEvent(BestiaryEvent.SortOptionSelected(uiState.sortOptions[index]))
-                },
-                labelFontSize = 14.sp,
-                checkLabelColor = SpiritTodoTheme.color.systemGrey,
-                sortLabelFontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(horizontal = BestiaryHorizontalMargin, vertical = 16.dp)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp)
+                    .padding(start = 18.dp, end = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = uiState.collectedCountText,
+                    color = SpiritTodoTheme.color.font01,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 2.4.sp
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                SortDropdown(
+                    sortLabel = stringResource(uiState.sortOption.labelRes),
+                    sortLabels = uiState.sortOptions.map { stringResource(it.labelRes) },
+                    onSortSelected = { index ->
+                        onEvent(BestiaryEvent.SortOptionSelected(uiState.sortOptions[index]))
+                    }
+                )
+            }
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
-                // 정령을 받기 전 빈 목록에서도 박스 크기가 바뀌지 않도록 폭을 채운다.
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth()
-                    .padding(start = BestiaryHorizontalMargin, end = BestiaryHorizontalMargin, bottom = 20.dp)
-                    .shadow(4.dp, BestiaryBoxShape)
-                    .background(SpiritTodoTheme.color.white, BestiaryBoxShape)
-                    .border(1.dp, SpiritTodoTheme.color.font02, BestiaryBoxShape)
-                    .clip(BestiaryBoxShape),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 items(uiState.visibleSpirits, key = { it.speciesId }) { spirit ->
                     BestiarySpiritCard(spirit = spirit)

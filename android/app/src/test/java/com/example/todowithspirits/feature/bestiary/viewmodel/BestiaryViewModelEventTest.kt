@@ -57,7 +57,7 @@ class BestiaryViewModelEventTest {
         val viewModel = buildViewModel()
         advanceUntilIdle()
 
-        viewModel.onEvent(BestiaryEvent.SortOptionSelected(BestiarySortOption.BESTIARY))
+        viewModel.onEvent(BestiaryEvent.SortOptionSelected(BestiarySortOption.ACQUIRED))
         viewModel.onEvent(BestiaryEvent.SortOptionSelected(BestiarySortOption.AFFECTION))
 
         assertEquals(listOf(3L, 1L, 4L, 2L), viewModel.uiState.value.visibleSpirits.map { it.speciesId })
@@ -81,5 +81,21 @@ class BestiaryViewModelEventTest {
 
         assertEquals(BestiarySortOption.AFFECTION, viewModel.uiState.value.sortOption)
         assertEquals(listOf(3L, 1L, 4L, 2L), viewModel.uiState.value.visibleSpirits.map { it.speciesId })
+    }
+
+    @Test fun unownedSortPutsUnownedFirstAndKeepsBestiaryOrder() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(BestiaryEvent.SortOptionSelected(BestiarySortOption.UNOWNED))
+
+        assertEquals(listOf(2L, 1L, 3L, 4L), viewModel.uiState.value.visibleSpirits.map { it.speciesId })
+    }
+
+    @Test fun collectedCountTextShowsOwnedOverTotal() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        assertEquals("3/4", viewModel.uiState.value.collectedCountText)
     }
 }
