@@ -104,14 +104,14 @@ fun SpiritsTodoPrimaryButton(
         shape = RoundedCornerShape(6.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
-            disabledContainerColor = SpiritTodoTheme.color.back01,
-            disabledContentColor = SpiritTodoTheme.color.fontGrey
+            contentColor = SpiritTodoTheme.color.white,
+            disabledContainerColor = SpiritTodoTheme.color.fontGrey,
+            disabledContentColor = SpiritTodoTheme.color.white
         )
     ) {
         Text(
             text = text,
-            color = if(enabled) SpiritTodoTheme.color.white else SpiritTodoTheme.color.fontGrey,
-            fontSize = 15.sp
+            fontSize = 18.sp
         )
     }
 }
