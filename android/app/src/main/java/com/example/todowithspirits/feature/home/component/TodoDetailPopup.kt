@@ -17,18 +17,24 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.home.state.HomeTodayTask
@@ -37,6 +43,12 @@ import com.example.todowithspirits.util.KoreanHourMinuteFormatter
 import com.example.todowithspirits.util.KoreanMonthDayWithDayFormatter
 import java.time.LocalDate
 import java.time.LocalTime
+
+private val PopupShape = RoundedCornerShape(8.dp)
+
+// 피그마: 바깥쪽 그림자 y 3, blur 14, 검정 10%
+private val PopupShadowSpace = 20.dp
+private const val PopupShadowAlpha = 0.1f
 
 @Composable
 fun TodoDetailPopup(
@@ -49,12 +61,27 @@ fun TodoDetailPopup(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
+        // 뒤 화면을 어둡게 덮지 않는다.
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { dialogWindow?.setDimAmount(0f) }
+
         // Dialog는 별도 window라 테마의 360dp 기준 스케일이 빠지므로 다시 적용한다.
         SpiritTodoTheme {
             Box(
                 modifier = Modifier
+                    // Dialog window는 내용 크기만큼만 그려서, 그림자가 잘리지 않도록 퍼지는 만큼 여백을 둔다.
+                    .padding(PopupShadowSpace)
                     .width(308.dp)
-                    .background(SpiritTodoTheme.color.white, RoundedCornerShape(8.dp))
+                    .dropShadow(
+                        shape = PopupShape,
+                        shadow = Shadow(
+                            radius = 14.dp,
+                            color = SpiritTodoTheme.color.dimColor.copy(alpha = PopupShadowAlpha),
+                            offset = DpOffset(x = 0.dp, y = 3.dp)
+                        )
+                    )
+                    .background(SpiritTodoTheme.color.white, PopupShape)
+                    .border(1.dp, SpiritTodoTheme.color.stroke01, PopupShape)
             ) {
                 Column(
                     modifier = Modifier
