@@ -98,7 +98,8 @@ fun SearchScreen(
                             .size(26.dp)
                             .noRippleClickable { onEvent(SearchEvent.BackClicked) }
                     )
-                }
+                },
+                modifier = Modifier.padding(horizontal = 17.dp)
             )
 
             // 헤더와 검색창은 같은 흰 배경으로 이어지고, 그 아래로만 그림자가 진다.
