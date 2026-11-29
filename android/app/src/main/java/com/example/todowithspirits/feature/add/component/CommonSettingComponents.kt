@@ -141,7 +141,7 @@ fun SettingSwitchItem(
                     Text(
                         text = valueText,
                         fontSize = 16.sp,
-                        color = SpiritTodoTheme.color.fontGrey,
+                        color = SpiritTodoTheme.color.font02,
                         modifier = Modifier.noRippleClickable(onClick = onValueClick)
                     )
 
