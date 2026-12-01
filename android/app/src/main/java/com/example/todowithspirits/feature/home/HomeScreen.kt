@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -86,12 +87,20 @@ fun HomeScreen(
 ) {
     var todayCardCollapsedHeight by remember { mutableStateOf(98.dp) }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(SpiritTodoTheme.color.back01)
-        ) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(SpiritTodoTheme.color.back01)
+    ) {
+        Image(
+            painter = painterResource(R.drawable.widgetly_background),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.BottomCenter,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        Column(modifier = Modifier.fillMaxSize()) {
             HomeHeader(
                 selectedDate = uiState.selectedDate,
                 onSettingClicked = { onEvent(HomeEvent.SettingClicked) },
@@ -119,6 +128,7 @@ fun HomeScreen(
                         isMenuVisible = uiState.isSpiritMenuVisible,
                         onSpiritClick = { onEvent(HomeEvent.SpiritClicked) },
                         onMenuAddClick = { onEvent(HomeEvent.SpiritMenuAddClicked) },
+                        onClothClick = { onEvent(HomeEvent.SpiritClothClicked) },
                         onSettingClick = { onEvent(HomeEvent.SettingClicked) },
                         modifier = Modifier.weight(1f)
                     )
