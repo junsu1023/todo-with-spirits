@@ -69,6 +69,46 @@
   --color-pont-02: var(--pont-02);
   --color-pont-grey: var(--pont-grey);
   --color-stroke-01: var(--stroke-01);
+
+  /* 오늘 화면 정령 애니메이션 (정령을 누를 때 둘 중 하나를 무작위로 재생) */
+  --animate-spirit-bounce: spirit-bounce 0.8s ease-out;
+  --animate-spirit-tilt: spirit-tilt 1s ease-in-out;
+}
+
+/* 위로 통통 두 번 뛰기 */
+@keyframes spirit-bounce {
+  0%,
+  50%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-14px);
+  }
+  65% {
+    transform: translateY(-6px);
+  }
+}
+
+/* 고개를 좌우로 갸웃갸웃 (아래쪽을 축으로 기울인다) */
+@keyframes spirit-tilt {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-8deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+  85% {
+    transform: rotate(2deg);
+  }
 }
 
 :root {
