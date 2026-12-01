@@ -1,10 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
+import { Lock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getCurrentSpirit } from '@/entity/spirit'
 import { SETTING_ITEMS, SettingRow } from '@/feature/setting'
 import { SpiritListModal } from '@/feature/spirit'
 import { getMe } from '@/feature/user/api/query'
 import sampleSpiritImage from '@/shared/assets/sample-spirit.png'
+import {
+	FOREST_COMING_SOON_MESSAGE,
+	notifyComingSoon,
+} from '@/shared/lib/comingSoon'
 import { ROUTES } from '@/shared/routes'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
 import { Card } from '@/shared/ui/card'
@@ -141,12 +146,17 @@ export function MePage() {
 							*/}
 
 							<div className="mt-1 flex gap-2">
-								<Link
-									to="/forest"
-									className="flex-1 rounded-md border border-stroke-01 bg-white py-2 text-center text-sm font-medium text-pont-01 transition-colors hover:bg-back-02"
+								{/* 숲(정령 보기)은 아직 준비 중: 이동하지 않고 안내만 띄운다
+								    todo: 숲이 준비되면 <Link to={ROUTES.FOREST}>로 되돌리기 */}
+								<button
+									type="button"
+									onClick={() => notifyComingSoon('forest', FOREST_COMING_SOON_MESSAGE)}
+									aria-label="정령 보기 (준비 중)"
+									className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-stroke-01 bg-back-01 py-2 text-sm font-medium text-pont-grey transition-colors hover:text-pont-02"
 								>
+									<Lock size={14} />
 									정령 보기
-								</Link>
+								</button>
 								<SpiritListModal representativeId={spirit?.id ?? 0} />
 							</div>
 						</div>
