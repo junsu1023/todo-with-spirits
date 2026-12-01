@@ -147,7 +147,7 @@ private fun TaskTitle(
 
         if (isImportant) {
             Image(
-                painter = painterResource(R.drawable.widgetly_start_14),
+                painter = painterResource(R.drawable.widgetly_star_14),
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(SpiritTodoTheme.color.key02)
             )

@@ -54,6 +54,7 @@ fun HomeRoute(
     navigateToForest: () -> Unit,
     navigateToCalendar: () -> Unit,
     navigateToAdd: () -> Unit,
+    navigateToWardrobe: () -> Unit,
     navigateToEditTask: (Long) -> Unit,
     homeViewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -68,6 +69,7 @@ fun HomeRoute(
             HomeEffect.NavigateToForest -> navigateToForest()
             HomeEffect.NavigateToCalendar -> navigateToCalendar()
             HomeEffect.NavigateToAdd -> navigateToAdd()
+            HomeEffect.NavigateToWardrobe -> navigateToWardrobe()
             is HomeEffect.NavigateToEditTask -> navigateToEditTask(effect.taskId)
         }
     }

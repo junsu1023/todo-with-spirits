@@ -107,6 +107,7 @@
     <string name="sort_by_unowned">미보유 순</string>
     <string name="sort_by_acquired">획득 순</string>
     <string name="spirit_bestiary_title">정령 도감</string>
+    <string name="wardrobe_title">옷장</string>
     <string name="undiscovered_spirit_name">\???</string>
     <string name="search_placeholder">검색어 입력</string>
     <string name="recent_search">최근 검색</string>
