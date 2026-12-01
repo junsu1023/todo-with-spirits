@@ -5,6 +5,8 @@ import { getCurrentSpirit } from '@/entity/spirit'
 import sampleSpiritImage from '@/shared/assets/sample-spirit.png'
 import { Card } from '@/shared/ui/card'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { useSpeechLine } from '../model/speechLine'
+import { SpeechBubble } from './SpeechBubble'
 
 function TodaySpiritCardSkeleton() {
 	return (
@@ -31,9 +33,11 @@ export function TodaySpiritCard() {
 		queryFn: getCurrentSpirit,
 	})
 
-	if (isPending) return <TodaySpiritCardSkeleton />
-
 	const spirit = data?.result === 'success' ? data.detail : null
+	// 말풍선 대사·하트는 화면에 들어올 때 한 번 뽑는다 (훅이라 로딩 화면보다 먼저 부른다)
+	const speech = useSpeechLine(spirit?.spiritName ?? '정령')
+
+	if (isPending) return <TodaySpiritCardSkeleton />
 
 	// 특성별 경험치(focusExp 등)가 서버 응답에서 제거됨
 	// todo: 오늘의 성장 포인트를 보여줄 값이 정해지면 다시 연결
@@ -46,22 +50,29 @@ export function TodaySpiritCard() {
 
 	return (
 		<Card className="flex flex-col items-center gap-4 p-6 ring-stroke-01">
-			{/* 서버 응답이 imageUrl → image.url로 바뀜 (웹용 에셋이 없으면 null → 기본 이미지) */}
-			<img
-				src={spirit?.image?.url || sampleSpiritImage}
-				alt={spirit?.spiritName ?? '정령'}
-				className="h-[120px] w-[120px] rounded-xl object-cover"
-				onError={(e) => {
-					e.currentTarget.src = sampleSpiritImage
-				}}
-			/>
+			{/* 정령 + 말풍선
+			    말풍선은 absolute로 띄우지 않고 정령 위에 쌓는다. 카드가 overflow-hidden이라
+			    대사가 길어지면 absolute 말풍선은 카드 밖으로 잘린다. 꼬리·하트만 말풍선 안에서 absolute */}
+			<div className="flex w-full flex-col items-center gap-3">
+				<SpeechBubble text={speech.text} isLike={speech.isLike} />
+				{/* 서버 응답이 imageUrl → image.url로 바뀜 (웹용 에셋이 없으면 null → 기본 이미지) */}
+				<img
+					src={spirit?.image?.url || sampleSpiritImage}
+					alt={spirit?.spiritName ?? '정령'}
+					className="h-[120px] w-[120px] rounded-xl object-cover"
+					onError={(e) => {
+						e.currentTarget.src = sampleSpiritImage
+					}}
+				/>
+			</div>
 			<div className="flex w-full flex-col gap-3">
-				{/* 응원 메시지 */}
+				{/* 이전 응원 메시지 → 위 말풍선으로 대체
 				<span className="text-lg font-bold leading-snug text-pont-01">
 					벌써 절반 왔어요!
 					<br />
 					{spirit?.spiritName ?? '—'}랑 조금 더 힘내봐요
 				</span>
+				*/}
 
 				<div className="flex flex-col gap-2">
 					{/* 이름 + 레벨 + EXP 수치 */}
