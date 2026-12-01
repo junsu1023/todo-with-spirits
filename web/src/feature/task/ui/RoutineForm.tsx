@@ -1,19 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Repeat, Star } from 'lucide-react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { createTask } from '@/feature/task/api/mutate'
+import { DropdownSelect } from '@/shared/ui/dropdown-select'
 import { type RoutineFormValues, routineSchema } from '../model/routineSchema'
 import type { DayOfWeek } from '../model/type'
-
-const DAYS: { label: string; value: DayOfWeek }[] = [
-	{ label: '일', value: 'SUNDAY' },
-	{ label: '월', value: 'MONDAY' },
-	{ label: '화', value: 'TUESDAY' },
-	{ label: '수', value: 'WEDNESDAY' },
-	{ label: '목', value: 'THURSDAY' },
-	{ label: '금', value: 'FRIDAY' },
-	{ label: '토', value: 'SATURDAY' },
-]
+import {
+	FormRow,
+	labelToRepeatType,
+	MonthDayPicker,
+	REPEAT_LABEL,
+	REPEAT_LABELS,
+	WeekdayPicker,
+} from './TaskFormParts'
 
 export function RoutineForm() {
 	const queryClient = useQueryClient()
@@ -41,8 +42,12 @@ export function RoutineForm() {
 			if (res.result !== 'success') return
 			queryClient.invalidateQueries({ queryKey: ['task', 'calendar'] })
 			reset()
+			setIsImportant(false)
 		},
 	})
+
+	// 중요 표시 (Figma 일정 추가에는 할 일·루틴 모두 '중요'가 있다. 서버 TaskRequest.isImportant)
+	const [isImportant, setIsImportant] = useState(false)
 
 	const repeatType = watch('repeatType')
 	const repeatDaysOfWeek = watch('repeatDaysOfWeek')
@@ -65,6 +70,7 @@ export function RoutineForm() {
 	const onSubmit = (values: RoutineFormValues) => {
 		mutate({
 			title: values.title,
+			isImportant,
 			repeatType: values.repeatType,
 			...(values.repeatDaysOfWeek.length > 0 && {
 				repeatDaysOfWeek: values.repeatDaysOfWeek,
@@ -81,99 +87,70 @@ export function RoutineForm() {
 	return (
 		<form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
 			{/* 제목 입력 */}
-			<div className="flex items-center gap-2 rounded-xl bg-white px-4 py-3">
+			<div className="flex items-center gap-2 rounded-md bg-white px-4 py-3 ring-1 ring-stroke-01">
 				<input
 					type="text"
 					placeholder="루틴 이름을 입력하세요..."
 					{...register('title')}
-					className="flex-1 bg-transparent text-sm text-gray-700 outline-none placeholder:text-gray-300"
+					className="flex-1 bg-transparent text-sm text-pont-01 outline-none placeholder:text-pont-grey"
 				/>
+				<button
+					type="button"
+					onClick={() => setIsImportant((v) => !v)}
+					className="shrink-0"
+					aria-label={isImportant ? '중요 해제' : '중요 표시'}
+				>
+					<Star
+						size={18}
+						className={
+							isImportant
+								? 'fill-key-02-b text-key-02-b'
+								: 'text-pont-grey hover:text-pont-02'
+						}
+					/>
+				</button>
 				<button
 					type="submit"
 					disabled={isPending}
-					className="shrink-0 rounded-lg bg-[#B286FD] px-4 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+					className="shrink-0 rounded-md bg-key-01 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-key-01-b disabled:bg-back-02 disabled:text-pont-grey"
 				>
 					추가
 				</button>
 			</div>
 			{errors.title && (
-				<p className="px-1 text-xs text-red-400">{errors.title.message}</p>
+				<p className="px-1 text-xs text-sub-02">{errors.title.message}</p>
 			)}
 
-			{/* 반복 설정 */}
-			<div className="flex flex-col gap-3 rounded-xl bg-white px-4 py-3">
-				<div className="flex items-center justify-between">
-					<span className="text-sm text-gray-500">반복</span>
-					<div className="flex gap-1.5">
-						{(['DAILY', 'WEEKLY', 'MONTHLY'] as const).map((type) => (
-							<button
-								key={type}
-								type="button"
-								onClick={() =>
-									setValue('repeatType', type, { shouldValidate: true })
-								}
-								className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${
-									repeatType === type
-										? 'bg-[#B286FD] text-white'
-										: 'border border-gray-200 text-gray-500 hover:border-[#B286FD] hover:text-[#B286FD]'
-								}`}
-							>
-								{type === 'DAILY'
-									? '매일'
-									: type === 'WEEKLY'
-										? '매주'
-										: '매월'}
-							</button>
-						))}
-					</div>
-				</div>
+			{/* 반복 설정: 버튼 묶음 대신 Figma 셀렉트 (루틴 탭이라 '없음'은 뺀다) */}
+			<div className="flex flex-col rounded-md bg-white px-3 ring-1 ring-stroke-01">
+				<FormRow icon={Repeat} label="반복" last={repeatType === 'DAILY'}>
+					<DropdownSelect
+						options={REPEAT_LABELS}
+						value={REPEAT_LABEL[repeatType]}
+						onChange={(label) =>
+							setValue('repeatType', labelToRepeatType(label), {
+								shouldValidate: true,
+							})
+						}
+					/>
+				</FormRow>
 
 				{repeatType === 'WEEKLY' && (
-					<>
-						<div className="flex gap-2">
-							{DAYS.map((day) => (
-								<button
-									key={day.value}
-									type="button"
-									onClick={() => toggleDay(day.value)}
-									className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors ${
-										repeatDaysOfWeek.includes(day.value)
-											? 'bg-[#B286FD] text-white'
-											: 'border border-gray-200 text-gray-500 hover:border-[#B286FD] hover:text-[#B286FD]'
-									}`}
-								>
-									{day.label}
-								</button>
-							))}
-						</div>
+					<div className="flex flex-col gap-2 py-3">
+						<WeekdayPicker value={repeatDaysOfWeek} onToggle={toggleDay} />
 						{errors.repeatDaysOfWeek && (
-							<p className="text-xs text-red-400">요일을 선택해주세요</p>
+							<p className="text-xs text-sub-02">요일을 선택해주세요</p>
 						)}
-					</>
+					</div>
 				)}
 
 				{repeatType === 'MONTHLY' && (
-					<>
-						<div className="grid grid-cols-7 gap-1">
-							{Array.from({ length: 31 }, (_, i) => i + 1).map((date) => (
-								<button
-									key={date}
-									type="button"
-									onClick={() => toggleDate(date)}
-									className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-colors ${
-										repeatDaysOfMonth.includes(date)
-											? 'bg-[#B286FD] text-white'
-											: 'border border-gray-100 text-gray-500 hover:border-[#B286FD] hover:text-[#B286FD]'
-									}`}
-								>
-									{date}
-								</button>
-							))}
-						</div>
+					<div className="flex flex-col gap-2 py-3">
+						<MonthDayPicker value={repeatDaysOfMonth} onToggle={toggleDate} />
 						{errors.repeatDaysOfMonth && (
-							<p className="text-xs text-red-400">날짜를 선택해주세요</p>
+							<p className="text-xs text-sub-02">날짜를 선택해주세요</p>
 						)}
-					</>
+					</div>
 				)}
 			</div>
 		</form>

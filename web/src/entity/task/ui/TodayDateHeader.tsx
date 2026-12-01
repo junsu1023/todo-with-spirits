@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ROUTES } from '@/shared/routes'
 import { getTaskCalendar } from '../api/query'
-import { isRoutine } from '../model/repeat'
+
+// 할 일·루틴 구분 점이 빠지면서 사용 안 함
+// import { isRoutine } from '../model/repeat'
 
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 const WEEKDAYS_KO = [
@@ -73,17 +75,17 @@ export function TodayDateHeader({
 	const items =
 		calendarData?.result === 'success' ? calendarData.detail.items : []
 
+	// 디자인 리뉴얼(Figma 캘린더): 할 일·루틴 구분 점(sky·lime) 대신
+	// 일정이 있으면 분홍 점 하나, 중요 일정이 있으면 '중요 N' 배지
+	// 이전 구분 점: if (isRoutine(item)) hasRoutine = true else hasTodo = true
 	const dotMap = items.reduce<
-		Record<string, { hasTodo: boolean; hasRoutine: boolean }>
+		Record<string, { hasTask: boolean; importantCount: number }>
 	>((acc, item) => {
 		const dateStr = item.occurrenceDate
 		if (!dateStr) return acc
-		if (!acc[dateStr]) acc[dateStr] = { hasTodo: false, hasRoutine: false }
-		if (isRoutine(item)) {
-			acc[dateStr].hasRoutine = true
-		} else {
-			acc[dateStr].hasTodo = true
-		}
+		if (!acc[dateStr]) acc[dateStr] = { hasTask: false, importantCount: 0 }
+		acc[dateStr].hasTask = true
+		if (item.isImportant) acc[dateStr].importantCount += 1
 		return acc
 	}, {})
 
@@ -98,18 +100,18 @@ export function TodayDateHeader({
 					onClick={() => setIsExpanded((e) => !e)}
 					className="flex items-center gap-2 hover:opacity-70"
 				>
-					<span className="text-xl font-bold">
+					<span className="text-xl font-bold text-pont-01">
 						{formatHeader(selectedDate)}
 					</span>
 					{isExpanded ? (
-						<ChevronUp size={20} className="text-gray-500" />
+						<ChevronUp size={20} className="text-pont-02" />
 					) : (
-						<ChevronDown size={20} className="text-gray-500" />
+						<ChevronDown size={20} className="text-pont-02" />
 					)}
 				</button>
 				<button
 					type="button"
-					className="text-sm text-gray-400 hover:text-[#B286FD] transition-colors"
+					className="text-sm text-pont-02 transition-colors hover:text-pont-01"
 					onClick={() => navigate(ROUTES.PLAN)}
 				>
 					플랜 전체 보기
@@ -133,34 +135,35 @@ export function TodayDateHeader({
 								onClick={() => onDateChange(new Date(date))}
 								className="flex flex-col items-center gap-1.5"
 							>
-								<span className="text-xs font-medium text-gray-400">
+								<span className="text-xs font-medium text-pont-02">
 									{WEEKDAYS[date.getDay()]}
 								</span>
 								<div
 									className={`flex h-10 w-9 items-center justify-center rounded-lg text-sm font-semibold transition-colors ${
 										isSelected
-											? 'bg-[#B286FD] text-white'
+											? 'bg-key-01 text-white'
 											: isToday
-												? 'border-2 border-[#B286FD] text-[#B286FD]'
-												: 'text-gray-700 hover:bg-gray-100'
+												? 'border-2 border-key-01 text-key-01-b'
+												: 'text-pont-01 hover:bg-back-02'
 									}`}
 								>
 									{date.getDate()}
 								</div>
-								<div className="flex gap-0.5">
-									{dayDots?.hasTodo && (
-										<div
-											className="h-1.5 w-1.5 rounded-full"
-											style={{ backgroundColor: 'var(--sky)' }}
-										/>
-									)}
-									{dayDots?.hasRoutine && (
-										<div
-											className="h-1.5 w-1.5 rounded-full"
-											style={{ backgroundColor: 'var(--lime)' }}
-										/>
+								<div className="flex h-1.5 gap-0.5">
+									{dayDots?.hasTask && (
+										<div className="h-1.5 w-1.5 rounded-full bg-key-02-b" />
 									)}
 								</div>
+								{/* 중요 배지: 자리를 잡아 둬서 배지가 있는 날과 없는 날의 높이를 맞춘다 */}
+								<span
+									className={`h-4 rounded-sm px-1 text-[10px] leading-4 ${
+										dayDots?.importantCount
+											? 'bg-key-02-op text-key-02-b'
+											: 'invisible'
+									}`}
+								>
+									중요 {dayDots?.importantCount ?? 0}
+								</span>
 							</button>
 						)
 					})}

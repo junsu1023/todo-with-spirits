@@ -45,7 +45,7 @@ export function TodaySpiritCard() {
 	// 	: 0
 
 	return (
-		<Card className="flex flex-col items-center gap-4 p-6">
+		<Card className="flex flex-col items-center gap-4 p-6 ring-stroke-01">
 			{/* 서버 응답이 imageUrl → image.url로 바뀜 (웹용 에셋이 없으면 null → 기본 이미지) */}
 			<img
 				src={spirit?.image?.url || sampleSpiritImage}
@@ -57,7 +57,7 @@ export function TodaySpiritCard() {
 			/>
 			<div className="flex w-full flex-col gap-3">
 				{/* 응원 메시지 */}
-				<span className="text-lg font-bold leading-snug text-[#B286FD]">
+				<span className="text-lg font-bold leading-snug text-pont-01">
 					벌써 절반 왔어요!
 					<br />
 					{spirit?.spiritName ?? '—'}랑 조금 더 힘내봐요
@@ -67,7 +67,7 @@ export function TodaySpiritCard() {
 					{/* 이름 + 레벨 + EXP 수치 */}
 					<div className="flex items-center justify-between">
 						<div className="flex items-center gap-1.5">
-							<span className="text-sm font-semibold text-[#8F8170]">
+							<span className="text-sm font-semibold text-pont-01">
 								{spirit?.spiritName ?? '—'}
 							</span>
 							{/* 정령 단계(stage)가 서버 응답에서 제거됨
@@ -77,7 +77,7 @@ export function TodaySpiritCard() {
 							*/}
 						</div>
 						{/* 서버 exp는 상한 없는 누적값이라 / 100 대신 누적 숫자만 보여준다 */}
-						<span className="text-xs text-gray-400">
+						<span className="text-xs text-pont-02">
 							EXP {spirit?.exp ?? 0}
 						</span>
 					</div>

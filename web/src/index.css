@@ -124,14 +124,19 @@
   --pont-grey: #c9c9c2; /* placeholder, 비활성 텍스트 */
   --stroke-01: #eceae4; /* 테두리 */
 
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
+  /* 사이드바 전용 변수 — 디자인 리뉴얼(Figma OOW 토큰)로 교체 (2026-12-01)
+     이전: --sidebar oklch(0.985 0 0), --sidebar-foreground oklch(0.145 0 0),
+     --sidebar-accent var(--brand-muted), --sidebar-accent-foreground var(--brand),
+     --sidebar-border oklch(0.922 0 0), --sidebar-ring oklch(0.708 0 0)
+     메뉴 hover는 accent(back-02), 선택된 메뉴(연두)는 AppSidebar에서 지정 */
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--pont-01);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: var(--brand-muted);
-  --sidebar-accent-foreground: var(--brand);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-accent: var(--back-02);
+  --sidebar-accent-foreground: var(--pont-01);
+  --sidebar-border: var(--stroke-01);
+  --sidebar-ring: var(--pont-02);
 }
 
 .dark {

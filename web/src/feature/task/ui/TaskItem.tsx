@@ -6,7 +6,8 @@ interface TaskItemProps {
 	value: string
 	title: string
 	isCompleted: boolean
-	checkColor: string
+	// 디자인 리뉴얼: 완료 체크는 할 일·루틴 모두 pont-01 (Figma). 이전 checkColor(#48CAD9·#B2F042)는 사용 안 함
+	// checkColor: string
 	onToggle: () => void
 	onPostpone: () => void
 	onEdit: () => void
@@ -17,20 +18,18 @@ interface TaskItemProps {
 
 function CheckButton({
 	checked,
-	color,
 	onToggle,
 }: {
 	checked: boolean
-	color: string
 	onToggle: () => void
 }) {
 	return (
 		<button
 			type="button"
 			onClick={onToggle}
-			style={checked ? { backgroundColor: color } : undefined}
-			className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors ${
-				checked ? '' : 'border-2 border-gray-300 bg-white'
+			aria-label={checked ? '완료 취소' : '완료'}
+			className={`flex size-6 shrink-0 items-center justify-center rounded-full transition-colors ${
+				checked ? 'bg-pont-01' : 'border-[1.5px] border-pont-grey bg-white'
 			}`}
 		>
 			{checked && (
@@ -51,7 +50,6 @@ export function TaskItem({
 	value,
 	title,
 	isCompleted,
-	checkColor,
 	onToggle,
 	onPostpone,
 	onEdit,
@@ -62,19 +60,15 @@ export function TaskItem({
 	return (
 		<Accordion.Item
 			value={value}
-			className="flex flex-col hover:bg-gray-50 cursor-pointer rounded-xl p-1.5 transition-colors data-[open]:bg-gray-50"
+			className="flex cursor-pointer flex-col rounded-md p-1.5 ring-1 ring-transparent transition-colors hover:bg-back-01 data-[open]:bg-back-01 data-[open]:ring-stroke-01"
 		>
 			<div className="flex items-center gap-3">
-				<CheckButton
-					checked={isCompleted}
-					color={checkColor}
-					onToggle={onToggle}
-				/>
+				<CheckButton checked={isCompleted} onToggle={onToggle} />
 				<Accordion.Header render={<div />} className="flex min-w-0 flex-1">
 					<Accordion.Trigger className="flex w-full flex-col text-left">
 						<span
 							className={`text-base ${
-								isCompleted ? 'text-gray-400 line-through' : 'text-gray-800'
+								isCompleted ? 'text-pont-grey line-through' : 'text-pont-01'
 							}`}
 						>
 							{title}
@@ -84,12 +78,12 @@ export function TaskItem({
 				</Accordion.Header>
 				{trailing}
 			</div>
-			<Accordion.Panel className="ml-10 mt-1.5 flex items-center gap-1">
+			<Accordion.Panel className="ml-9 mt-1.5 flex items-center gap-1">
 				{/* todo: 핸들러 연결 필요 */}
 				<button
 					type="button"
 					onClick={onPostpone}
-					className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+					className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-pont-02 transition-colors hover:bg-back-02 hover:text-pont-01"
 				>
 					<CalendarClock size={13} />
 					미루기
@@ -97,7 +91,7 @@ export function TaskItem({
 				<button
 					type="button"
 					onClick={onEdit}
-					className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+					className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-pont-02 transition-colors hover:bg-back-02 hover:text-pont-01"
 				>
 					<Pencil size={13} />
 					수정
@@ -105,7 +99,7 @@ export function TaskItem({
 				<button
 					type="button"
 					onClick={onDelete}
-					className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-red-300 transition-colors hover:bg-red-50 hover:text-red-400"
+					className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-sub-02 transition-colors hover:bg-key-02-op"
 				>
 					<Trash2 size={13} />
 					삭제
