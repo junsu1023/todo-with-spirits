@@ -13,14 +13,20 @@ import com.example.domain.usecase.UpdateUserProfileUseCase
 import com.example.domain.usecase.VerifyEmailCodeUseCase
 import com.example.todowithspirits.feature.signup.SignUpStep
 import com.example.todowithspirits.feature.signup.component.SignUpUiState
+import com.example.todowithspirits.feature.signup.state.SignUpEffect
+import com.example.todowithspirits.feature.signup.state.SignUpEvent
 import com.example.todowithspirits.util.isValidEmail
 import com.example.todowithspirits.util.isValidPasswordFormat
+import com.example.todowithspirits.widget.TodoWidgetRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -33,14 +39,43 @@ class SignUpViewModel @Inject constructor(
     private val verifyEmailCodeUseCase: VerifyEmailCodeUseCase,
     private val signUpUseCase: SignUpUseCase,
     private val loginUseCase: LoginUseCase,
-    private val updateUserProfileUseCase: UpdateUserProfileUseCase
+    private val updateUserProfileUseCase: UpdateUserProfileUseCase,
+    private val todoWidgetRepository: TodoWidgetRepository
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(SignUpUiState())
     val uiState: StateFlow<SignUpUiState> get() = _uiState.asStateFlow()
 
-    private var verificationTimerJob: Job? = null
+    private val _effect = Channel<SignUpEffect>(Channel.BUFFERED)
+    val effect: Flow<SignUpEffect> = _effect.receiveAsFlow()
 
-    fun setEmail(email: String) {
+    private var verificationTimerJob: Job? = null
+    private var isVerifying = false
+    private var isTimeoutPending = false
+
+    fun onEvent(event: SignUpEvent) {
+        when (event) {
+            SignUpEvent.BackClicked -> goBack()
+            is SignUpEvent.EmailChanged -> setEmail(event.email)
+            is SignUpEvent.PasswordChanged -> setPassword(event.password)
+            is SignUpEvent.ConfirmPasswordChanged -> setConfirmPassword(event.confirmPassword)
+            SignUpEvent.CredentialsNextClicked -> validateCredentials()
+            is SignUpEvent.VerificationCodeChanged -> setVerificationCode(event.code)
+            SignUpEvent.VerifyClicked -> verifyEmailCode()
+            SignUpEvent.ResendClicked -> resendVerificationEmail()
+            is SignUpEvent.NicknameChanged -> setNickname(event.nickname)
+            SignUpEvent.NicknameConfirmClicked -> completeSignUp()
+        }
+    }
+
+    private fun goBack() {
+        when (_uiState.value.step) {
+            SignUpStep.CREDENTIALS -> sendEffect(SignUpEffect.NavigateBack)
+            SignUpStep.EMAIL_VERIFICATION -> if (!isVerifying) goBackToCredentials()
+            SignUpStep.NICKNAME -> sendEffect(SignUpEffect.NavigateBack)
+        }
+    }
+
+    private fun setEmail(email: String) {
         _uiState.update {
             it.copy(
                 email = email,
@@ -49,7 +84,7 @@ class SignUpViewModel @Inject constructor(
         }
     }
 
-    fun setPassword(password: String) {
+    private fun setPassword(password: String) {
         _uiState.update {
             it.copy(
                 password = password,
@@ -58,7 +93,7 @@ class SignUpViewModel @Inject constructor(
         }
     }
 
-    fun setConfirmPassword(confirmPassword: String) {
+    private fun setConfirmPassword(confirmPassword: String) {
         _uiState.update {
             it.copy(
                 confirmPassword = confirmPassword,
@@ -67,7 +102,7 @@ class SignUpViewModel @Inject constructor(
         }
     }
 
-    fun setNickname(nickname: String) {
+    private fun setNickname(nickname: String) {
         _uiState.update {
             it.copy(
                 nickname = nickname,
@@ -76,7 +111,7 @@ class SignUpViewModel @Inject constructor(
         }
     }
 
-    fun setVerificationCode(code: String) {
+    private fun setVerificationCode(code: String) {
         _uiState.update {
             it.copy(
                 verificationCode = code,
@@ -85,7 +120,7 @@ class SignUpViewModel @Inject constructor(
         }
     }
 
-    fun validateCredentials() {
+    private fun validateCredentials() {
         val state = _uiState.value
         val errors = mutableMapOf<String, String>()
 
@@ -144,66 +179,86 @@ class SignUpViewModel @Inject constructor(
         }.onFailure { error ->
             Log.e(TAG, "sendEmailVerification failed!", error)
 
-            if (error is FieldValidationException) {
+            if (error is FieldValidationException && _uiState.value.step == SignUpStep.CREDENTIALS) {
                 _uiState.update { it.copy(fieldErrors = error.fieldErrors) }
             } else {
-                emitErrorMsg(error.localizedMessage ?: "인증 메일 발송에 실패했습니다")
+                val message = (error as? FieldValidationException)?.fieldErrors?.values?.firstOrNull()
+                    ?: error.localizedMessage
+                emitErrorMsg(message ?: "인증 메일 발송에 실패했습니다")
             }
         }
     }
 
-    // EmailVerificationStep의 "인증 메일 다시 보내기" 클릭 시 호출된다.
-    fun resendVerificationEmail(onSuccess: () -> Unit = {}) {
+    private fun resendVerificationEmail() {
         val email = _uiState.value.email
 
         viewModelScope.launchWithLoading {
-            sendVerificationEmail(email, onSuccess)
+            sendVerificationEmail(email, onSuccess = { sendEffect(SignUpEffect.ShowResendSucceeded) })
         }
     }
 
-    fun goBackToCredentials() {
+    private fun goBackToCredentials() {
         cancelVerificationTimer()
         _uiState.update {
             it.copy(step = SignUpStep.CREDENTIALS, fieldErrors = emptyMap(), verificationCode = "")
         }
     }
 
-    fun goBackToEmailVerification() {
-        _uiState.update { it.copy(step = SignUpStep.EMAIL_VERIFICATION, fieldErrors = emptyMap()) }
-    }
+    private fun verifyEmailCode() {
+        if (isVerifying) return
 
-    fun verifyEmailCode() {
         val state = _uiState.value
-        val code = state.verificationCode.toIntOrNull()
+        val code = state.verificationCode
 
-        if (code == null) {
+        if (!code.matches(Regex("\\d{6}"))) {
             _uiState.update { it.copy(fieldErrors = mapOf("verificationCode" to "인증번호를 다시 확인해주세요.")) }
             return
         }
 
+        isVerifying = true
+
         viewModelScope.launchWithLoading {
-            verifyEmailCodeUseCase(state.email, code).onSuccess {
-                Log.d(TAG, "verifyEmailCode success")
-                cancelVerificationTimer()
-                 performSignUp(
-                     onSuccess = {
-                         _uiState.update {
-                             it.copy(fieldErrors = emptyMap(), step = SignUpStep.NICKNAME)
-                         }
-                     }
-                 )
-            }.onFailure { error ->
-                Log.e(TAG, "verifyEmailCode failed!", error)
-
-                val message = if (error is FieldValidationException) {
-                    error.fieldErrors.values.firstOrNull() ?: error.message
-                } else {
-                    error.localizedMessage
-                } ?: "인증번호가 일치하지 않습니다."
-
-                _uiState.update { it.copy(fieldErrors = mapOf("verificationCode" to message)) }
-                emitErrorMsg(message)
+            try {
+                verifyAndSignUp(state.email, code)
+            } finally {
+                isVerifying = false
+                applyPendingTimeout()
             }
+        }
+    }
+
+    private suspend fun verifyAndSignUp(email: String, code: String) {
+        verifyEmailCodeUseCase(email, code).onSuccess {
+            Log.d(TAG, "verifyEmailCode success")
+            cancelVerificationTimer()
+            performSignUp(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(fieldErrors = emptyMap(), step = SignUpStep.NICKNAME)
+                    }
+                }
+            )
+        }.onFailure { error ->
+            Log.e(TAG, "verifyEmailCode failed!", error)
+
+            val message = if (error is FieldValidationException) {
+                error.fieldErrors.values.firstOrNull() ?: error.message
+            } else {
+                error.localizedMessage
+            } ?: "인증번호가 일치하지 않습니다."
+
+            _uiState.update { it.copy(fieldErrors = mapOf("verificationCode" to message)) }
+            emitErrorMsg(message)
+        }
+    }
+
+    // 요청 중에 만료된 경우, 아직 인증 단계에 머물러 있을 때만(가입 실패 등) 시간 초과를 처리한다.
+    private fun applyPendingTimeout() {
+        if (!isTimeoutPending) return
+
+        isTimeoutPending = false
+        if (_uiState.value.step == SignUpStep.EMAIL_VERIFICATION) {
+            handleVerificationTimeout()
         }
     }
 
@@ -221,7 +276,7 @@ class SignUpViewModel @Inject constructor(
                 _uiState.update { it.copy(verificationRemainingSeconds = remainingSeconds) }
 
                 if (remaining <= 0L) {
-                    handleVerificationTimeout()
+                    if (isVerifying) isTimeoutPending = true else handleVerificationTimeout()
                     break
                 }
 
@@ -256,7 +311,10 @@ class SignUpViewModel @Inject constructor(
             Log.d(TAG, "signUp success = $it")
 
             loginUseCase(state.email, state.password)
-                .onSuccess { onSuccess() }
+                .onSuccess {
+                    todoWidgetRepository.requestUpdate()
+                    onSuccess()
+                }
                 .onFailure { error ->
                     Log.e(TAG, "auto login after signUp failed!", error)
                     emitErrorMsg("회원가입은 완료되었지만 자동 로그인에 실패했습니다. 다시 로그인해주세요")
@@ -272,14 +330,14 @@ class SignUpViewModel @Inject constructor(
         }
     }
 
-    fun completeSignUp(onSuccess: () -> Unit) {
+    private fun completeSignUp() {
         val nickname = _uiState.value.nickname
 
         viewModelScope.launchWithLoading {
             updateUserProfileUseCase(nickname = nickname)
                 .onSuccess {
                     Log.d(TAG, "updateUserProfile success = $it")
-                    onSuccess()
+                    sendEffect(SignUpEffect.SignUpCompleted)
                 }
                 .onFailure { error ->
                     Log.e(TAG, "updateUserProfile failed!", error)
@@ -291,6 +349,10 @@ class SignUpViewModel @Inject constructor(
                     }
                 }
         }
+    }
+
+    private fun sendEffect(effect: SignUpEffect) {
+        viewModelScope.launch { _effect.send(effect) }
     }
 
     companion object {

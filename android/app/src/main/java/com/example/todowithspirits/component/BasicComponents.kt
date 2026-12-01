@@ -36,13 +36,13 @@ fun SpiritsTodoSwitch(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     thumbSize: Dp,
-    checkedColor: Color = SpiritTodoTheme.color.mainArea
+    checkedColor: Color = SpiritTodoTheme.color.font01
 ) {
     BoxWithConstraints(
         modifier = modifier
             .clip(CircleShape)
             .background(
-                if(checked) checkedColor else SpiritTodoTheme.color.surfaceColor15
+                if(checked) checkedColor else SpiritTodoTheme.color.stroke01
             )
             .toggleable(
                 value = checked,
@@ -64,7 +64,7 @@ fun SpiritsTodoSwitch(
             modifier = Modifier
                 .padding(start = thumbOffset)
                 .size(thumbSize)
-                .background(SpiritTodoTheme.color.surfaceColor1, CircleShape)
+                .background(SpiritTodoTheme.color.white, CircleShape)
         )
     }
 }
@@ -78,8 +78,7 @@ fun SpiritsTodoCheckbox(
     uncheckedIcon: Painter
 ) {
     Icon(
-        modifier = modifier
-            .noRippleClickable { onCheckedChange(!checked) },
+        modifier = modifier.noRippleClickable { onCheckedChange(!checked) },
         painter = if(checked) checkedIcon else uncheckedIcon,
         contentDescription = null,
         tint = Color.Unspecified
@@ -92,7 +91,7 @@ fun SpiritsTodoPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    containerColor: Color = SpiritTodoTheme.color.mainArea
+    containerColor: Color = SpiritTodoTheme.color.key01
 ) {
     val throttledOnClick = rememberThrottledOnClick(onClick = onClick)
 
@@ -105,14 +104,14 @@ fun SpiritsTodoPrimaryButton(
         shape = RoundedCornerShape(6.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
-            disabledContainerColor = SpiritTodoTheme.color.systemArea,
-            disabledContentColor = SpiritTodoTheme.color.systemGrey
+            contentColor = SpiritTodoTheme.color.white,
+            disabledContainerColor = SpiritTodoTheme.color.fontGrey,
+            disabledContentColor = SpiritTodoTheme.color.white
         )
     ) {
         Text(
             text = text,
-            color = if(enabled) SpiritTodoTheme.color.surfaceColor1 else SpiritTodoTheme.color.systemGrey,
-            fontSize = 16.sp
+            fontSize = 18.sp
         )
     }
 }

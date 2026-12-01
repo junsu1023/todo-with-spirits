@@ -31,7 +31,7 @@ function CircularRing({ percentage }: { percentage: number }) {
         cy={cy}
         r={RADIUS}
         fill="none"
-        stroke="#E5E7EB"
+        stroke="var(--stroke-01)"
         strokeWidth={STROKE_WIDTH}
       />
       <circle
@@ -39,7 +39,7 @@ function CircularRing({ percentage }: { percentage: number }) {
         cy={cy}
         r={RADIUS}
         fill="none"
-        stroke="#B286FD"
+        stroke="var(--key-01)"
         strokeWidth={STROKE_WIDTH}
         strokeDasharray={CIRCUMFERENCE}
         strokeDashoffset={offset}
@@ -58,12 +58,12 @@ export function TodayAchievementCard({
   percentage,
 }: TodayAchievementCardProps) {
   return (
-    <Card className="flex w-full flex-col items-center p-6 gap-4">
-      <span className="text-muted-foreground text-lg">오늘의 달성률</span>
+    <Card className="flex w-full flex-col items-center gap-4 p-6 ring-stroke-01">
+      <span className="text-lg text-pont-02">오늘의 달성률</span>
       <div className="relative">
         <CircularRing percentage={percentage} />
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-[#B286FD] text-[28px] font-bold">
+          <span className="text-[28px] font-bold text-pont-01">
             {percentage} %
           </span>
         </div>

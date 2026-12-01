@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,9 +33,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.todowithspirits.R
-import com.example.todowithspirits.component.BottomShadow
 import com.example.todowithspirits.component.LoadingOverlay
-import com.example.todowithspirits.component.TitleHeader
+import com.example.todowithspirits.component.TopNaviBar
 import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.search.component.SearchField
 import com.example.todowithspirits.feature.calendar.model.PlanItemData
@@ -81,26 +81,26 @@ fun SearchScreen(
     val currentYear = LocalDate.now().year
     val groups = uiState.dateGroups
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(SpiritTodoTheme.color.surfaceColor1)
+                .background(SpiritTodoTheme.color.back01)
         ) {
-            TitleHeader(
+            TopNaviBar(
                 title = stringResource(R.string.search_title),
                 leftComposable = {
                     Image(
-                        painter = painterResource(R.drawable.todo_back1),
+                        painter = painterResource(R.drawable.widgetly_back_26),
                         contentDescription = null,
                         modifier = Modifier
                             .size(26.dp)
                             .noRippleClickable { onEvent(SearchEvent.BackClicked) }
                     )
-                }
+                },
+                modifier = Modifier.padding(horizontal = 17.dp)
             )
 
-            // 헤더와 검색창은 같은 흰 배경으로 이어지고, 그 아래로만 그림자가 진다.
             SearchField(
                 value = uiState.input,
                 onValueChange = { onEvent(SearchEvent.InputChanged(it)) },
@@ -174,8 +174,6 @@ fun SearchScreen(
                         item { Spacer(Modifier.height(24.dp)) }
                     }
                 }
-
-                BottomShadow()
             }
         }
 

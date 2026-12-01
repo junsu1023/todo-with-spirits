@@ -29,7 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.AlarmIconSection
 import com.example.todowithspirits.component.LoadingOverlay
-import com.example.todowithspirits.component.TitleHeader
+import com.example.todowithspirits.component.TopNaviBar
 import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.home.component.HomeBottomButtons
 import com.example.todowithspirits.feature.home.component.HomeStatusChipRow
@@ -43,19 +43,16 @@ import com.example.todowithspirits.feature.home.viewmodel.HomeViewModel
 import com.example.todowithspirits.theme.SpiritTodoTheme
 import com.example.todowithspirits.util.KoreanMonthDayWithDayFormatter
 import com.example.todowithspirits.util.ObserveAsEffect
-
-private val HomeHorizontalMargin = 18.dp
-private val HomeSectionGap = 10.dp
-
-// 첫 측정 전 기본값 (피그마 접힌 카드 높이)
-private val DefaultTodayCardHeight = 94.dp
+import java.time.LocalDate
 
 @Composable
 fun HomeRoute(
     navigateToAlarm: () -> Unit,
     navigateToMyPage: () -> Unit,
+    navigateToBestiary: () -> Unit,
     navigateToForest: () -> Unit,
     navigateToCalendar: () -> Unit,
+    navigateToAdd: () -> Unit,
     navigateToEditTask: (Long) -> Unit,
     homeViewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -66,8 +63,10 @@ fun HomeRoute(
         when (effect) {
             HomeEffect.NavigateToMyPage -> navigateToMyPage()
             HomeEffect.NavigateToAlarm -> navigateToAlarm()
+            HomeEffect.NavigateToBestiary -> navigateToBestiary()
             HomeEffect.NavigateToForest -> navigateToForest()
             HomeEffect.NavigateToCalendar -> navigateToCalendar()
+            HomeEffect.NavigateToAdd -> navigateToAdd()
             is HomeEffect.NavigateToEditTask -> navigateToEditTask(effect.taskId)
         }
     }
@@ -85,68 +84,42 @@ fun HomeScreen(
     isLoading: Boolean,
     onEvent: (HomeEvent) -> Unit
 ) {
-    var todayCardCollapsedHeight by remember { mutableStateOf(DefaultTodayCardHeight) }
+    var todayCardCollapsedHeight by remember { mutableStateOf(98.dp) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(SpiritTodoTheme.color.surfaceColor1)
+                .background(SpiritTodoTheme.color.back01)
         ) {
-            TitleHeader(
-                leftComposable = {
-                    Text(
-                        text = uiState.selectedDate.format(KoreanMonthDayWithDayFormatter),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = SpiritTodoTheme.color.pointPink
-                    )
-                },
-                rightComposable = {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.todo_setting),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(26.dp)
-                                .noRippleClickable { onEvent(HomeEvent.SettingClicked) }
-                        )
-
-                        AlarmIconSection(
-                            alarmIconRes = R.drawable.todo_alarm,
-                            onAlarmClick = { onEvent(HomeEvent.AlarmClicked) },
-                            msgCnt = 100,
-                            iconSize = 26.dp,
-                            badgeColor = SpiritTodoTheme.color.pointPink
-                        )
-                    }
-                }
+            HomeHeader(
+                selectedDate = uiState.selectedDate,
+                onSettingClicked = { onEvent(HomeEvent.SettingClicked) },
+                onAlarmClicked = { onEvent(HomeEvent.AlarmClicked) }
             )
 
-            // 오늘 일정 카드는 펼치면 아래 콘텐츠 위로 겹쳐야 해서, 같은 Box 안에서 카드를 마지막에(위에) 그린다.
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    Spacer(Modifier.height(HomeSectionGap + todayCardCollapsedHeight + HomeSectionGap))
+                    // 중요 일정 / 완료 뱃지 Y축 띄우기
+                    Spacer(Modifier.height(24.dp + todayCardCollapsedHeight))
 
                     HomeStatusChipRow(
                         importantCount = uiState.todayImportantCount,
                         completedCount = uiState.todayCompletedCount,
-                        modifier = Modifier.padding(horizontal = HomeHorizontalMargin)
+                        modifier = Modifier.padding(horizontal = 18.dp)
                     )
 
                     SpiritStage(
                         spiritName = uiState.spiritInfo.name,
-                        message = "오늘 하루도 힘차게!",
+                        message = "얼마 안남았어요!",
                         isMenuVisible = uiState.isSpiritMenuVisible,
                         onSpiritClick = { onEvent(HomeEvent.SpiritClicked) },
                         onMenuAddClick = { onEvent(HomeEvent.SpiritMenuAddClicked) },
+                        onSettingClick = { onEvent(HomeEvent.SettingClicked) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -162,17 +135,15 @@ fun HomeScreen(
                     },
                     onTaskClick = { id -> onEvent(HomeEvent.TodayTaskClicked(id)) },
                     onCollapsedHeightChanged = { todayCardCollapsedHeight = it },
-                    modifier = Modifier.padding(
-                        start = HomeHorizontalMargin,
-                        top = HomeSectionGap,
-                        end = HomeHorizontalMargin
-                    )
+                    modifier = Modifier
+                        .padding(horizontal = 18.dp)
+                        .padding(top = 10.dp)
                 )
             }
         }
 
-        // 언덕 배경 위에 겹쳐 보이도록 화면 맨 아래에 띄운다.
         HomeBottomButtons(
+            onBestiaryClick = { onEvent(HomeEvent.BestiaryButtonClicked) },
             onForestClick = { onEvent(HomeEvent.ForestButtonClicked) },
             onCalendarClick = { onEvent(HomeEvent.CalendarButtonClicked) },
             modifier = Modifier.align(Alignment.BottomCenter)
@@ -189,4 +160,43 @@ fun HomeScreen(
 
         LoadingOverlay(isLoading = isLoading)
     }
+}
+
+@Composable
+private fun HomeHeader(
+    selectedDate: LocalDate,
+    onSettingClicked: () -> Unit,
+    onAlarmClicked: () -> Unit
+) {
+    TopNaviBar(
+        modifier = Modifier.padding(horizontal = 17.dp),
+        leftComposable = {
+            Text(
+                text = selectedDate.format(KoreanMonthDayWithDayFormatter),
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Medium,
+                color = SpiritTodoTheme.color.font01
+            )
+        },
+        rightComposable = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.widgetly_setting_26),
+                    contentDescription = null,
+                    modifier = Modifier.noRippleClickable { onSettingClicked() }
+                )
+
+                AlarmIconSection(
+                    alarmIconRes = R.drawable.widgetly_alarm_26,
+                    onAlarmClick = { onAlarmClicked() },
+                    msgCnt = 100,
+                    iconSize = 26.dp,
+                    badgeColor = SpiritTodoTheme.color.key02
+                )
+            }
+        }
+    )
 }

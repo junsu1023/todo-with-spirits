@@ -13,7 +13,7 @@ export function TaskInputDock({ dateStr }: TaskInputDockProps) {
 	const [inputTab, setInputTab] = useState<InputTab>('할 일')
 
 	return (
-		<div className="flex flex-col gap-3 rounded-2xl bg-gray-50 p-4">
+		<div className="flex flex-col gap-3 rounded-md bg-back-02 p-4">
 			<div className="flex gap-2">
 				{INPUT_TABS.map((tab) => (
 					<button
@@ -22,8 +22,8 @@ export function TaskInputDock({ dateStr }: TaskInputDockProps) {
 						onClick={() => setInputTab(tab)}
 						className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
 							inputTab === tab
-								? 'bg-[#B286FD] text-white'
-								: 'border border-gray-200 bg-white text-gray-600'
+								? 'bg-key-01 text-white'
+								: 'border border-stroke-01 bg-white text-pont-02 hover:text-pont-01'
 						}`}
 					>
 						{tab}

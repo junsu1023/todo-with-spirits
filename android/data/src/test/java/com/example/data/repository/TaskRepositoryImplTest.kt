@@ -7,13 +7,11 @@ import com.example.data.error.ApiException
 import com.example.data.request.CreateTodoRequest
 import com.example.data.request.DeleteTaskRequest
 import com.example.data.request.PostponeTaskRequest
-import com.example.data.request.RoutineRequest
 import com.example.data.response.ApiResponse
 import com.example.data.response.DeleteTaskResponse
 import com.example.data.response.TaskCalendarResponse
 import com.example.data.response.TaskCompletionResponse
 import com.example.data.response.TaskDetailResponse
-import com.example.data.response.TaskListResponse
 import com.example.domain.exception.FieldValidationException
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType.Companion.toMediaType
@@ -28,7 +26,7 @@ import retrofit2.Response
 import java.time.LocalDate
 import okhttp3.Response as OkHttpResponse
 
-// 일정/루틴 미루기(postpone) 요청 매핑과, 400 응답의 필드별 사유를 FieldValidationException으로
+// 일정 미루기(postpone) 요청 매핑과, 400 응답의 필드별 사유를 FieldValidationException으로
 // 변환하는 TaskRepositoryImpl.recoverFieldValidationErrors()를 검증한다.
 // 실제 apiCallUnit 경로(okhttp Response -> ApiException 변환)까지 그대로 태워보기 위해
 // TaskApi만 가짜로 두고 TaskRemoteDataSource/TaskRepositoryImpl은 실제 구현을 사용한다.
@@ -41,15 +39,11 @@ class TaskRepositoryImplTest {
 
         override suspend fun getTask(taskId: Long): Response<ApiResponse<TaskDetailResponse>> = error("not used")
         override suspend fun getTaskCalendar(from: String?, to: String?): Response<ApiResponse<TaskCalendarResponse>> = error("not used")
-        override suspend fun getSchedules(from: String?, to: String?): Response<ApiResponse<TaskListResponse>> = error("not used")
-        override suspend fun getRoutines(from: String?, to: String?): Response<ApiResponse<TaskListResponse>> = error("not used")
         override suspend fun createTodo(request: CreateTodoRequest): Response<ApiResponse<TaskDetailResponse>> = error("not used")
-        override suspend fun createRoutine(request: RoutineRequest): Response<ApiResponse<TaskDetailResponse>> = error("not used")
         override suspend fun completeTask(taskId: Long, date: String): Response<ApiResponse<TaskCompletionResponse>> = error("not used")
         override suspend fun cancelTaskCompletion(taskId: Long, date: String): Response<ApiResponse<Unit?>> = error("not used")
         override suspend fun deleteTasks(request: DeleteTaskRequest): Response<ApiResponse<DeleteTaskResponse>> = error("not used")
         override suspend fun updateTodo(taskId: Long, request: CreateTodoRequest): Response<ApiResponse<TaskDetailResponse>> = error("not used")
-        override suspend fun updateRoutine(taskId: Long, request: RoutineRequest): Response<ApiResponse<TaskDetailResponse>> = error("not used")
 
         override suspend fun postponeTask(taskId: Long, request: PostponeTaskRequest): Response<ApiResponse<Unit?>> {
             lastTaskId = taskId
@@ -113,7 +107,7 @@ class TaskRepositoryImplTest {
                 "timestamp": "2026-01-01T00:00:00.000000+09:00",
                 "errorCode": "INVALID_PARAMETER",
                 "description": [
-                  {"field": "originalDate", "message": "originalDate is required for routines"}
+                  {"field": "newDate", "message": "Target date already has an occurrence of this task"}
                 ]
               }
             }
@@ -126,7 +120,7 @@ class TaskRepositoryImplTest {
         assertTrue(error is FieldValidationException)
         // ApiCallExtensions.toApiException()이 ApiErrorMessageTranslator로 한국어로 치환해둔다.
         assertEquals(
-            mapOf("originalDate" to "루틴을 미루기 위해서는 기존 일자가 필요합니다."),
+            mapOf("newDate" to "미룰 날짜에 같은 일정이 있습니다."),
             (error as FieldValidationException).fieldErrors
         )
     }
@@ -144,7 +138,7 @@ class TaskRepositoryImplTest {
                 "timestamp": "2026-01-01T00:00:00.000000+09:00",
                 "errorCode": "NOT_FOUND",
                 "description": [
-                  {"field": null, "message": "Not found schedule or routine."}
+                  {"field": null, "message": "Not found task."}
                 ]
               }
             }
@@ -156,7 +150,7 @@ class TaskRepositoryImplTest {
         val error = result.exceptionOrNull()
         assertTrue(error is FieldValidationException)
         assertTrue((error as FieldValidationException).fieldErrors.isEmpty())
-        assertEquals("일정이나 루틴을 찾을 수 없습니다.", error.message)
+        assertEquals("일정을 찾을 수 없습니다.", error.message)
     }
 
     // description이 아예 없는(필드별 사유가 없는) 일반 에러는 변환하지 않고 ApiException 그대로 둔다.

@@ -11,15 +11,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.theme.SpiritTodoTheme
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-private val HOURS = (0..23).toList()
-private val MINUTES = (0..59).toList()
 private val ITEM_HEIGHT = 45.dp
 private const val VISIBLE_ITEMS_COUNT = 5
 private const val REPEAT_COUNT = 300
@@ -45,7 +45,7 @@ fun TimeWheelPicker(
                 .height(35.dp)
                 .padding(horizontal = 14.dp)
                 .clip(RoundedCornerShape(81.dp))
-                .background(SpiritTodoTheme.color.surfaceColor13)
+                .background(SpiritTodoTheme.color.back02)
         )
 
         Row(
@@ -54,7 +54,7 @@ fun TimeWheelPicker(
             horizontalArrangement = Arrangement.Center
         ) {
             WheelColumn(
-                items = HOURS,
+                items = (0..23).toList(),
                 initialIndex = initialHour,
                 onItemSelected = {
                     selectedHour = it
@@ -62,15 +62,10 @@ fun TimeWheelPicker(
                 }
             )
 
-            Text(
-                text = ":",
-                fontSize = 28.sp,
-                modifier = Modifier.padding(horizontal = 12.dp),
-                color = SpiritTodoTheme.color.mainTextAndStroke
-            )
+            WheelSeparator(modifier = Modifier.padding(horizontal = 16.dp))
 
             WheelColumn(
-                items = MINUTES,
+                items = (0..59).toList(),
                 initialIndex = initialMinute,
                 onItemSelected = {
                     selectedMinute = it
@@ -137,15 +132,7 @@ private fun WheelColumn(
                         .graphicsLayer {
                             val visibleItem = visibleItemsMap[index]
                             if (visibleItem != null) {
-                                val distanceFromCenter = (visibleItem.offset + visibleItem.size / 2f) - viewportCenter
-                                val fraction = (distanceFromCenter / (ITEM_HEIGHT.toPx() * 2.5f)).coerceIn(-1f, 1f)
-                                val scale = 1f - (abs(fraction) * 0.4f)
-
-                                rotationX = fraction * 70f
-                                scaleX = scale
-                                scaleY = scale
-                                translationY = -distanceFromCenter * 0.1f
-                                cameraDistance = 16f * density
+                                applyWheelTransform((visibleItem.offset + visibleItem.size / 2f) - viewportCenter)
                             }
                         }
                         .noRippleClickable {
@@ -156,11 +143,45 @@ private fun WheelColumn(
                     Text(
                         text = actualIndex.toString().padStart(2, '0'),
                         fontSize = 28.sp,
-                        color = if(selectedIndex == index) SpiritTodoTheme.color.mainTextAndStroke
-                                else SpiritTodoTheme.color.onSurfaceColor8
+                        fontWeight = FontWeight.Medium,
+                        color = if(selectedIndex == index) SpiritTodoTheme.color.font01
+                                else SpiritTodoTheme.color.font02
                     )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun WheelSeparator(modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        repeat(VISIBLE_ITEMS_COUNT) { row ->
+            val rowFromCenter = row - VISIBLE_ITEMS_COUNT / 2
+
+            Box(
+                modifier = Modifier
+                    .height(ITEM_HEIGHT)
+                    .graphicsLayer { applyWheelTransform(rowFromCenter * ITEM_HEIGHT.toPx()) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = ":",
+                    fontSize = 28.sp,
+                    color = if (rowFromCenter == 0) SpiritTodoTheme.color.font01 else SpiritTodoTheme.color.font02
+                )
+            }
+        }
+    }
+}
+
+private fun GraphicsLayerScope.applyWheelTransform(distanceFromCenter: Float) {
+    val fraction = (distanceFromCenter / (ITEM_HEIGHT.toPx() * 2.5f)).coerceIn(-1f, 1f)
+    val scale = 1f - (abs(fraction) * 0.4f)
+
+    rotationX = fraction * 70f
+    scaleX = scale
+    scaleY = scale
+    translationY = -distanceFromCenter * 0.1f
+    cameraDistance = 16f * density
 }

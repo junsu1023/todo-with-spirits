@@ -2,12 +2,13 @@ import { Info, Monitor, User } from 'lucide-react'
 import { ROUTES } from '@/shared/routes'
 import type { Language } from './type'
 
+// Figma 디스플레이 설정 시안: 언어 이름은 각 언어로 표기 (이전: 영어·일본어·중국어)
 export const LANGUAGE_LABELS: Record<Language, string> = {
 	system: '시스템',
 	ko: '한국어',
-	en: '영어',
-	ja: '일본어',
-	zh: '중국어',
+	en: 'English',
+	ja: '日本語',
+	zh: '中文',
 }
 
 export const LANGUAGE_OPTIONS = Object.values(LANGUAGE_LABELS)

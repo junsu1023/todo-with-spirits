@@ -1,7 +1,6 @@
 package com.example.data.mapper
 
 import com.example.data.request.CreateTodoRequest
-import com.example.data.request.RoutineRequest
 import com.example.data.response.CurrencyResponse
 import com.example.data.response.CurrencyTransactionResponse
 import com.example.data.response.DecorationPurchaseResponse
@@ -15,13 +14,13 @@ import com.example.data.response.NotificationPageResponse
 import com.example.data.response.NotificationSettingResponse
 import com.example.data.response.SignUpResponse
 import com.example.data.response.SocialLoginResponse
+import com.example.data.response.SpiritCollectionResponse
 import com.example.data.response.SpiritResponse
 import com.example.data.response.SubscriptionResponse
 import com.example.data.response.TaskCalendarResponse
 import com.example.data.response.TaskCompletionResponse
 import com.example.data.response.TaskDetailResponse
 import com.example.data.response.TaskListItemResponse
-import com.example.data.response.TaskListResponse
 import com.example.data.response.UserProfileResponse
 import com.example.domain.model.AlarmOption
 import com.example.domain.model.AppLanguage
@@ -35,7 +34,6 @@ import com.example.domain.model.EmailAvailability
 import com.example.domain.model.LoginSession
 import com.example.domain.model.LoginType
 import com.example.domain.model.MetSpirit
-import com.example.domain.model.NewRoutine
 import com.example.domain.model.NewTodo
 import com.example.domain.model.NotificationCategory
 import com.example.domain.model.NotificationItem
@@ -46,11 +44,11 @@ import com.example.domain.model.SignUpResult
 import com.example.domain.model.SocialLoginSession
 import com.example.domain.model.SocialProvider
 import com.example.domain.model.Spirit
+import com.example.domain.model.SpiritCollectionItem
 import com.example.domain.model.Subscription
 import com.example.domain.model.Task
 import com.example.domain.model.TaskCalendar
 import com.example.domain.model.TaskCompletionReward
-import com.example.domain.model.TaskList
 import com.example.domain.model.TaskSummary
 import com.example.domain.model.UserProfile
 import com.example.domain.model.UserRole
@@ -87,7 +85,6 @@ fun SocialLoginResponse.toDomain(): SocialLoginSession = SocialLoginSession(
 fun TaskDetailResponse.toDomain(): Task = Task(
     completedAt = completedAt?.let { LocalDateTime.parse(it) },
     createdAt = createdAt?.let { LocalDateTime.parse(it) },
-    endDate = endDate?.let { LocalDate.parse(it) },
     endTime = endTime?.let { LocalTime.parse(it) },
     excludeHoliday = excludeHoliday ?: false,
     growthType = growthType,
@@ -102,15 +99,10 @@ fun TaskDetailResponse.toDomain(): Task = Task(
     repeatDaysOfWeek = repeatDaysOfWeek.orEmpty().map { DayOfWeek.valueOf(it) },
     repeatEndDate = repeatEndDate?.let { LocalDate.parse(it) },
     repeatType = repeatType,
+    startDate = startDate?.let { LocalDate.parse(it) },
     taskId = taskId,
-    taskType = taskType,
     title = title,
     updatedAt = LocalDateTime.parse(updatedAt)
-)
-
-fun TaskListResponse.toDomain(): TaskList = TaskList(
-    totalCount = totalCount,
-    items = items.map { it.toDomain() }
 )
 
 fun TaskCompletionResponse.toDomain(): TaskCompletionReward = TaskCompletionReward(
@@ -120,11 +112,7 @@ fun TaskCompletionResponse.toDomain(): TaskCompletionReward = TaskCompletionRewa
 
 fun TaskCalendarResponse.toDomain(): TaskCalendar = TaskCalendar(
     completedCount = completedCount,
-    completedRoutineCount = completedRoutineCount,
-    completedScheduleCount = completedScheduleCount,
     inCompleteCount = inCompleteCount,
-    routineCount = routineCount,
-    scheduleCount = scheduleCount,
     totalCount = totalCount,
     items = items.map { it.toDomain() }
 )
@@ -132,7 +120,6 @@ fun TaskCalendarResponse.toDomain(): TaskCalendar = TaskCalendar(
 fun TaskListItemResponse.toDomain(): TaskSummary = TaskSummary(
     completedAt = completedAt?.let { LocalDateTime.parse(it) },
     createdAt = LocalDateTime.parse(createdAt),
-    endDate = endDate?.let { LocalDate.parse(it) },
     endTime = endTime?.let { LocalTime.parse(it) },
     excludeHoliday = excludeHoliday ?: false,
     growthType = growthType,
@@ -148,7 +135,6 @@ fun TaskListItemResponse.toDomain(): TaskSummary = TaskSummary(
     repeatEndDate = repeatEndDate?.let { LocalDate.parse(it) },
     repeatType = repeatType,
     taskId = taskId,
-    taskType = taskType,
     title = title,
     updatedAt = LocalDateTime.parse(updatedAt)
 )
@@ -159,16 +145,6 @@ fun NewTodo.toRequest(): CreateTodoRequest = CreateTodoRequest(
     endDateTime = endDateTime,
     isImportant = isImportant,
     notificationType = notificationType.toApiValue()
-)
-
-fun NewRoutine.toRequest(): RoutineRequest = RoutineRequest(
-    title = title,
-    repeatType = repeatType.name,
-    repeatEndDate = repeatEndDate?.toString(),
-    repeatDaysOfWeek = repeatDaysOfWeek.map { it.name },
-    repeatDaysOfMonth = repeatDaysOfMonth,
-    notificationType = notificationType.toApiValue(),
-    excludeHoliday = excludeHoliday
 )
 
 fun NotificationPageResponse.toDomain(): NotificationPage = NotificationPage(
@@ -225,18 +201,27 @@ fun NotificationSettingResponse.toDomain(): NotificationSetting = NotificationSe
     nightPushEnabled = nightPushEnabled
 )
 
-// 대표 정령 조회 응답에는 representative가 없으므로 호출부에서 기본값을 정한다.
-fun SpiritResponse.toDomain(defaultRepresentative: Boolean = false): Spirit = Spirit(
+fun SpiritResponse.toDomain(): Spirit = Spirit(
     id = id,
     spiritName = spiritName,
     stage = stage,
     exp = exp,
     focusExp = focusExp ?: 0,
-    energyExp = energyExp ?: vitalityExp ?: 0,
+    energyExp = vitalityExp ?: 0,
     consistencyExp = consistencyExp ?: 0,
     creativityExp = creativityExp ?: 0,
-    imageUrl = imageUrl.orEmpty(),
-    representative = representative ?: defaultRepresentative
+    imageUrl = imageUrl.orEmpty()
+)
+
+fun SpiritCollectionResponse.toDomain(): SpiritCollectionItem = SpiritCollectionItem(
+    speciesId = speciesId,
+    speciesName = speciesName,
+    imageUrl = image?.url,
+    isOwned = isOwned,
+    spiritId = spiritId,
+    spiritName = spiritName,
+    affectionLevel = affectionLevel ?: 0,
+    isRepresentative = isRepresentative ?: false
 )
 
 fun MeetSpiritResponse.toDomain(): MetSpirit = MetSpirit(

@@ -15,6 +15,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TodoWithSpirits">
 
+        <!-- targetSdk 36은 600dp 이상 화면에서 방향 고정을 무시하므로 예외를 요청한다. targetSdk 37부터는 쓸 수 없다. -->
+        <property
+            android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+            android:value="true" />
+
         <meta-data
             android:name="com.kakao.sdk.AppKey"
             android:value="${kakaoNativeAppKey}" />
@@ -23,6 +28,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.TodoWithSpirits.Starting"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -31,6 +37,43 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 홈 화면 위젯 -->
+        <receiver
+            android:name=".widget.TodayTodoWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_today_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WeeklyTodoWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_weekly_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_weekly_info" />
+        </receiver>
+
+        <!-- 위젯 '+' 버튼으로 여는 일정 추가 화면. 앱과 다른 태스크로 떠서 저장하면 홈 화면으로 돌아간다. -->
+        <activity
+            android:name=".widget.WidgetAddTaskActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="portrait"
+            android:taskAffinity="${applicationId}.widget"
+            android:theme="@style/Theme.TodoWithSpirits"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name="com.kakao.sdk.auth.AuthCodeHandlerActivity"
@@ -57,7 +100,7 @@
             android:taskAffinity="${applicationId}.forest"
             android:process=":forest"
             android:excludeFromRecents="true"
-            android:screenOrientation="fullSensor"
+            android:screenOrientation="portrait"
             android:hardwareAccelerated="false"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="false"
