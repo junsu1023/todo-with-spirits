@@ -1,4 +1,3 @@
-import { Switch } from '@base-ui/react/switch'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { updateDisplaySetting } from '@/feature/setting/api/mutate'
 import { getDisplaySetting } from '@/feature/setting/api/query'
@@ -9,6 +8,7 @@ import {
 } from '@/feature/setting/model/constants'
 import type { DisplaySetting } from '@/feature/setting/model/type'
 import { DropdownSelect } from '@/shared/ui/dropdown-select'
+import { ToggleSwitch } from '@/shared/ui/toggle-switch'
 
 const TOGGLE_ROWS: {
 	key: keyof Pick<DisplaySetting, 'darkMode' | 'ddayDisplayEnabled'>
@@ -41,22 +41,21 @@ export function DisplayPage() {
 			{TOGGLE_ROWS.map(({ key, label }) => (
 				<div
 					key={key}
-					className="flex items-center justify-between rounded-xl bg-white px-5 py-2"
+					className="flex items-center justify-between rounded-md border border-stroke-01 bg-white px-5 py-3"
 				>
-					<span className="text-sm text-gray-700">{label}</span>
-					<Switch.Root
+					<span className="text-sm text-pont-01">{label}</span>
+					{/* 디자인 리뉴얼: 공용 토글(켜짐 pont-01)로 교체 (이전: base-ui Switch + #B286FD) */}
+					<ToggleSwitch
 						checked={setting?.[key] ?? false}
-						onCheckedChange={(checked) => mutate({ [key]: checked })}
-						className="relative flex h-6 w-11 items-center rounded-full border-none bg-gray-200 transition-colors outline-none data-[checked]:bg-[#B286FD]"
-					>
-						<Switch.Thumb className="block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[checked]:translate-x-[22px]" />
-					</Switch.Root>
+						aria-label={label}
+						onChange={() => mutate({ [key]: !(setting?.[key] ?? false) })}
+					/>
 				</div>
 			))}
 
 			{/* 아직 서비스 적용은 안됌 */}
-			<div className="flex items-center justify-between rounded-xl bg-white px-5 py-2">
-				<span className="text-sm text-gray-700">언어</span>
+			<div className="flex items-center justify-between rounded-md border border-stroke-01 bg-white px-5 py-3">
+				<span className="text-sm text-pont-01">언어</span>
 				<DropdownSelect
 					options={LANGUAGE_OPTIONS}
 					value={LANGUAGE_LABELS[setting?.language ?? 'system']}

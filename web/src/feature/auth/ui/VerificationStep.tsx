@@ -9,7 +9,7 @@ import {
 } from '@/feature/auth/api/mutate'
 import type { loginResponse } from '@/feature/auth/model/type'
 import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
+import { ClearableInput } from '@/shared/ui/clearable-input'
 
 const TIMER_SECONDS = 5 * 60
 
@@ -112,66 +112,81 @@ export function VerificationStep({
 	const minutes = Math.floor(remaining / 60)
 	const seconds = remaining % 60
 
+	// 디자인 리뉴얼: 레이아웃은 웹(가운데 카드) 유지, 색·아이콘·문구는 Figma OOW 시안
 	return (
 		<div className="flex flex-col gap-8">
 			<div className="flex flex-col gap-1">
-				<h1 className="text-2xl font-bold text-gray-900">이메일 인증</h1>
-				<p className="text-sm text-gray-400">
-					<span className="font-medium text-gray-700">{email}</span>으로 인증
-					코드를 보냈어요.
+				<h1 className="text-2xl font-bold text-pont-01">
+					인증번호를 입력해주세요.
+				</h1>
+				<p className="text-sm text-pont-grey">
+					<span className="text-key-02-b">{email}</span> 으로
+					<br />
+					발송된 인증번호 6자리를 입력해주세요.
 				</p>
 			</div>
 
 			<div className="flex flex-col gap-5">
 				<div className="flex flex-col gap-1.5">
-					<label htmlFor="code" className="text-sm font-medium text-gray-700">
-						인증번호
-					</label>
-					<div className="relative">
-						<Input
-							id="code"
-							type="text"
-							inputMode="numeric"
-							placeholder="인증번호 6자리"
-							value={code}
-							onChange={(e) => {
-								setCode(e.target.value)
-								setCodeError('')
-							}}
-							aria-invalid={!!codeError}
-							className="pr-20"
-						/>
-						<span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-light text-brand tabular-nums">
-							{String(minutes).padStart(2, '0')}:
-							{String(seconds).padStart(2, '0')}
-						</span>
-					</div>
-					{codeError && <p className="text-xs text-red-400">{codeError}</p>}
+					<ClearableInput
+						id="code"
+						type="text"
+						inputMode="numeric"
+						placeholder="인증번호"
+						aria-label="인증번호"
+						value={code}
+						onChange={(e) => {
+							setCode(e.target.value)
+							setCodeError('')
+						}}
+						aria-invalid={!!codeError}
+						onClear={
+							code
+								? () => {
+										setCode('')
+										setCodeError('')
+									}
+								: undefined
+						}
+						trailing={
+							// 시안: 입력 전에는 연두색, 입력 중에는 분홍색 타이머
+							<span
+								className={`text-sm tabular-nums ${code ? 'text-key-02-b' : 'text-key-01-b'}`}
+							>
+								{String(minutes).padStart(2, '0')}:
+								{String(seconds).padStart(2, '0')}
+							</span>
+						}
+					/>
+					{codeError && <p className="text-xs text-sub-02">{codeError}</p>}
 				</div>
 
 				<Button
 					size="lg"
-					className="w-full"
+					className="h-12 w-full rounded-md bg-key-01 text-white hover:bg-key-01-b disabled:bg-back-02 disabled:text-pont-grey disabled:opacity-100"
 					disabled={!code || isPending}
 					onClick={() => verify()}
 				>
 					{isPending ? '확인 중...' : '확인'}
 				</Button>
 
-				<div className="flex flex-col items-center gap-1 text-xs text-gray-400">
-					<p>인증 메일을 받지 못하셨나요?</p>
-					<button
-						type="button"
-						className="font-medium text-brand underline-offset-2 hover:underline"
-						onClick={handleResend}
-					>
-						인증 메일 다시 보내기
-					</button>
+				<div className="flex flex-col items-center gap-0.5 text-xs text-pont-grey">
+					<p>이메일을 받지 못하셨나요?</p>
+					<p>
+						스팸 편지함 확인 또는{' '}
+						<button
+							type="button"
+							className="font-semibold text-pont-01 underline-offset-2 hover:underline"
+							onClick={handleResend}
+						>
+							인증 메일 다시 보내기
+						</button>
+					</p>
 				</div>
 
 				<button
 					type="button"
-					className="text-xs text-gray-400 underline-offset-2 hover:underline"
+					className="text-xs text-pont-02 underline-offset-2 hover:underline"
 					onClick={() => {
 						if (timerRef.current) clearInterval(timerRef.current)
 						onBack()

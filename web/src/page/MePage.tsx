@@ -1,10 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
+import { Lock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getCurrentSpirit } from '@/entity/spirit'
 import { SETTING_ITEMS, SettingRow } from '@/feature/setting'
 import { SpiritListModal } from '@/feature/spirit'
 import { getMe } from '@/feature/user/api/query'
 import sampleSpiritImage from '@/shared/assets/sample-spirit.png'
+import {
+	FOREST_COMING_SOON_MESSAGE,
+	notifyComingSoon,
+} from '@/shared/lib/comingSoon'
 import { ROUTES } from '@/shared/routes'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
 import { Card } from '@/shared/ui/card'
@@ -33,40 +38,40 @@ export function MePage() {
 		spiritData?.result === 'success' ? spiritData.detail : undefined
 
 	return (
-		<main className="flex h-screen flex-col overflow-hidden p-6">
+		<main className="flex h-screen flex-col overflow-hidden bg-back-01 p-6">
 			<div className="flex flex-col gap-5">
 				{/* 상단 3열 카드 */}
 				<div className="flex gap-4">
-					<Card className="flex w-65 shrink-0 flex-col items-center gap-3 p-6">
+					<Card className="flex w-65 shrink-0 flex-col items-center gap-3 p-6 ring-stroke-01">
 						<Avatar className="size-16">
 							<AvatarImage src="" alt="profile" />
-							<AvatarFallback className="text-lg">
+							<AvatarFallback className="bg-back-02 text-lg text-pont-01">
 								{me?.nickname?.[0]?.toUpperCase() ?? 'U'}
 							</AvatarFallback>
 						</Avatar>
 						<div className="flex flex-col items-center gap-1">
 							<div className="flex items-center gap-1.5">
-								<span className="text-base font-semibold text-gray-800">
+								<span className="text-base font-semibold text-pont-01">
 									{me?.nickname ?? '-'}
 								</span>
 								{me?.role === 'ADMIN' && (
-									<span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-600">
+									<span className="rounded-full bg-key-02-op px-2 py-0.5 text-xs font-semibold text-key-02-b">
 										관리자
 									</span>
 								)}
 							</div>
 							<div className="flex items-center gap-1.5">
-								<span className="text-xs text-gray-400">
+								<span className="text-xs text-pont-02">
 									{me?.email ??
 										(me?.loginType === 'SOCIAL' ? '이메일 없음' : '-')}
 								</span>
 								{me?.email && me.emailVerificationStatus === 'VERIFIED' && (
-									<span className="rounded-full bg-green-100 px-1.5 py-0.5 text-xs font-medium text-green-600">
+									<span className="rounded-full bg-key-01-op px-1.5 py-0.5 text-xs font-medium text-key-01-b">
 										인증
 									</span>
 								)}
 								{me?.email && me.emailVerificationStatus !== 'VERIFIED' && (
-									<span className="rounded-full bg-orange-100 px-1.5 py-0.5 text-xs font-medium text-orange-500">
+									<span className="rounded-full bg-key-02-op px-1.5 py-0.5 text-xs font-medium text-sub-02">
 										미인증
 									</span>
 								)}
@@ -74,7 +79,7 @@ export function MePage() {
 						</div>
 						<Link
 							to={ROUTES.MYPAGE_SETTING_ACCOUNT}
-							className="rounded-full bg-gray-100 px-4 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-200"
+							className="rounded-full bg-back-02 px-4 py-1.5 text-xs font-medium text-pont-01 transition-colors hover:bg-stroke-01"
 						>
 							계정 관리
 						</Link>
@@ -89,10 +94,10 @@ export function MePage() {
 				</div>
 
 				{/* 내 정령 */}
-				<Card className="flex flex-col gap-4 p-6">
+				<Card className="flex flex-col gap-4 p-6 ring-stroke-01">
 					<div className="flex items-center justify-between">
-						<span className="text-base font-bold text-gray-800">내 정령</span>
-						<span className="rounded-full bg-[#F3E8FF] px-3 py-1 text-xs font-medium text-[#B286FD]">
+						<span className="text-base font-bold text-pont-01">내 정령</span>
+						<span className="rounded-full bg-key-01-op px-3 py-1 text-xs font-medium text-key-01-b">
 							대표 정령
 						</span>
 					</div>
@@ -102,7 +107,7 @@ export function MePage() {
 						<img
 							src={spirit?.image?.url || sampleSpiritImage}
 							alt={spirit?.spiritName ?? '정령'}
-							className="h-24 w-24 shrink-0 rounded-xl object-cover"
+							className="h-24 w-24 shrink-0 rounded-md border border-stroke-01 bg-white object-contain"
 							onError={(e) => {
 								e.currentTarget.src = sampleSpiritImage
 							}}
@@ -111,7 +116,7 @@ export function MePage() {
 						<div className="flex flex-1 flex-col gap-2">
 							<div className="flex items-center justify-between">
 								<div className="flex items-center gap-2">
-									<span className="text-lg font-bold text-gray-800">
+									<span className="text-lg font-bold text-pont-01">
 										{spirit?.spiritName ?? '—'}
 									</span>
 									{/* 정령 단계(stage)가 서버 응답에서 제거됨
@@ -127,7 +132,7 @@ export function MePage() {
 								*/}
 							</div>
 
-							<span className="text-xs text-gray-400">
+							<span className="text-xs text-pont-02">
 								EXP {spirit?.exp ?? 0}
 							</span>
 
@@ -141,12 +146,17 @@ export function MePage() {
 							*/}
 
 							<div className="mt-1 flex gap-2">
-								<Link
-									to="/forest"
-									className="flex-1 rounded-lg border border-gray-200 py-2 text-center text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50"
+								{/* 숲(정령 보기)은 아직 준비 중: 이동하지 않고 안내만 띄운다
+								    todo: 숲이 준비되면 <Link to={ROUTES.FOREST}>로 되돌리기 */}
+								<button
+									type="button"
+									onClick={() => notifyComingSoon('forest', FOREST_COMING_SOON_MESSAGE)}
+									aria-label="정령 보기 (준비 중)"
+									className="flex flex-1 items-center justify-center gap-1.5 rounded-md border border-stroke-01 bg-back-01 py-2 text-sm font-medium text-pont-grey transition-colors hover:text-pont-02"
 								>
+									<Lock size={14} />
 									정령 보기
-								</Link>
+								</button>
 								<SpiritListModal representativeId={spirit?.id ?? 0} />
 							</div>
 						</div>

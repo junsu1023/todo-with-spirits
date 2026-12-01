@@ -15,7 +15,7 @@ export function TodayPage() {
 	const dateStr = toDateString(selectedDate)
 
 	return (
-		<main className="flex h-screen flex-col overflow-hidden p-6">
+		<main className="flex h-screen flex-col overflow-hidden bg-back-01 p-6">
 			<div className="flex min-h-0 flex-1 gap-6">
 				{/* 좌: 정령 + 달성률 */}
 				<div className="flex w-[260px] shrink-0 flex-col gap-4">

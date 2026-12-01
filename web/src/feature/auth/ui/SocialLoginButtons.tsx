@@ -126,19 +126,19 @@ export function SocialLoginButtons() {
 			<button
 				type="button"
 				onClick={handleKakaoLogin}
-				className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#FEE500] py-3 text-sm font-semibold text-[#191919] transition-opacity hover:opacity-90"
+				className="flex w-full items-center justify-center gap-2.5 rounded-md bg-[#FEE500] py-3 text-sm font-semibold text-[#191919] transition-opacity hover:opacity-90"
 			>
 				<KakaoIcon />
-				카카오로 로그인하기
+				카카오 로그인
 			</button>
 
 			<button
 				type="button"
 				onClick={() => handleGoogleLogin()}
-				className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-gray-200 bg-white py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+				className="flex w-full items-center justify-center gap-2.5 rounded-md border border-stroke-01 bg-white py-3 text-sm font-semibold text-black transition-colors hover:bg-back-01"
 			>
 				<GoogleIcon />
-				구글로 로그인하기
+				Google로 로그인
 			</button>
 		</div>
 	)

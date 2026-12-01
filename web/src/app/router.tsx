@@ -1,8 +1,9 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AccountPage } from '@/page/AccountPage'
 import { CustomerSupportPage } from '@/page/CustomerSupportPage'
 import { DisplayPage } from '@/page/DisplayPage'
-import ForestPage from '@/page/ForestPage'
+// 숲 준비 중이라 사용 안 함 (아래 FOREST 라우트 참고)
+// import ForestPage from '@/page/ForestPage'
 import { JoinPage } from '@/page/JoinPage'
 import { KakaoCallbackPage } from '@/page/KakaoCallbackPage'
 import { LoginPage } from '@/page/LoginPage'
@@ -80,7 +81,10 @@ export const router = createBrowserRouter([
 			},
 			{
 				path: ROUTES.FOREST,
-				element: <ForestPage />,
+				// 숲은 아직 준비 중: 주소로 바로 들어와도 오늘 화면으로 보낸다
+				// todo: 숲이 준비되면 <ForestPage />로 되돌리기
+				// element: <ForestPage />,
+				element: <Navigate to={ROUTES.TODAY} replace />,
 			},
 			// 기록 탭 제거 (위 import 참고)
 			// {

@@ -1,15 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAuthStore } from '@/feature/auth/model/authStore'
-import {
-	deleteMe,
-	sendVerificationEmailForMe,
-	updateMe,
-} from '@/feature/user/api/mutate'
+import { sendVerificationEmailForMe, updateMe } from '@/feature/user/api/mutate'
 import { getMe, getMySubscription } from '@/feature/user/api/query'
 import type { PlanType } from '@/feature/user/model/type'
-import { ROUTES } from '@/shared/routes'
+import { WithdrawDialog } from '@/feature/user/ui/WithdrawDialog'
 import { Card } from '@/shared/ui/card'
 import {
 	Dialog,
@@ -37,8 +31,6 @@ function formatDate(iso: string) {
 
 export function AccountPage() {
 	const queryClient = useQueryClient()
-	const navigate = useNavigate()
-	const clearAuth = useAuthStore((s) => s.clearAuth)
 
 	const { data: meData } = useQuery({
 		queryKey: ['user', 'me'],
@@ -81,14 +73,7 @@ export function AccountPage() {
 		},
 	})
 
-	const { mutate: withdraw, isPending: isWithdrawing } = useMutation({
-		mutationFn: deleteMe,
-		onSuccess: () => {
-			clearAuth()
-			queryClient.clear()
-			navigate(ROUTES.LOGIN, { replace: true })
-		},
-	})
+	// 탈퇴 요청은 WithdrawDialog로 옮김
 
 	const isDirty = nickname.trim() !== (me?.nickname ?? '')
 	const isValid = nickname.trim().length >= 2 && nickname.trim().length <= 12
@@ -96,17 +81,17 @@ export function AccountPage() {
 	return (
 		<div className="flex max-w-lg flex-1 flex-col gap-4 ">
 			{/* 닉네임 */}
-			<Card className="flex flex-col gap-4 p-6">
-				<span className="text-sm font-semibold text-gray-700">닉네임</span>
+			<Card className="flex flex-col gap-4 p-6 ring-stroke-01">
+				<span className="text-sm font-semibold text-pont-01">닉네임</span>
 				<div className="flex flex-col gap-1.5">
 					<input
 						type="text"
 						value={nickname}
 						onChange={(e) => setNickname(e.target.value)}
 						maxLength={12}
-						className="rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-800 outline-none transition-colors focus:border-[#B286FD]"
+						className="rounded-md border border-stroke-01 bg-white px-4 py-3 text-sm text-pont-01 outline-none transition-colors focus:border-pont-01"
 					/>
-					<span className="text-xs text-gray-400">
+					<span className="text-xs text-pont-grey">
 						2~12자 이내로 입력해주세요
 					</span>
 				</div>
@@ -114,46 +99,46 @@ export function AccountPage() {
 
 			{/* 플랜 */}
 			<Dialog>
-				<Card className="flex flex-col gap-4 p-6">
-					<span className="text-sm font-semibold text-gray-700">플랜</span>
+				<Card className="flex flex-col gap-4 p-6 ring-stroke-01">
+					<span className="text-sm font-semibold text-pont-01">플랜</span>
 					{me?.premium ? (
 						<div className="flex items-center justify-between">
 							<div className="flex items-center gap-2">
-								<span className="rounded-full bg-[#F3E8FF] px-2.5 py-0.5 text-xs font-semibold text-[#B286FD]">
+								<span className="rounded-full bg-key-01-op px-2.5 py-0.5 text-xs font-semibold text-key-01-b">
 									프리미엄
 								</span>
-								<span className="text-sm text-gray-700">
+								<span className="text-sm text-pont-01">
 									{subscription
 										? `${PLAN_LABEL[subscription.planType]} 이용 중`
 										: '프리미엄 이용 중'}
 								</span>
 							</div>
-							<DialogTrigger className="text-xs text-gray-400 hover:text-gray-600">
+							<DialogTrigger className="text-xs text-pont-02 hover:text-pont-01">
 								상세 보기
 							</DialogTrigger>
 						</div>
 					) : (
 						<div className="flex items-center justify-between gap-3">
 							<div className="flex flex-col gap-0.5">
-								<span className="text-sm text-gray-500">
+								<span className="text-sm text-pont-02">
 									{isExpired ? '구독이 만료됐어요' : '현재 무료 플랜 이용 중'}
 								</span>
 								{isExpired && subscription?.expiresAt && (
-									<span className="text-xs text-gray-400">
+									<span className="text-xs text-pont-02">
 										{PLAN_LABEL[subscription.planType]} ·{' '}
 										{formatDate(subscription.expiresAt)} 만료
 									</span>
 								)}
 							</div>
-							<DialogTrigger className="shrink-0 rounded-lg bg-[#B286FD] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">
+							<DialogTrigger className="shrink-0 rounded-md bg-key-01 px-3 py-1.5 text-xs font-semibold text-white hover:bg-key-01-b">
 								유료 플랜 보기
 							</DialogTrigger>
 						</div>
 					)}
 				</Card>
-				<DialogPopup className="max-w-sm">
+				<DialogPopup className="max-w-sm rounded-lg bg-white ring-stroke-01">
 					<div className="flex flex-col gap-4">
-						<DialogTitle>
+						<DialogTitle className="text-pont-01">
 							{me?.premium ? '프리미엄 플랜' : '유료 플랜 안내'}
 						</DialogTitle>
 						{me?.premium ? (
@@ -186,7 +171,7 @@ export function AccountPage() {
 									/>
 								</div>
 							) : (
-								<p className="text-sm text-gray-400">
+								<p className="text-sm text-pont-02">
 									{isSubPending
 										? '구독 정보를 불러오는 중...'
 										: '구독 정보를 불러오지 못했어요. 잠시 후 다시 시도해주세요.'}
@@ -195,18 +180,18 @@ export function AccountPage() {
 						) : (
 							<div className="flex flex-col gap-2">
 								{isExpired && subscription?.expiresAt && (
-									<p className="text-sm text-gray-600">
+									<p className="text-sm text-pont-01">
 										이용하던 {PLAN_LABEL[subscription.planType]}이{' '}
 										{formatDate(subscription.expiresAt)}에 만료됐어요.
 									</p>
 								)}
 								{/* todo: 결제 API가 생기면 유료 플랜 안내·구독하기 연결 */}
-								<p className="text-sm text-gray-400">
+								<p className="text-sm text-pont-02">
 									유료 플랜은 준비 중이에요. 조금만 기다려주세요!
 								</p>
 							</div>
 						)}
-						<DialogClose className="w-full rounded-xl border border-gray-200 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50">
+						<DialogClose className="w-full rounded-md bg-back-02 py-3 text-sm font-medium text-pont-01 hover:bg-stroke-01">
 							닫기
 						</DialogClose>
 					</div>
@@ -214,12 +199,12 @@ export function AccountPage() {
 			</Dialog>
 
 			{/* 연동 정보 */}
-			<Card className="flex flex-col gap-4 p-6">
-				<span className="text-sm font-semibold text-gray-700">로그인 정보</span>
+			<Card className="flex flex-col gap-4 p-6 ring-stroke-01">
+				<span className="text-sm font-semibold text-pont-01">로그인 정보</span>
 				<div className="flex flex-col gap-3">
 					<div className="flex items-center justify-between">
-						<span className="text-sm text-gray-500">로그인 방식</span>
-						<span className="text-sm font-medium text-gray-800">
+						<span className="text-sm text-pont-02">로그인 방식</span>
+						<span className="text-sm font-medium text-pont-01">
 							{me?.loginType === 'SOCIAL' && me.provider
 								? `${PROVIDER_LABEL[me.provider] ?? me.provider} 소셜 로그인`
 								: '이메일 로그인'}
@@ -228,31 +213,31 @@ export function AccountPage() {
 					{me?.email ? (
 						<>
 							<div className="flex items-center justify-between">
-								<span className="text-sm text-gray-500">이메일</span>
-								<span className="text-sm text-gray-800">{me.email}</span>
+								<span className="text-sm text-pont-02">이메일</span>
+								<span className="text-sm text-pont-01">{me.email}</span>
 							</div>
 							<div className="flex items-center justify-between">
-								<span className="text-sm text-gray-500">이메일 인증</span>
+								<span className="text-sm text-pont-02">이메일 인증</span>
 								<div className="flex items-center gap-2">
 									{me.emailVerificationStatus === 'VERIFIED' ? (
-										<span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-600">
+										<span className="rounded-full bg-key-01-op px-2.5 py-0.5 text-xs font-medium text-key-01-b">
 											인증 완료
 										</span>
 									) : (
 										<>
-											<span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-500">
+											<span className="rounded-full bg-key-02-op px-2.5 py-0.5 text-xs font-medium text-sub-02">
 												{me.emailVerificationStatus === 'NEEDS_REVERIFICATION'
 													? '재인증 필요'
 													: '미인증'}
 											</span>
 											{resendSuccess ? (
-												<span className="text-xs text-green-600">발송됨</span>
+												<span className="text-xs text-key-01-b">발송됨</span>
 											) : (
 												<button
 													type="button"
 													onClick={() => resend()}
 													disabled={isResending}
-													className="text-xs text-[#B286FD] hover:opacity-70 disabled:opacity-50"
+													className="text-xs font-medium text-pont-01 underline-offset-2 hover:underline disabled:opacity-50"
 												>
 													{isResending ? '발송 중...' : '인증 메일 발송'}
 												</button>
@@ -264,11 +249,11 @@ export function AccountPage() {
 						</>
 					) : (
 						me?.loginType === 'SOCIAL' && (
-							<div className="rounded-xl bg-orange-50 p-3 flex flex-col gap-1">
-								<span className="text-sm font-medium text-orange-700">
+							<div className="flex flex-col gap-1 rounded-md bg-key-02-op p-3">
+								<span className="text-sm font-medium text-key-02-b">
 									이메일이 연결되어 있지 않아요
 								</span>
-								<span className="text-xs text-orange-400">
+								<span className="text-xs text-pont-02">
 									소셜 계정에 이메일 정보가 없어 일부 기능이 제한될 수 있어요.
 								</span>
 							</div>
@@ -276,8 +261,8 @@ export function AccountPage() {
 					)}
 					{me?.createdAt && (
 						<div className="flex items-center justify-between">
-							<span className="text-sm text-gray-500">가입일</span>
-							<span className="text-sm text-gray-800">
+							<span className="text-sm text-pont-02">가입일</span>
+							<span className="text-sm text-pont-01">
 								{formatDate(me.createdAt)}
 							</span>
 						</div>
@@ -285,42 +270,15 @@ export function AccountPage() {
 				</div>
 			</Card>
 
-			{/* 탈퇴하기 */}
-			<Dialog>
-				<DialogTrigger className="self-start text-xs text-gray-300 underline-offset-2 transition-colors hover:text-gray-400 hover:underline">
-					탈퇴하기
-				</DialogTrigger>
-				<DialogPopup className="max-w-sm">
-					<div className="flex flex-col gap-6">
-						<div className="flex flex-col gap-2">
-							<DialogTitle>정말 탈퇴하시겠어요?</DialogTitle>
-							<p className="text-sm text-gray-500 leading-relaxed">
-								탈퇴하면 모든 데이터가 삭제되며 복구할 수 없어요.
-							</p>
-						</div>
-						<div className="flex gap-2">
-							<button
-								type="button"
-								onClick={() => withdraw()}
-								disabled={isWithdrawing}
-								className="flex-1 rounded-xl bg-red-500 py-3 text-sm font-semibold text-white transition-opacity hover:bg-red-600 disabled:opacity-50"
-							>
-								{isWithdrawing ? '처리 중...' : '그래도 할래요'}
-							</button>
-							<DialogClose className="flex-1 rounded-xl border border-gray-200 py-3 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50">
-								안 할래요
-							</DialogClose>
-						</div>
-					</div>
-				</DialogPopup>
-			</Dialog>
+			{/* 탈퇴: Figma 회원탈퇴 시안대로 붙잡는 화면 → 확인 두 단계 */}
+			<WithdrawDialog nickname={me?.nickname} />
 
 			{/* 저장 버튼 */}
 			<button
 				type="button"
 				onClick={() => save({ nickname: nickname.trim() })}
 				disabled={!isDirty || !isValid || isPending}
-				className="w-full rounded-xl bg-[#B286FD] py-3.5 text-sm font-semibold text-white transition-opacity disabled:opacity-40"
+				className="w-full rounded-md bg-key-01 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-key-01-b disabled:bg-back-02 disabled:text-pont-grey"
 			>
 				{isPending ? '저장 중...' : '저장'}
 			</button>
@@ -331,8 +289,8 @@ export function AccountPage() {
 function PlanRow({ label, value }: { label: string; value: string }) {
 	return (
 		<div className="flex items-center justify-between">
-			<span className="text-sm text-gray-500">{label}</span>
-			<span className="text-sm font-medium text-gray-800">{value}</span>
+			<span className="text-sm text-pont-02">{label}</span>
+			<span className="text-sm font-medium text-pont-01">{value}</span>
 		</div>
 	)
 }

@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
 	CalendarClock,
+	Check,
 	ChevronLeft,
 	ChevronRight,
+	Frown,
 	Pencil,
 	Plus,
 	Search,
@@ -25,11 +27,8 @@ import {
 	updateTask,
 } from '@/feature/task/api/mutate'
 import { getPostponeErrorMessage } from '@/feature/task/model/postponeErrorMessage'
-import type {
-	DayOfWeek,
-	ItemType,
-	PlanItem,
-} from '@/feature/task/model/type'
+// ItemType은 왼쪽 색 막대(ACCENT)를 빼면서 사용 안 함
+import type { DayOfWeek, PlanItem } from '@/feature/task/model/type'
 import { toRoutineUpdate, toScheduleUpdate } from '@/feature/task/model/update'
 import { addDays, calcDday, formatDday } from '@/shared/lib/dday'
 import { Card } from '@/shared/ui/card'
@@ -150,14 +149,17 @@ function PlanCalendar({ selectedDate, onDateChange }: PlanCalendarProps) {
 	})
 
 	const calItems = data?.result === 'success' ? data.detail.items : []
+	// 디자인 리뉴얼(Figma 캘린더): 할 일·루틴 구분 점(sub-01·key-01) 대신
+	// 일정이 있으면 분홍 점 하나, 중요 일정이 있으면 '중요 N' 배지 (오늘 화면 날짜 헤더와 같음)
+	// 이전 구분 점: if (isRoutine(item)) hasRoutine = true else hasTodo = true
 	const dotMap = calItems.reduce<
-		Record<string, { hasTodo: boolean; hasRoutine: boolean }>
+		Record<string, { hasTask: boolean; importantCount: number }>
 	>((acc, item) => {
 		const dateStr = item.occurrenceDate
 		if (!dateStr) return acc
-		if (!acc[dateStr]) acc[dateStr] = { hasTodo: false, hasRoutine: false }
-		if (isRoutine(item)) acc[dateStr].hasRoutine = true
-		else acc[dateStr].hasTodo = true
+		if (!acc[dateStr]) acc[dateStr] = { hasTask: false, importantCount: 0 }
+		acc[dateStr].hasTask = true
+		if (item.isImportant) acc[dateStr].importantCount += 1
 		return acc
 	}, {})
 
@@ -191,19 +193,19 @@ function PlanCalendar({ selectedDate, onDateChange }: PlanCalendarProps) {
 		<div className="flex flex-col gap-5">
 			{/* Month navigation */}
 			<div className="flex items-center justify-between">
-				<span className="text-xl font-bold">{headerLabel}</span>
+				<span className="text-xl font-bold text-pont-01">{headerLabel}</span>
 				<div className="flex gap-1">
 					<button
 						type="button"
 						onClick={() => setCurrent(new Date(year, month - 1, 1))}
-						className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100"
+						className="flex h-8 w-8 items-center justify-center rounded-full text-pont-02 hover:bg-back-02"
 					>
 						<ChevronLeft size={18} />
 					</button>
 					<button
 						type="button"
 						onClick={() => setCurrent(new Date(year, month + 1, 1))}
-						className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100"
+						className="flex h-8 w-8 items-center justify-center rounded-full text-pont-02 hover:bg-back-02"
 					>
 						<ChevronRight size={18} />
 					</button>
@@ -215,7 +217,7 @@ function PlanCalendar({ selectedDate, onDateChange }: PlanCalendarProps) {
 				{WEEKDAYS.map((d) => (
 					<div
 						key={d}
-						className="py-1 text-center text-xs font-medium text-gray-400"
+						className="py-1 text-center text-xs font-medium text-pont-02"
 					>
 						{d}
 					</div>
@@ -244,32 +246,31 @@ function PlanCalendar({ selectedDate, onDateChange }: PlanCalendarProps) {
 								}}
 								className={`flex h-7 w-7 items-center justify-center rounded-full text-sm ${
 									!isCur
-										? 'cursor-default text-gray-300'
+										? 'cursor-default text-pont-grey'
 										: todayMark
-											? 'bg-[#B286FD] font-semibold text-white'
+											? 'bg-key-01 font-semibold text-white'
 											: selectedMark
-												? 'border-2 border-[#B286FD] font-semibold text-[#B286FD]'
-												: 'font-medium text-gray-700 hover:bg-gray-100'
+												? 'border-2 border-key-01 font-semibold text-key-01-b'
+												: 'font-medium text-pont-01 hover:bg-back-02'
 								}`}
 							>
 								{cell.day}
 							</button>
-							{(dayDots?.hasTodo || dayDots?.hasRoutine) && (
-								<div className="flex gap-0.5">
-									{dayDots?.hasTodo && (
-										<div
-											className="h-1.5 w-1.5 rounded-full"
-											style={{ backgroundColor: 'var(--sky)' }}
-										/>
-									)}
-									{dayDots?.hasRoutine && (
-										<div
-											className="h-1.5 w-1.5 rounded-full"
-											style={{ backgroundColor: 'var(--lime)' }}
-										/>
-									)}
-								</div>
-							)}
+							<div className="flex h-1.5 gap-0.5">
+								{dayDots?.hasTask && (
+									<div className="h-1.5 w-1.5 rounded-full bg-key-02-b" />
+								)}
+							</div>
+							{/* 중요 배지: 자리를 잡아 둬서 날짜 줄 높이를 맞춘다 */}
+							<span
+								className={`h-4 rounded-sm px-1 text-[10px] leading-4 ${
+									dayDots?.importantCount
+										? 'bg-key-02-op text-key-02-b'
+										: 'invisible'
+								}`}
+							>
+								중요 {dayDots?.importantCount ?? 0}
+							</span>
 						</div>
 					)
 				})}
@@ -280,23 +281,25 @@ function PlanCalendar({ selectedDate, onDateChange }: PlanCalendarProps) {
 
 // ─── Task List ────────────────────────────────────────────────────────────────
 
-const ACCENT: Record<ItemType, string> = {
-	todo: '#48CAD9',
-	routine: '#B2F042',
-}
+// 디자인 리뉴얼(Figma 캘린더): 모바일처럼 할 일·루틴을 색으로 나누지 않아 왼쪽 색 막대를 뺐다
+// const ACCENT: Record<ItemType, string> = {
+// 	todo: 'bg-sub-01',
+// 	routine: 'bg-key-01',
+// }
 
 function DdayBadge({ dday }: { dday: number }) {
 	const label = formatDday(dday)
 	const isUrgent = dday === 0
 	return (
 		<span
-			className={`shrink-0 text-sm font-bold ${isUrgent ? 'text-[#B286FD]' : dday < 0 ? 'text-gray-300' : 'text-gray-400'}`}
+			className={`shrink-0 text-sm font-bold ${isUrgent ? 'text-key-02-b' : dday < 0 ? 'text-pont-grey' : 'text-pont-02'}`}
 		>
 			{label}
 		</span>
 	)
 }
 
+// todo: 정렬은 아직 적용하지 않고 서버가 주는 순서 그대로 보여준다 (Figma 옵션: 시간 순·중요 순·완료 순)
 const SORT_OPTIONS = ['마감 임박 순', '생성 순', '이름 순']
 
 interface PlanTaskListProps {
@@ -332,7 +335,7 @@ function PlanTaskList({
 	return (
 		<div className="flex min-h-0 flex-1 flex-col gap-4">
 			{/* Tabs */}
-			<div className="flex border-b border-gray-100">
+			<div className="flex border-b border-stroke-01">
 				{TABS.map((t) => (
 					<button
 						key={t}
@@ -340,8 +343,8 @@ function PlanTaskList({
 						onClick={() => setTab(t)}
 						className={`px-4 pb-2.5 text-sm font-medium transition-colors ${
 							tab === t
-								? 'border-b-2 border-[#B286FD] text-[#B286FD]'
-								: 'text-gray-400 hover:text-gray-600'
+								? 'border-b-2 border-key-01 text-pont-01'
+								: 'text-pont-grey hover:text-pont-02'
 						}`}
 					>
 						{t}
@@ -351,12 +354,21 @@ function PlanTaskList({
 
 			{/* Controls */}
 			<div className="flex items-center justify-between">
+				{/* Figma: '완료 제외' 체크박스 (이전: '완료 숨기기'·'완료까지 보이기' 글자 버튼) */}
 				<button
 					type="button"
+					aria-pressed={hideCompleted}
 					onClick={() => setHideCompleted((h) => !h)}
-					className={`text-sm transition-colors ${hideCompleted ? 'text-[#B286FD]' : 'text-gray-400'}`}
+					className="flex items-center gap-2 text-sm text-pont-01"
 				>
-					{hideCompleted ? '완료까지 보이기' : '완료 숨기기'}
+					<span
+						className={`flex size-4 items-center justify-center rounded-sm transition-colors ${
+							hideCompleted ? 'bg-pont-01' : 'border border-pont-grey bg-white'
+						}`}
+					>
+						{hideCompleted && <Check size={12} strokeWidth={3} className="text-white" />}
+					</span>
+					완료 제외
 				</button>
 				<DropdownSelect
 					options={SORT_OPTIONS}
@@ -368,8 +380,9 @@ function PlanTaskList({
 			{/* Item list */}
 			<div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-1">
 				{filtered.length === 0 && (
-					<div className="flex flex-1 flex-col items-center justify-center gap-2 py-12 text-gray-300">
-						<span className="text-4xl font-bold">미정</span>
+					<div className="flex flex-1 flex-col items-center justify-center gap-2 py-12 text-pont-02">
+						{/* 모바일 시안의 빈 상태 아이콘 (이전: '미정' 큰 글씨) */}
+						<Frown size={40} strokeWidth={1.5} />
 						<span className="text-sm">
 							{tab === 'To do'
 								? '이 날의 할 일이 없어요'
@@ -382,13 +395,12 @@ function PlanTaskList({
 				{filtered.map((item) => (
 					<div
 						key={item.id}
-						className="group flex gap-0 overflow-hidden rounded-xl ring-1 ring-gray-100 transition-shadow hover:shadow-sm"
+						// ring·shadow(바깥 그림자)는 스크롤 목록 끝에서 잘려서 border와 배경색으로 표시한다
+						className="group flex gap-0 overflow-hidden rounded-md border border-stroke-01 bg-white transition-colors hover:border-pont-grey"
 					>
-						{/* Left accent bar */}
-						<div
-							className="w-1 shrink-0"
-							style={{ backgroundColor: ACCENT[item.type] }}
-						/>
+						{/* Left accent bar: 할 일·루틴 색 구분을 빼면서 사용 안 함
+						<div className={`w-1 shrink-0 ${ACCENT[item.type]}`} />
+						*/}
 
 						{/* Content */}
 						<div
@@ -399,10 +411,11 @@ function PlanTaskList({
 								<button
 									type="button"
 									onClick={() => onToggle(item.id)}
-									className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors ${
+									// 모바일 시안: 원형 체크 (이전: 사각 체크박스)
+									className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors ${
 										item.completed
-											? 'border-[#B286FD] bg-[#B286FD]'
-											: 'border-gray-300'
+											? 'border-pont-01 bg-pont-01'
+											: 'border-pont-grey'
 									}`}
 								>
 									{item.completed && (
@@ -426,20 +439,20 @@ function PlanTaskList({
 								<span
 									className={`flex-1 font-medium ${
 										item.completed
-											? 'text-gray-400 line-through'
-											: 'text-gray-800'
+											? 'text-pont-grey line-through'
+											: 'text-pont-01'
 									}`}
 								>
 									{item.title}
 								</span>
 								{item.starred && (
-									<Star size={14} className="fill-[#B286FD] text-[#B286FD]" />
+									<Star size={14} className="fill-key-02-b text-key-02-b" />
 								)}
 								<DdayBadge dday={item.dday} />
 							</div>
 
 							{/* Date */}
-							<span className="text-xs text-gray-400">{item.dateLabel}</span>
+							<span className="text-xs text-pont-02">{item.dateLabel}</span>
 
 							{/* Memo는 API에서 제거됨
 							<span className="text-xs text-gray-400">
@@ -465,7 +478,7 @@ function PlanTaskList({
 									<button
 										type="button"
 										onClick={() => onPostpone(item.id)}
-										className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+										className="flex h-7 w-7 items-center justify-center rounded-lg text-pont-02 transition-colors hover:bg-back-02 hover:text-pont-01"
 										aria-label="미루기"
 									>
 										<CalendarClock size={14} />
@@ -473,7 +486,7 @@ function PlanTaskList({
 									<button
 										type="button"
 										onClick={() => onEdit(item.id)}
-										className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+										className="flex h-7 w-7 items-center justify-center rounded-lg text-pont-02 transition-colors hover:bg-back-02 hover:text-pont-01"
 										aria-label="수정"
 									>
 										<Pencil size={14} />
@@ -481,7 +494,7 @@ function PlanTaskList({
 									<button
 										type="button"
 										onClick={() => onDelete(item.id)}
-										className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-50 hover:text-red-400"
+										className="flex h-7 w-7 items-center justify-center rounded-lg text-pont-02 transition-colors hover:bg-key-02-op hover:text-sub-02"
 										aria-label="삭제"
 									>
 										<Trash2 size={14} />
@@ -497,10 +510,10 @@ function PlanTaskList({
 			<button
 				type="button"
 				onClick={onAdd}
-				className="flex w-full items-center justify-center rounded-xl bg-[#B286FD] py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+				className="flex w-full items-center justify-center gap-1 rounded-md bg-key-01 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-key-01-b"
 			>
 				<Plus size={15} />
-				추가하기
+				일정 추가
 			</button>
 		</div>
 	)
@@ -727,19 +740,20 @@ export function PlanPage() {
 	}
 
 	return (
-		<main className="flex h-screen flex-col overflow-hidden p-6">
+		<main className="flex h-screen flex-col overflow-hidden bg-back-01 p-6">
 			<div className="flex min-h-0 flex-1 gap-6">
 				{/* 좌: 검색 + 캘린더 */}
 				<div className="flex w-[520px] shrink-0 flex-col gap-4">
-					<div className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 ring-1 ring-gray-200">
+					<div className="flex items-center gap-3 rounded-md border border-stroke-01 bg-white px-4 py-3">
 						<input
 							type="text"
-							placeholder="플랜 검색하기"
-							className="flex-1 bg-transparent text-sm text-gray-700 outline-none placeholder:text-gray-300"
+							// todo: 서버에 검색 API가 없어 입력창만 둔다 (Figma 일정 검색 화면 참고)
+							placeholder="일정 검색"
+							className="flex-1 bg-transparent text-sm text-pont-01 outline-none placeholder:text-pont-grey"
 						/>
-						<Search size={18} className="shrink-0 text-gray-300" />
+						<Search size={18} className="shrink-0 text-pont-01" />
 					</div>
-					<Card className="flex-1 overflow-y-auto p-6">
+					<Card className="flex-1 overflow-y-auto p-6 ring-stroke-01">
 						<PlanCalendar
 							selectedDate={selectedDate}
 							onDateChange={setSelectedDate}
@@ -748,7 +762,7 @@ export function PlanPage() {
 				</div>
 
 				{/* 우: 목록 or 수정/추가 폼 */}
-				<Card className="flex min-h-0 flex-1 flex-col p-6">
+				<Card className="flex min-h-0 flex-1 flex-col p-6 ring-stroke-01">
 					{editingItem || isAdding ? (
 						<PlanItemForm
 							item={editingItem ?? BLANK_ITEM}
