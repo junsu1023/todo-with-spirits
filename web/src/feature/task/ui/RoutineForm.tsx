@@ -87,7 +87,7 @@ export function RoutineForm() {
 	return (
 		<form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
 			{/* 제목 입력 */}
-			<div className="flex items-center gap-2 rounded-md bg-white px-4 py-3 ring-1 ring-stroke-01">
+			<div className="flex items-center gap-2 rounded-md border border-stroke-01 bg-white px-4 py-3">
 				<input
 					type="text"
 					placeholder="루틴 이름을 입력하세요..."
@@ -122,7 +122,7 @@ export function RoutineForm() {
 			)}
 
 			{/* 반복 설정: 버튼 묶음 대신 Figma 셀렉트 (루틴 탭이라 '없음'은 뺀다) */}
-			<div className="flex flex-col rounded-md bg-white px-3 ring-1 ring-stroke-01">
+			<div className="flex flex-col rounded-md border border-stroke-01 bg-white px-3">
 				<FormRow icon={Repeat} label="반복" last={repeatType === 'DAILY'}>
 					<DropdownSelect
 						options={REPEAT_LABELS}

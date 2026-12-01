@@ -50,6 +50,7 @@ export function FormRow({
 }
 
 // 행 묶음 카드 (흰 배경 + stroke-01 테두리)
+// ring(바깥 그림자)은 스크롤 영역 끝에서 잘려서 안쪽에 그려지는 border를 쓴다
 export function FormCard({
   children,
   className,
@@ -60,7 +61,7 @@ export function FormCard({
   return (
     <div
       className={cn(
-        'flex flex-col rounded-md bg-white px-3 ring-1 ring-stroke-01',
+        'flex flex-col rounded-md border border-stroke-01 bg-white px-3',
         className,
       )}
     >

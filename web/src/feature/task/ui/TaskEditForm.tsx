@@ -352,7 +352,7 @@ export function TaskEditForm({
 			</FormRow>
 			*/}
 
-			{/* todo: 알림 행(없음·10분 전·30분 전·1시간 전) — 웹 알림 적용 여부 결정 후 추가 (model/update.ts toNotificationType 참고) */}
+			{/* 웹은 알림 설정을 넣지 않는다 (Figma 일정 추가의 '알림' 행 제외). 기존 알림 값은 toRoutineUpdate·toScheduleUpdate가 그대로 보낸다 */}
 
 			{/* 메모는 API에서 제거됨
 			<textarea

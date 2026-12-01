@@ -60,7 +60,8 @@ export function TaskItem({
 	return (
 		<Accordion.Item
 			value={value}
-			className="flex cursor-pointer flex-col rounded-md p-1.5 ring-1 ring-transparent transition-colors hover:bg-back-01 data-[open]:bg-back-01 data-[open]:ring-stroke-01"
+			// ring(바깥 그림자)은 스크롤 목록 끝에서 잘려서 안쪽에 그려지는 border를 쓴다
+			className="flex cursor-pointer flex-col rounded-md border border-transparent p-1.5 transition-colors hover:bg-back-01 data-[open]:border-stroke-01 data-[open]:bg-back-01"
 		>
 			<div className="flex items-center gap-3">
 				<CheckButton checked={isCompleted} onToggle={onToggle} />

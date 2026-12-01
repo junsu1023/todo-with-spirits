@@ -92,7 +92,7 @@ export function ScheduleForm({ dateStr }: ScheduleFormProps) {
 	return (
 		<form
 			onSubmit={handleSubmit(onSubmit)}
-			className="flex items-center gap-2 rounded-md bg-white px-4 py-3 ring-1 ring-stroke-01"
+			className="flex items-center gap-2 rounded-md border border-stroke-01 bg-white px-4 py-3"
 		>
 			<input
 				type="text"
