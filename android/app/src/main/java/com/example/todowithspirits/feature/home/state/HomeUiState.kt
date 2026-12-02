@@ -11,7 +11,8 @@ data class HomeUiState(
     val todayTasks: List<HomeTodayTask> = emptyList(),
     val isTodayTasksExpanded: Boolean = false,
     val selectedTaskId: Long? = null,
-    val isSpiritMenuVisible: Boolean = false
+    val isSpiritMenuVisible: Boolean = false,
+    val unreadNotificationCount: Int = 0 // 알림 아이콘 배지. 100 이상은 끝까지 세지 않는다
 ) {
     // 상세 팝업에 띄울 일정. null이면 팝업을 닫는다.
     val selectedTask: HomeTodayTask? get() = selectedTaskId?.let { id -> todayTasks.find { it.id == id } }

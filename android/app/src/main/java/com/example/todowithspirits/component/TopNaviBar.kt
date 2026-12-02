@@ -112,7 +112,8 @@ fun AlarmIconSection(
             modifier = if (iconSize != Dp.Unspecified) Modifier.size(iconSize) else Modifier
         )
 
-        Box(
+        // 안 읽은 알림이 없으면 배지를 숨긴다
+        if (msgCnt > 0) Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .offset(x = 10.dp, y = -5.dp)
