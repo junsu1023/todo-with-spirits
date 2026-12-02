@@ -171,8 +171,7 @@ private fun VerificationHeader(onBack: () -> Unit) {
     TopNaviBar(
         leftIconRes = R.drawable.widgetly_back_24,
         onLeftIconClick = onBack,
-        title = stringResource(R.string.sign_up),
-        modifier = Modifier.padding(horizontal = 17.dp)
+        title = stringResource(R.string.sign_up)
     )
 }
 

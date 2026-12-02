@@ -35,7 +35,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.LoadingOverlay
 import com.example.todowithspirits.component.TopNaviBar
-import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.search.component.SearchField
 import com.example.todowithspirits.feature.calendar.model.PlanItemData
 import com.example.todowithspirits.feature.search.state.SearchEffect
@@ -89,16 +88,8 @@ fun SearchScreen(
         ) {
             TopNaviBar(
                 title = stringResource(R.string.search_title),
-                leftComposable = {
-                    Image(
-                        painter = painterResource(R.drawable.widgetly_back_26),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(26.dp)
-                            .noRippleClickable { onEvent(SearchEvent.BackClicked) }
-                    )
-                },
-                modifier = Modifier.padding(horizontal = 17.dp)
+                leftIconRes = R.drawable.widgetly_back_26,
+                onLeftIconClick = { onEvent(SearchEvent.BackClicked) }
             )
 
             SearchField(

@@ -121,7 +121,7 @@ fun MainSettingScreen(
             leftIconRes = R.drawable.widgetly_back_24,
             title = stringResource(R.string.setting),
             onLeftIconClick = { onEvent(MainSettingEvent.BackClicked) },
-            modifier = Modifier.padding(horizontal = 10.dp)
+            horizontalPadding = 10.dp
         )
 
         Column(

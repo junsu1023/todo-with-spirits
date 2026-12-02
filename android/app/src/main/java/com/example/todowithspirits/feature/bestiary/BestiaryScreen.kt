@@ -90,8 +90,7 @@ fun BestiaryScreen(
             TopNaviBar(
                 leftIconRes = R.drawable.widgetly_back_26,
                 title = stringResource(R.string.spirit_bestiary_title),
-                onLeftIconClick = { onEvent(BestiaryEvent.BackClicked) },
-                modifier = Modifier.padding(horizontal = 17.dp)
+                onLeftIconClick = { onEvent(BestiaryEvent.BackClicked) }
             )
 
             BestiaryTabRow(

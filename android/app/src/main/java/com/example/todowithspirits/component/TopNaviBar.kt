@@ -34,15 +34,16 @@ fun TopNaviBar(
     @DrawableRes rightIconRes: Int? = null,
     onLeftIconClick: (() -> Unit)? = null,
     onRightIconClick: (() -> Unit)? = null,
-    isAlarm: Boolean = false,
     rightComposable: (@Composable () -> Unit)? = null,
-    leftComposable: (@Composable () -> Unit)? = null
+    leftComposable: (@Composable () -> Unit)? = null,
+    horizontalPadding: Dp = 17.dp
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(60.dp)
-            .background(SpiritTodoTheme.color.transparent),
+            .background(SpiritTodoTheme.color.transparent)
+            .padding(horizontal = horizontalPadding),
         contentAlignment = Alignment.Center
     ) {
         if (leftIconRes != null) {
@@ -76,13 +77,7 @@ fun TopNaviBar(
             modifier = Modifier.align(Alignment.CenterEnd),
             contentAlignment = Alignment.Center
         ) {
-            if (isAlarm) {
-                AlarmIconSection(
-                    alarmIconRes = rightIconRes!!,
-                    onAlarmClick = onRightIconClick!!,
-                    msgCnt = 100
-                )
-            } else if (rightComposable != null) {
+            if (rightComposable != null) {
                 rightComposable()
             } else if (rightIconRes != null) {
                 Image(

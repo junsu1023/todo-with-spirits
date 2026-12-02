@@ -189,7 +189,6 @@ private fun HomeHeader(
     onAlarmClicked: () -> Unit
 ) {
     TopNaviBar(
-        modifier = Modifier.padding(horizontal = 17.dp),
         leftComposable = {
             Text(
                 text = selectedDate.format(KoreanMonthDayWithDayFormatter),

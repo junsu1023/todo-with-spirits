@@ -1,6 +1,5 @@
 package com.example.todowithspirits.feature.add
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -27,7 +25,6 @@ import com.example.todowithspirits.R
 import com.example.todowithspirits.component.LoadingOverlay
 import com.example.todowithspirits.component.SpiritsTodoPrimaryButton
 import com.example.todowithspirits.component.TopNaviBar
-import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.add.component.SettingCheckboxItem
 import com.example.todowithspirits.feature.add.component.SettingDivider
 import com.example.todowithspirits.feature.add.component.SettingGroup
@@ -147,17 +144,9 @@ private fun AddHeader(
     onBackClicked: () -> Unit
 ) {
     TopNaviBar(
-        modifier = Modifier.padding(horizontal = 17.dp),
         title = stringResource(if (isEditMode) R.string.edit_todo else R.string.add_todo),
-        leftComposable = {
-            Image(
-                painter = painterResource(R.drawable.widgetly_back_26),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(26.dp)
-                    .noRippleClickable { onBackClicked() }
-            )
-        }
+        leftIconRes = R.drawable.widgetly_back_26,
+        onLeftIconClick = onBackClicked
     )
 }
 

@@ -91,8 +91,7 @@ fun EditProfileScreen(
         TopNaviBar(
             leftIconRes = R.drawable.widgetly_back_24,
             onLeftIconClick = { onEvent(EditProfileEvent.BackClicked) },
-            title = stringResource(R.string.edit_profile),
-            modifier = Modifier.padding(horizontal = 17.dp)
+            title = stringResource(R.string.edit_profile)
         )
 
         Spacer(Modifier.height(14.dp))
