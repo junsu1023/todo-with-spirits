@@ -48,16 +48,10 @@ class AlarmViewModel @Inject constructor(
 
     fun onEvent(event: AlarmEvent) {
         when (event) {
-            AlarmEvent.BackClicked -> leaveScreen(AlarmEffect.NavigateBack)
-            AlarmEvent.SettingClicked -> leaveScreen(AlarmEffect.NavigateToSetting)
+            AlarmEvent.BackClicked -> sendEffect(AlarmEffect.NavigateBack)
+            AlarmEvent.SettingClicked -> sendEffect(AlarmEffect.NavigateToSetting)
             AlarmEvent.ListEndReached -> loadMore()
         }
-    }
-
-    // 화면을 벗어날 때(뒤로가기/설정 아이콘) 새 알림을 모두 읽음 처리한다.
-    private fun leaveScreen(effect: AlarmEffect) {
-        markAllAsRead()
-        sendEffect(effect)
     }
 
     private fun loadNotifications() {
@@ -72,6 +66,7 @@ class AlarmViewModel @Inject constructor(
                             hasNext = page.hasNext
                         )
                     }
+                    markAllAsRead()
                 }
                 .onFailure {
                     Log.e(TAG, "loadNotifications failed!", it)
@@ -105,8 +100,9 @@ class AlarmViewModel @Inject constructor(
         }
     }
 
-    // 화면 이탈을 막을 필요는 없어서 로딩 상태 없이 백그라운드로 요청만 보내고,
-    // 실패해도 사용자에게 별도 안내는 하지 않는다.
+    // 화면에 들어와 알림을 본 것으로 치고, 첫 목록을 불러오면 새 알림을 모두 읽음 처리한다.
+    // 화면의 '새 알림' 표시는 이번 방문 동안 유지하려고 UiState의 read 값은 바꾸지 않는다.
+    // 로딩 상태 없이 백그라운드로 요청만 보내고, 실패해도 사용자에게 별도 안내는 하지 않는다.
     private fun markAllAsRead() {
         if (_uiState.value.notifications.none { !it.read }) return
 

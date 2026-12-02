@@ -26,6 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.AlarmIconSection
@@ -60,6 +62,10 @@ fun HomeRoute(
 ) {
     val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val isLoading by homeViewModel.isLoading.collectAsStateWithLifecycle()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        homeViewModel.onEvent(HomeEvent.ScreenResumed)
+    }
 
     ObserveAsEffect(homeViewModel.effect) { effect ->
         when (effect) {
@@ -105,6 +111,7 @@ fun HomeScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             HomeHeader(
                 selectedDate = uiState.selectedDate,
+                unreadNotificationCount = uiState.unreadNotificationCount,
                 onSettingClicked = { onEvent(HomeEvent.SettingClicked) },
                 onAlarmClicked = { onEvent(HomeEvent.AlarmClicked) }
             )
@@ -177,11 +184,11 @@ fun HomeScreen(
 @Composable
 private fun HomeHeader(
     selectedDate: LocalDate,
+    unreadNotificationCount: Int,
     onSettingClicked: () -> Unit,
     onAlarmClicked: () -> Unit
 ) {
     TopNaviBar(
-        modifier = Modifier.padding(horizontal = 17.dp),
         leftComposable = {
             Text(
                 text = selectedDate.format(KoreanMonthDayWithDayFormatter),
@@ -204,7 +211,7 @@ private fun HomeHeader(
                 AlarmIconSection(
                     alarmIconRes = R.drawable.widgetly_alarm_26,
                     onAlarmClick = { onAlarmClicked() },
-                    msgCnt = 100,
+                    msgCnt = unreadNotificationCount,
                     iconSize = 26.dp,
                     badgeColor = SpiritTodoTheme.color.key02
                 )

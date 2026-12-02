@@ -59,7 +59,26 @@ class AlarmViewModelEventTest {
         assertEquals(listOf(2L), viewModel.uiState.value.pastAlarms.map { it.id })
     }
 
-    @Test fun backClickedMarksAllReadAndNavigatesBack() = runTest(testDispatcher) {
+    @Test fun enteringWithNewAlarmsMarksAllReadButKeepsNewSection() = runTest(testDispatcher) {
+        val repository = FakeNotificationRepository(mixedPage)
+        val viewModel = buildViewModel(repository)
+        advanceUntilIdle()
+
+        assertEquals(1, repository.markAllReadCount)
+        assertEquals(listOf(1L, 3L), viewModel.uiState.value.newAlarms.map { it.id })
+    }
+
+    @Test fun enteringWithoutNewAlarmsSkipsMarkRead() = runTest(testDispatcher) {
+        val repository = FakeNotificationRepository(
+            NotificationPage(listOf(notification(1, read = true)), null, false)
+        )
+        buildViewModel(repository)
+        advanceUntilIdle()
+
+        assertEquals(0, repository.markAllReadCount)
+    }
+
+    @Test fun backClickedNavigatesBackWithoutMarkingReadAgain() = runTest(testDispatcher) {
         val repository = FakeNotificationRepository(mixedPage)
         val viewModel = buildViewModel(repository)
         advanceUntilIdle()
@@ -71,30 +90,13 @@ class AlarmViewModelEventTest {
         assertEquals(1, repository.markAllReadCount)
     }
 
-    @Test fun settingClickedMarksAllReadAndNavigatesToSetting() = runTest(testDispatcher) {
-        val repository = FakeNotificationRepository(mixedPage)
-        val viewModel = buildViewModel(repository)
+    @Test fun settingClickedNavigatesToSetting() = runTest(testDispatcher) {
+        val viewModel = buildViewModel(FakeNotificationRepository(mixedPage))
         advanceUntilIdle()
 
         viewModel.onEvent(AlarmEvent.SettingClicked)
 
         assertEquals(AlarmEffect.NavigateToSetting, viewModel.effect.first())
-        advanceUntilIdle()
-        assertEquals(1, repository.markAllReadCount)
-    }
-
-    @Test fun leavingWithoutNewAlarmsSkipsMarkRead() = runTest(testDispatcher) {
-        val repository = FakeNotificationRepository(
-            NotificationPage(listOf(notification(1, read = true)), null, false)
-        )
-        val viewModel = buildViewModel(repository)
-        advanceUntilIdle()
-
-        viewModel.onEvent(AlarmEvent.BackClicked)
-
-        assertEquals(AlarmEffect.NavigateBack, viewModel.effect.first())
-        advanceUntilIdle()
-        assertEquals(0, repository.markAllReadCount)
     }
 
     @Test fun listEndReachedAppendsNextPageWhenHasNext() = runTest(testDispatcher) {

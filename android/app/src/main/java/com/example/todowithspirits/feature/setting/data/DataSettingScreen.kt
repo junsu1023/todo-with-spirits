@@ -55,8 +55,7 @@ fun DataSettingScreen(onEvent: (DataSettingEvent) -> Unit) {
         TopNaviBar(
             leftIconRes = R.drawable.widgetly_back_24,
             title = stringResource(R.string.data_setting),
-            onLeftIconClick = { onEvent(DataSettingEvent.BackClicked) },
-            modifier = Modifier.padding(horizontal = 17.dp)
+            onLeftIconClick = { onEvent(DataSettingEvent.BackClicked) }
         )
 
         Spacer(Modifier.height(14.dp))

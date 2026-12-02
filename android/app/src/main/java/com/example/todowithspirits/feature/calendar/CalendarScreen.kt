@@ -199,15 +199,9 @@ private fun CalendarHeader(
     onSearchClicked: () -> Unit
 ) {
     TopNaviBar(
-        modifier = Modifier.padding(horizontal = 17.dp),
         title = if(isSearchOpen) stringResource(R.string.task_search) else stringResource(R.string.calendar),
-        leftComposable = {
-            Image(
-                painter = painterResource(R.drawable.widgetly_back_26),
-                contentDescription = null,
-                modifier = Modifier.noRippleClickable { onBackClick() }
-            )
-        },
+        leftIconRes = R.drawable.widgetly_back_26,
+        onLeftIconClick = onBackClick,
         rightComposable = {
             if (isSearchOpen) {
                 Image(

@@ -166,7 +166,6 @@ private fun EmailLoginHeader(onBack: () -> Unit) {
     TopNaviBar(
         leftIconRes = R.drawable.widgetly_back_24,
         onLeftIconClick = onBack,
-        title = stringResource(R.string.login),
-        modifier = Modifier.padding(horizontal = 17.dp)
+        title = stringResource(R.string.login)
     )
 }

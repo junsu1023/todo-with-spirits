@@ -77,8 +77,7 @@ fun WardrobeScreen(
         TopNaviBar(
             leftIconRes = R.drawable.widgetly_back_24,
             title = stringResource(R.string.wardrobe_title),
-            onLeftIconClick = { onEvent(WardrobeEvent.BackClicked) },
-            modifier = Modifier.padding(horizontal = 17.dp)
+            onLeftIconClick = { onEvent(WardrobeEvent.BackClicked) }
         )
 
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
