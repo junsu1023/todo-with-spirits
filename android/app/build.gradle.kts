@@ -10,7 +10,7 @@ plugins {
 val localProperties = Properties().apply {
     val localPropertiesFile = rootProject.file("local.properties")
     if (localPropertiesFile.exists()) {
-        localPropertiesFile.inputStream().use { load(it) }
+        localPropertiesFile.reader(Charsets.UTF_8).use { load(it) }
     }
 }
 val kakaoNativeAppKey: String = localProperties.getProperty("KAKAO_NATIVE_API_KEY", "")
