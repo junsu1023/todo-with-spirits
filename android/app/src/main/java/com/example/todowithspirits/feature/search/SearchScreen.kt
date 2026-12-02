@@ -80,7 +80,11 @@ fun SearchScreen(
     val currentYear = LocalDate.now().year
     val groups = uiState.dateGroups
 
-    Box(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .background(SpiritTodoTheme.color.back01)
+        .navigationBarsPadding()
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

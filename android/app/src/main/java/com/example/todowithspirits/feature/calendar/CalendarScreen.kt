@@ -160,6 +160,7 @@ fun CalendarScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .background(SpiritTodoTheme.color.back01)
                         .pointerInput(Unit) { detectDragGestures { change, _ -> change.consume() } }
                 ) {
                     SearchPanel(

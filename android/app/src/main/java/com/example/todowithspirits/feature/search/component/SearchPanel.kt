@@ -49,7 +49,10 @@ fun SearchPanel(
     onRecentClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.padding(start = 18.dp, top = 10.dp, end = 18.dp, bottom = 24.dp)) {
+    Column(modifier = modifier
+        .background(SpiritTodoTheme.color.back01)
+        .padding(start = 18.dp, top = 10.dp, end = 18.dp, bottom = 24.dp)
+    ) {
         SearchField(
             value = input,
             onValueChange = onInputChange,
@@ -144,10 +147,9 @@ fun SearchField(
         )
 
         Image(
-            painter = painterResource(R.drawable.widgetly_search_24),
+            painter = painterResource(R.drawable.widgetly_search_20),
             contentDescription = null,
             modifier = Modifier
-                .size(20.dp)
                 .noRippleClickable(onClick = onSubmit)
         )
     }
