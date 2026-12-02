@@ -139,17 +139,20 @@ fun SearchScreen(
                     ) {
                         itemsIndexed(groups, key = { _, group -> group.date.toString() }) { index, group ->
                             val previous = groups.getOrNull(index - 1)?.date
+                            val isNewMonth = previous != null &&
+                                (previous.year != group.date.year || previous.month != group.date.month)
                             val showYear = group.date.year != currentYear &&
                                 (previous == null || previous.year != group.date.year)
 
                             Column {
                                 when {
                                     previous == null -> Spacer(Modifier.height(0.dp))
-                                    else -> {
+                                    isNewMonth -> {
                                         Spacer(Modifier.height(16.dp))
                                         HorizontalDivider(thickness = 1.dp, color = SpiritTodoTheme.color.stroke01)
                                         Spacer(Modifier.height(16.dp))
                                     }
+                                    else -> Spacer(Modifier.height(16.dp))
                                 }
 
                                 if (showYear) {
