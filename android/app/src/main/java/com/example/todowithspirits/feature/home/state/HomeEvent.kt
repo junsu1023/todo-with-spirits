@@ -1,6 +1,7 @@
 package com.example.todowithspirits.feature.home.state
 
 sealed interface HomeEvent {
+    data object ScreenResumed : HomeEvent
     data object SettingClicked : HomeEvent
     data object AlarmClicked : HomeEvent
     data object BestiaryButtonClicked : HomeEvent

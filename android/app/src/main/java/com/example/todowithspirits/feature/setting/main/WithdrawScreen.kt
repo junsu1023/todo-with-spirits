@@ -69,8 +69,7 @@ fun WithdrawScreen(
             TopNaviBar(
                 leftIconRes = R.drawable.widgetly_back_26,
                 onLeftIconClick = onBack,
-                title = stringResource(R.string.withdraw),
-                modifier = Modifier.padding(horizontal = 17.dp)
+                title = stringResource(R.string.withdraw)
             )
 
             Spacer(Modifier.height(40.dp))

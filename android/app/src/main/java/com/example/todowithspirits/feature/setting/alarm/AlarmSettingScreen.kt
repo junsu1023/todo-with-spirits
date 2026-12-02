@@ -83,8 +83,7 @@ fun AlarmSettingScreen(
             TopNaviBar(
                 leftIconRes = R.drawable.widgetly_back_24,
                 title = stringResource(R.string.alarm_setting),
-                onLeftIconClick = { onEvent(AlarmSettingEvent.BackClicked) },
-                modifier = Modifier.padding(horizontal = 17.dp)
+                onLeftIconClick = { onEvent(AlarmSettingEvent.BackClicked) }
             )
 
             Spacer(Modifier.height(14.dp))

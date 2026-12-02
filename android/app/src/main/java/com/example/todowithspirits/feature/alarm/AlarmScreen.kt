@@ -168,7 +168,7 @@ private fun AlarmHeader(
         rightIconRes = R.drawable.widgetly_setting_24,
         onLeftIconClick = onBackClick,
         onRightIconClick = onSettingClick,
-        modifier = modifier.padding(horizontal = 17.dp)
+        modifier = modifier
     )
 }
 

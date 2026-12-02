@@ -5,9 +5,14 @@ import com.example.domain.model.TaskSummary
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
+import com.example.domain.model.NotificationCategory
+import com.example.domain.model.NotificationItem
+import com.example.domain.model.NotificationPage
+import com.example.domain.usecase.GetNotificationsUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
 import com.example.todowithspirits.feature.home.state.HomeEffect
 import com.example.todowithspirits.feature.home.state.HomeEvent
+import com.example.todowithspirits.testutil.FakeNotificationRepository
 import com.example.todowithspirits.testutil.FakeTaskRepository
 import com.example.todowithspirits.util.TaskRefreshBus
 import kotlinx.coroutines.Dispatchers
@@ -67,11 +72,14 @@ class HomeViewModelEventTest {
         )
     }
 
-    private fun buildViewModel() = HomeViewModel(
+    private fun buildViewModel(
+        notificationRepository: FakeNotificationRepository = FakeNotificationRepository()
+    ) = HomeViewModel(
         getTaskCalendarUseCase = GetTaskCalendarUseCase(repository),
         completeTaskUseCase = CompleteTaskUseCase(repository),
         cancelTaskCompletionUseCase = CancelTaskCompletionUseCase(repository),
         deleteTasksUseCase = DeleteTasksUseCase(repository),
+        getNotificationsUseCase = GetNotificationsUseCase(notificationRepository),
         taskRefreshBus = TaskRefreshBus()
     )
 
@@ -207,5 +215,39 @@ class HomeViewModelEventTest {
 
         assertFalse(viewModel.uiState.value.isSpiritMenuVisible)
         assertEquals(HomeEffect.NavigateToAdd, viewModel.effect.first())
+    }
+
+    private fun notifications(fromId: Long, readFlags: List<Boolean>) = readFlags.mapIndexed { index, read ->
+        NotificationItem(
+            id = fromId + index, category = NotificationCategory.SYSTEM, content = "알림",
+            createdAt = today.atStartOfDay(), read = read
+        )
+    }
+
+    @Test fun screenResumedCountsUnreadNotificationsAcrossPages() = runTest(testDispatcher) {
+        val notificationRepository = FakeNotificationRepository(
+            page = NotificationPage(notifications(1, listOf(false, true, false)), nextCursor = "c1", hasNext = true),
+            nextPages = mapOf("c1" to NotificationPage(notifications(4, listOf(false, true)), nextCursor = null, hasNext = false))
+        )
+        val viewModel = buildViewModel(notificationRepository)
+
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+
+        assertEquals(3, viewModel.uiState.value.unreadNotificationCount)
+        assertEquals(listOf("c1"), notificationRepository.requestedCursors)
+    }
+
+    @Test fun screenResumedStopsCountingOverNinetyNine() = runTest(testDispatcher) {
+        val notificationRepository = FakeNotificationRepository(
+            page = NotificationPage(notifications(1, List(120) { false }), nextCursor = "c1", hasNext = true)
+        )
+        val viewModel = buildViewModel(notificationRepository)
+
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+
+        assertEquals(100, viewModel.uiState.value.unreadNotificationCount)
+        assertTrue(notificationRepository.requestedCursors.isEmpty())
     }
 }

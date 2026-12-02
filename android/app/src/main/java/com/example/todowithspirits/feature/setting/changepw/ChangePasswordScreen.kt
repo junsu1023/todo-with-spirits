@@ -97,7 +97,7 @@ fun ChangePasswordScreen(
             leftIconRes = R.drawable.widgetly_back_24,
             onLeftIconClick = { onEvent(ChangePasswordEvent.BackClicked) },
             title = stringResource(R.string.change_password),
-            modifier = Modifier.padding(horizontal = 10.dp)
+            horizontalPadding = 10.dp
         )
 
         Column(

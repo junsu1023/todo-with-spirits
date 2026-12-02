@@ -6,6 +6,7 @@ import com.example.domain.model.TaskSummary
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
+import com.example.domain.usecase.GetNotificationsUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
 import com.example.todowithspirits.feature.home.state.HomeEffect
 import com.example.todowithspirits.feature.home.state.HomeEvent
@@ -33,6 +34,7 @@ class HomeViewModel @Inject constructor(
     private val completeTaskUseCase: CompleteTaskUseCase,
     private val cancelTaskCompletionUseCase: CancelTaskCompletionUseCase,
     private val deleteTasksUseCase: DeleteTasksUseCase,
+    private val getNotificationsUseCase: GetNotificationsUseCase,
     private val taskRefreshBus: TaskRefreshBus
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState(spiritInfo = SpiritInfo(name = "루미")))
@@ -51,6 +53,7 @@ class HomeViewModel @Inject constructor(
 
     fun onEvent(event: HomeEvent) {
         when (event) {
+            HomeEvent.ScreenResumed -> loadUnreadNotificationCount()
             HomeEvent.SettingClicked -> sendEffect(HomeEffect.NavigateToMyPage)
             HomeEvent.AlarmClicked -> sendEffect(HomeEffect.NavigateToAlarm)
             HomeEvent.BestiaryButtonClicked -> sendEffect(HomeEffect.NavigateToBestiary)
@@ -96,6 +99,24 @@ class HomeViewModel @Inject constructor(
                 .onFailure {
                     emitErrorMsg(it.localizedMessage ?: "오늘 일정을 불러오지 못했습니다")
                 }
+        }
+    }
+
+    // 안 읽은 알림 개수를 받는 API가 없어 목록을 페이지 단위로 넘기며 센다.
+    // 배지는 99개를 넘으면 99+로만 보여 주므로 100개를 세면 멈춘다.
+    private fun loadUnreadNotificationCount() {
+        viewModelScope.launch {
+            var count = 0
+            var cursor: String? = null
+
+            while (true) {
+                val page = getNotificationsUseCase(size = NotificationPageSize, cursor = cursor).getOrNull() ?: return@launch
+                count += page.items.count { !it.read }
+                if (count > MaxBadgeCount || !page.hasNext || page.nextCursor == null) break
+                cursor = page.nextCursor
+            }
+
+            _uiState.update { it.copy(unreadNotificationCount = count.coerceAtMost(MaxBadgeCount + 1)) }
         }
     }
 
@@ -146,6 +167,9 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { _effect.send(effect) }
     }
 }
+
+private const val NotificationPageSize = 50
+private const val MaxBadgeCount = 99
 
 private fun TaskSummary.toHomeTodayTask(): HomeTodayTask = HomeTodayTask(
     id = taskId,

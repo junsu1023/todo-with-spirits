@@ -80,8 +80,7 @@ fun DisplaySettingScreen(
         TopNaviBar(
             leftIconRes = R.drawable.widgetly_back_24,
             title = stringResource(R.string.display_setting),
-            onLeftIconClick = { onEvent(DisplaySettingEvent.BackClicked) },
-            modifier = Modifier.padding(horizontal = 17.dp)
+            onLeftIconClick = { onEvent(DisplaySettingEvent.BackClicked) }
         )
 
         Spacer(Modifier.height(4.dp))
