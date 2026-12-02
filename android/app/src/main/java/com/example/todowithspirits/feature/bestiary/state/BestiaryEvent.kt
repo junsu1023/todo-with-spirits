@@ -7,4 +7,6 @@ sealed interface BestiaryEvent {
     data object BackClicked : BestiaryEvent
     data class TabSelected(val tab: BestiaryTab) : BestiaryEvent
     data class SortOptionSelected(val option: BestiarySortOption) : BestiaryEvent
+    data class SpiritClicked(val speciesId: Long) : BestiaryEvent
+    data object SpiritDetailDismissed : BestiaryEvent
 }

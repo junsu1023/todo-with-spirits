@@ -4,15 +4,19 @@ import androidx.compose.runtime.Immutable
 import com.example.domain.model.SpiritCollectionItem
 import com.example.todowithspirits.feature.bestiary.model.BestiaryCollection
 import com.example.todowithspirits.feature.bestiary.model.BestiarySortOption
+import com.example.todowithspirits.feature.bestiary.model.BestiarySpiritDetail
 import com.example.todowithspirits.feature.bestiary.model.BestiaryTab
 import com.example.todowithspirits.feature.bestiary.model.groupByDummyCollection
+import com.example.todowithspirits.feature.bestiary.model.toDummyDetail
 
 @Immutable
 data class BestiaryUiState(
     // 서버가 내려준 도감 순서
     val spirits: List<SpiritCollectionItem> = emptyList(),
     val selectedTab: BestiaryTab = BestiaryTab.ALL,
-    val sortOption: BestiarySortOption = BestiarySortOption.AFFECTION
+    val sortOption: BestiarySortOption = BestiarySortOption.AFFECTION,
+    // 모달로 보고 있는 정령 종류. null이면 모달을 닫은 상태다.
+    val selectedSpeciesId: Long? = null
 ) {
     val tabs: List<BestiaryTab> = BestiaryTab.entries
     val sortOptions: List<BestiarySortOption> = BestiarySortOption.entries
@@ -33,6 +37,9 @@ data class BestiaryUiState(
             // 미보유를 앞에 두고, 각 묶음 안에서는 도감 순서를 유지한다.
             BestiarySortOption.UNOWNED -> spirits.sortedBy { it.isOwned }
         }
+
+    val selectedSpiritDetail: BestiarySpiritDetail?
+        get() = spirits.firstOrNull { it.speciesId == selectedSpeciesId }?.toDummyDetail()
 
     // 컬렉션 별 탭. 컬렉션마다 도감 순서로 보여준다.
     val collectionSections: List<BestiaryCollectionSection>

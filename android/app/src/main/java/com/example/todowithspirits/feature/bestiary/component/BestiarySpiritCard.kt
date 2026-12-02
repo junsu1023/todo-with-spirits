@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,21 +22,25 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.domain.model.SpiritCollectionItem
 import com.example.todowithspirits.R
+import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.theme.SpiritTodoTheme
 
 // 대표 정령은 왼쪽 위에 별을 달아 표시한다. 미발견 정령은 공통 실루엣과 ??? 이름만 보여준다.
 @Composable
 fun BestiarySpiritCard(
     spirit: SpiritCollectionItem,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.noRippleClickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -90,16 +95,22 @@ fun BestiarySpiritCard(
     }
 }
 
-// 호감도 단계만큼 채운 하트 5개
+// 호감도 단계만큼 채운 하트 5개. heartWidth를 주면 비율을 유지한 채 그 폭으로 키운다.
 @Composable
-internal fun AffectionHearts(level: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+internal fun AffectionHearts(
+    level: Int,
+    modifier: Modifier = Modifier,
+    heartWidth: Dp = Dp.Unspecified
+) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(1.dp)) {
         repeat(5) { index ->
             Image(
                 painter = painterResource(
                     if (index < level) R.drawable.widgetly_heart_on else R.drawable.widgetly_heart_off
                 ),
-                contentDescription = null
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = if (heartWidth.isSpecified) Modifier.width(heartWidth) else Modifier
             )
         }
     }
