@@ -117,15 +117,16 @@ fun SearchField(
         modifier = modifier
             .fillMaxWidth()
             .height(42.dp)
-            .border(1.dp, SpiritTodoTheme.color.onSurfaceColor2, RoundedCornerShape(6.dp))
-            .padding(horizontal = 12.dp),
+            .background(SpiritTodoTheme.color.white, RoundedCornerShape(6.dp))
+            .border(1.dp, SpiritTodoTheme.color.stroke01, RoundedCornerShape(6.dp))
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
-            textStyle = TextStyle(fontSize = 14.sp, color = SpiritTodoTheme.color.todoTextMain),
+            textStyle = TextStyle(fontSize = 14.sp, color = SpiritTodoTheme.color.font01),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
             modifier = Modifier
@@ -137,7 +138,7 @@ fun SearchField(
                         Text(
                             text = stringResource(R.string.search_placeholder),
                             fontSize = 14.sp,
-                            color = SpiritTodoTheme.color.onSurfaceColor8
+                            color = SpiritTodoTheme.color.fontGrey
                         )
                     }
 

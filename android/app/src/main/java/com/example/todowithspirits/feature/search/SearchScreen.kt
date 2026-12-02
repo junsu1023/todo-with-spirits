@@ -2,6 +2,7 @@ package com.example.todowithspirits.feature.search
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,8 +48,8 @@ import com.example.todowithspirits.theme.SpiritTodoTheme
 import com.example.todowithspirits.util.ObserveAsEffect
 import java.time.LocalDate
 
-private val SearchHorizontalMargin = 18.dp
-private val DateColumnWidth = 60.dp
+private val SearchHorizontalMargin = 14.dp
+private val DateColumnWidth = 31.dp
 
 @Composable
 fun SearchRoute(
@@ -88,19 +90,20 @@ fun SearchScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(SpiritTodoTheme.color.back01)
         ) {
             TopNaviBar(
                 title = stringResource(R.string.search_title),
                 leftIconRes = R.drawable.widgetly_back_26,
-                onLeftIconClick = { onEvent(SearchEvent.BackClicked) }
+                onLeftIconClick = { onEvent(SearchEvent.BackClicked) },
+                rightIconRes = R.drawable.widgetly_cross_26,
+                onRightIconClick = { onEvent(SearchEvent.CloseClicked) }
             )
 
             SearchField(
                 value = uiState.input,
                 onValueChange = { onEvent(SearchEvent.InputChanged(it)) },
                 onSubmit = { onEvent(SearchEvent.Submitted) },
-                modifier = Modifier.padding(start = SearchHorizontalMargin, top = 10.dp, end = SearchHorizontalMargin, bottom = 12.dp)
+                modifier = Modifier.padding(start = SearchHorizontalMargin, top = 2.dp, end = SearchHorizontalMargin, bottom = 18.dp)
             )
 
             Box(
@@ -116,7 +119,7 @@ fun SearchScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Image(
-                            painter = painterResource(R.drawable.todo_empty),
+                            painter = painterResource(R.drawable.widgetly_empty),
                             contentDescription = null
                         )
 
@@ -125,7 +128,7 @@ fun SearchScreen(
                         Text(
                             text = stringResource(R.string.search_no_result),
                             fontSize = 14.sp,
-                            color = SpiritTodoTheme.color.systemGrey
+                            color = SpiritTodoTheme.color.fontGrey
                         )
                     }
                 } else {
@@ -136,30 +139,27 @@ fun SearchScreen(
                     ) {
                         itemsIndexed(groups, key = { _, group -> group.date.toString() }) { index, group ->
                             val previous = groups.getOrNull(index - 1)?.date
-                            val isNewMonth = previous != null &&
-                                (previous.year != group.date.year || previous.month != group.date.month)
                             val showYear = group.date.year != currentYear &&
                                 (previous == null || previous.year != group.date.year)
 
                             Column {
                                 when {
-                                    previous == null -> Spacer(Modifier.height(24.dp))
-                                    isNewMonth -> {
-                                        Spacer(Modifier.height(20.dp))
-                                        HorizontalDivider(thickness = 1.dp, color = SpiritTodoTheme.color.surfaceColor4)
-                                        Spacer(Modifier.height(20.dp))
+                                    previous == null -> Spacer(Modifier.height(0.dp))
+                                    else -> {
+                                        Spacer(Modifier.height(16.dp))
+                                        HorizontalDivider(thickness = 1.dp, color = SpiritTodoTheme.color.stroke01)
+                                        Spacer(Modifier.height(16.dp))
                                     }
-                                    else -> Spacer(Modifier.height(24.dp))
                                 }
 
                                 if (showYear) {
                                     Text(
                                         text = stringResource(R.string.year_format, group.date.year),
                                         fontSize = 16.sp,
-                                        color = SpiritTodoTheme.color.todoTextMain
+                                        color = SpiritTodoTheme.color.font01
                                     )
 
-                                    Spacer(Modifier.height(12.dp))
+                                    Spacer(Modifier.height(16.dp))
                                 }
 
                                 SearchDateGroupRow(group = group)
@@ -180,26 +180,26 @@ fun SearchScreen(
 private fun SearchDateGroupRow(group: SearchDateGroup) {
     Row(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.width(DateColumnWidth),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier.width(DateColumnWidth)
         ) {
             Text(
                 text = stringResource(R.string.month, group.date.monthValue),
                 fontSize = 12.sp,
-                color = SpiritTodoTheme.color.onSurfaceColor5
+                fontWeight = FontWeight.Medium,
+                color = SpiritTodoTheme.color.font01
             )
 
             Text(
                 text = "%02d".format(group.date.dayOfMonth),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium,
-                color = SpiritTodoTheme.color.todoTextMain
+                color = SpiritTodoTheme.color.font01
             )
         }
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             group.items.forEach { item -> SearchResultCard(item = item) }
         }
@@ -211,17 +211,18 @@ private fun SearchResultCard(item: PlanItemData) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(40.dp)
-            .background(SpiritTodoTheme.color.systemBackground, RoundedCornerShape(6.dp))
-            .padding(horizontal = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .height(34.dp)
+            .background(SpiritTodoTheme.color.white, RoundedCornerShape(6.dp))
+            .border(1.dp, SpiritTodoTheme.color.stroke01, RoundedCornerShape(6.dp))
+            .padding(horizontal = 13.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // 완료 상태 디자인이 없어 캘린더 일정 카드와 같은 표시(회색 + 취소선)를 쓴다.
         Text(
             text = item.title,
             fontSize = 14.sp,
-            color = if (item.isDone) SpiritTodoTheme.color.systemGrey else SpiritTodoTheme.color.todoTextMain,
+            color =SpiritTodoTheme.color.font01,
             textDecoration = if (item.isDone) TextDecoration.LineThrough else null,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -230,9 +231,9 @@ private fun SearchResultCard(item: PlanItemData) {
 
         if (item.isImportant) {
             Image(
-                painter = painterResource(R.drawable.fi_rr_color_star),
+                painter = painterResource(R.drawable.widgetly_star_14),
                 contentDescription = null,
-                modifier = Modifier.size(14.dp)
+                colorFilter = ColorFilter.tint(SpiritTodoTheme.color.key02)
             )
         }
     }
