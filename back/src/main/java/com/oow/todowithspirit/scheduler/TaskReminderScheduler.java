@@ -7,7 +7,9 @@ import com.oow.todowithspirit.domain.setting.NotificationSetting;
 import com.oow.todowithspirit.domain.setting.NotificationSettingRepository;
 import com.oow.todowithspirit.domain.task.RoutineCompletionRepository;
 import com.oow.todowithspirit.domain.task.Task;
+import com.oow.todowithspirit.domain.task.TaskOccurrence;
 import com.oow.todowithspirit.domain.task.TaskNotificationLogRepository;
+import com.oow.todowithspirit.domain.task.TaskPostponement;
 import com.oow.todowithspirit.domain.task.TaskRepository;
 import com.oow.todowithspirit.service.TaskService;
 import lombok.RequiredArgsConstructor;
@@ -30,8 +32,8 @@ import java.util.stream.Collectors;
  * 할 일 리마인드 알림 발행 스케줄러.
  * 1분마다 알림 시각(마감 - notificationMinutes)이 된 미완료 할 일을 찾아 notifications에 저장한다.
  * - 단발성: tasks.notification_at 기준 (설정: reminder_enabled)
- * - 반복: 활성 반복 할 일의 날짜별 알림 시각을 계산 (설정: routine_reminder_enabled)
- * - 중복 방지: task_notification_logs (task_id, occurrence_date) UNIQUE
+ * - 반복: 활성 반복 할 일의 일정별 알림 시각을 계산. 미룬 일정은 미룬 날짜·시각 기준 (설정: routine_reminder_enabled)
+ * - 중복 방지: task_notification_logs (task_id, notify_at) UNIQUE. 날짜·시각을 바꾸면 새 시각에 다시 발송
  */
 @Slf4j
 @Component
@@ -67,7 +69,7 @@ public class TaskReminderScheduler {
                 if (Boolean.TRUE.equals(saved)) created++;
             } catch (Exception e) {
                 // 한 건 실패가 다른 알림 발행을 막지 않도록 개별 처리
-                log.error("[TaskReminder] Failed. taskId={}, date={}", reminder.taskId(), reminder.occurrenceDate(), e);
+                log.error("[TaskReminder] Failed. taskId={}, notifyAt={}", reminder.taskId(), reminder.notifyAt(), e);
             }
         }
         log.info("[TaskReminder] {} ~ {}: candidates={}, created={}", from, now, reminders.size(), created);
@@ -78,18 +80,28 @@ public class TaskReminderScheduler {
 
         // 단발성: notification_at이 저장돼 있으므로 바로 조회
         for (Task task : taskRepository.findOneOffTasksToNotify(from, to)) {
-            reminders.add(Reminder.of(task, task.getStartDate(), false));
+            reminders.add(Reminder.of(task, task.getNotificationAt(), false));
         }
 
-        // 반복: 알림 시각이 [from, to]인 날짜만 골라냄. 마감이 다음 날 새벽일 수 있어 범위를 넓혀 전개
+        // 반복: 알림 시각이 [from, to]인 일정만 골라냄. 마감이 다음 날 새벽일 수 있어 범위를 넓혀 전개
         LocalDate rangeFrom = from.toLocalDate();
         LocalDate rangeTo = to.plusMinutes(MAX_NOTIFICATION_MINUTES).toLocalDate();
-        for (Task task : taskRepository.findRepeatingTasksWithNotification(rangeFrom, rangeTo)) {
-            for (LocalDate date : taskService.expandOccurrences(task, rangeFrom, rangeTo)) {
-                LocalDateTime notifyAt = task.notificationAtOn(date);
+        // 미룬 일정은 원래 날짜가 범위보다 앞설 수 있으므로 활성 기간 조회도 앞으로 넓힘
+        List<Task> repeatingTasks = taskRepository.findRepeatingTasksWithNotification(
+                rangeFrom.minusDays(TaskService.POSTPONE_LOOKBACK_DAYS), rangeTo);
+        Map<Long, Map<LocalDate, TaskPostponement>> postponementMap =
+                taskService.loadLatestPostponements(repeatingTasks.stream().map(Task::getId).toList());
+
+        for (Task task : repeatingTasks) {
+            Map<LocalDate, TaskPostponement> postponements = postponementMap.getOrDefault(task.getId(), Map.of());
+            for (TaskOccurrence occurrence : taskService.expandEffectiveOccurrences(task, rangeFrom, rangeTo, postponements)) {
+                LocalDateTime notifyAt = task.notificationAtOn(occurrence.date(), occurrence.endTime());
                 if (notifyAt == null || notifyAt.isBefore(from) || notifyAt.isAfter(to)) continue;
-                if (routineCompletionRepository.findByTaskIdAndCompletionDate(task.getId(), date).isPresent()) continue;
-                reminders.add(Reminder.of(task, date, true));
+                // 완료 기록은 원래 날짜 기준
+                if (routineCompletionRepository.findByTaskIdAndCompletionDate(task.getId(), occurrence.originalDate()).isPresent()) {
+                    continue;
+                }
+                reminders.add(Reminder.of(task, notifyAt, true));
             }
         }
 
@@ -115,21 +127,23 @@ public class TaskReminderScheduler {
 
     // 발송 기록을 먼저 남기고, 처음 기록한 경우에만 알림 저장 (서버가 여러 대여도 한 번만 생성)
     private boolean publish(Reminder reminder) {
-        if (taskNotificationLogRepository.insertIfAbsent(reminder.taskId(), reminder.occurrenceDate()) == 0) {
+        if (taskNotificationLogRepository.insertIfAbsent(reminder.taskId(), reminder.notifyAt()) == 0) {
             return false;
         }
         notificationRepository.save(Notification.create(reminder.userId(), NotificationCategory.SYSTEM, reminder.content()));
         return true;
     }
 
-    private record Reminder(Long taskId, Long userId, LocalDate occurrenceDate, boolean repeating, String content) {
+    private record Reminder(Long taskId, Long userId, LocalDateTime notifyAt, boolean repeating, String content) {
 
-        static Reminder of(Task task, LocalDate occurrenceDate, boolean repeating) {
-            return new Reminder(task.getId(), task.getUser().getId(), occurrenceDate, repeating, buildContent(task));
+        static Reminder of(Task task, LocalDateTime notifyAt, boolean repeating) {
+            return new Reminder(task.getId(), task.getUser().getId(), notifyAt, repeating, buildContent(task, notifyAt));
         }
 
-        private static String buildContent(Task task) {
-            if (task.isAllDay()) {
+        private static String buildContent(Task task, LocalDateTime notifyAt) {
+            // 하루 종일 할 일을 특정 시각으로 미룬 경우는 시각 지정 문구 사용
+            LocalDateTime deadline = notifyAt.plusMinutes(task.getNotificationMinutes());
+            if (task.isAllDay() && Task.ALL_DAY_END_TIME.equals(deadline.toLocalTime())) {
                 return "오늘까지인 '" + task.getTitle() + "'이(가) 아직 남아있어요.\n잊지 말고 마무리해볼까요? 💪";
             }
             return "'" + task.getTitle() + "' 마감 " + formatMinutes(task.getNotificationMinutes()) + " 전이에요.\n지금 시작해볼까요? 💪";

@@ -27,6 +27,8 @@ public class TaskService {
     private static final EnumSet<RepeatType> ALLOWED_REPEAT =
             EnumSet.of(RepeatType.NONE, RepeatType.DAILY, RepeatType.WEEKLY, RepeatType.MONTHLY);
     private static final int AFFECTION_PER_COMPLETION = 1; // 할 일 완료 1회당 대표 정령 호감도 +1%
+    // 미루기는 원래 날짜 이후로만 가능하고(같은 날/주/달 안) 최대 한 달 범위라, 조회 범위보다 이만큼 앞선 원래 날짜까지 펼쳐 봄
+    public static final int POSTPONE_LOOKBACK_DAYS = 31;
 
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
@@ -113,16 +115,12 @@ public class TaskService {
             if (request.getOriginalDate() == null) {
                 throw new ApiException(ErrorCode.INVALID_PARAMETER, "originalDate", "originalDate is required for repeating tasks");
             }
-            originalDate = request.getOriginalDate();
-            if (!isOccurrenceDate(task, originalDate)) {
-                throw new ApiException(ErrorCode.INVALID_PARAMETER, "originalDate", "Not an occurrence date for this task");
-            }
-
-            TaskPostponement latest = taskPostponementRepository
-                    .findTopByTaskIdAndOriginalDateOrderByCreatedAtDesc(taskId, originalDate)
-                    .orElse(null);
-            currentDate = latest != null ? latest.getPostponedDate() : originalDate;
-            currentTime = latest != null ? latest.getPostponedTime() : task.getEndTime();
+            // 화면에 보이는 날짜(미룬 날짜)와 원래 날짜 모두 허용
+            TaskOccurrence occurrence = findOccurrence(task, request.getOriginalDate())
+                    .orElseThrow(() -> new ApiException(ErrorCode.INVALID_PARAMETER, "originalDate", "Not an occurrence date for this task"));
+            originalDate = occurrence.originalDate();
+            currentDate = occurrence.date();
+            currentTime = occurrence.endTime();
         } else {
             // 단발성: 처음 미룰 때는 지금 예정일을 원본으로 삼고, 이후로는 최초 로그의 원본을 계속 재사용
             originalDate = taskPostponementRepository.findTopByTaskIdOrderByCreatedAtAsc(taskId)
@@ -209,10 +207,8 @@ public class TaskService {
                     "Target date already has an occurrence of this task");
         }
 
-        Map<LocalDate, TaskPostponement> latestByOriginalDate = taskPostponementRepository
-                .findAllByTaskId(task.getId()).stream()
-                .collect(Collectors.toMap(TaskPostponement::getOriginalDate, Function.identity(),
-                        (a, b) -> a.getCreatedAt().isAfter(b.getCreatedAt()) ? a : b));
+        Map<LocalDate, TaskPostponement> latestByOriginalDate =
+                loadLatestPostponements(List.of(task.getId())).getOrDefault(task.getId(), Map.of());
 
         boolean collides = latestByOriginalDate.entrySet().stream()
                 .anyMatch(e -> !e.getKey().equals(originalDate) && e.getValue().getPostponedDate().equals(newDate));
@@ -243,10 +239,16 @@ public class TaskService {
             throw new ApiException(ErrorCode.INVALID_PARAMETER, "dateRange", "Cannot query more than 90 days of task data.");
         }
 
-        List<Task> tasks = taskRepository.findAllInDateRange(userId, from, to);
+        // 범위 앞에서 미뤄 들어온 반복 일정까지 포함하려고 앞으로 넓혀 조회하고, 단발성은 원래 범위로 다시 거름
+        List<Task> tasks = taskRepository.findAllInDateRange(userId, from.minusDays(POSTPONE_LOOKBACK_DAYS), to).stream()
+                .filter(task -> task.isRepeating() || !task.getStartDate().isBefore(from))
+                .toList();
 
         List<Long> repeatingIds = tasks.stream().filter(Task::isRepeating).map(Task::getId).toList();
-        Map<Long, Map<LocalDate, RoutineCompletion>> completionMap = loadCompletionMap(repeatingIds, from, to);
+        Map<Long, Map<LocalDate, TaskPostponement>> postponementMap = loadLatestPostponements(repeatingIds);
+        // 완료 기록은 원래 날짜 기준이라, 범위 앞에서 미뤄 들어온 일정의 완료 기록까지 가져옴
+        Map<Long, Map<LocalDate, RoutineCompletion>> completionMap =
+                loadCompletionMap(repeatingIds, from.minusDays(POSTPONE_LOOKBACK_DAYS), to);
 
         return tasks.stream()
                 .flatMap(task -> {
@@ -255,8 +257,9 @@ public class TaskService {
                                 task, task.getStartDate(), task.isCompleted(), task.getCompletedAt()));
                     }
                     Map<LocalDate, RoutineCompletion> completions = completionMap.getOrDefault(task.getId(), Map.of());
-                    return expandOccurrences(task, from, to).stream()
-                            .map(date -> toOccurrence(task, date, completions.get(date)));
+                    Map<LocalDate, TaskPostponement> postponements = postponementMap.getOrDefault(task.getId(), Map.of());
+                    return expandEffectiveOccurrences(task, from, to, postponements).stream()
+                            .map(occurrence -> toOccurrence(task, occurrence, completions.get(occurrence.originalDate())));
                 })
                 .sorted(Comparator.comparing(TaskOccurrenceResponse::getOccurrenceDate)
                         .thenComparing(TaskOccurrenceResponse::getEndTime, Comparator.nullsLast(Comparator.naturalOrder()))
@@ -264,8 +267,8 @@ public class TaskService {
                 .toList();
     }
 
-    private TaskOccurrenceResponse toOccurrence(Task task, LocalDate date, RoutineCompletion completion) {
-        return new TaskOccurrenceResponse(task, date,
+    private TaskOccurrenceResponse toOccurrence(Task task, TaskOccurrence occurrence, RoutineCompletion completion) {
+        return new TaskOccurrenceResponse(task, occurrence,
                 completion != null, completion != null ? completion.getCompletedAt() : null);
     }
 
@@ -278,15 +281,16 @@ public class TaskService {
             return new TaskOccurrenceResponse(task, task.getStartDate(), task.isCompleted(), task.getCompletedAt());
         }
 
-        // 반복: 해당 날짜가 수행일이 아니면 null
-        if (!isOccurrenceDate(task, targetDate)) {
+        // 반복: 해당 날짜(미룬 날짜 또는 원래 날짜)에 일정이 없으면 null
+        TaskOccurrence occurrence = findOccurrence(task, targetDate).orElse(null);
+        if (occurrence == null) {
             return null;
         }
 
         RoutineCompletion completion = routineCompletionRepository
-                .findByTaskIdAndCompletionDate(taskId, targetDate)
+                .findByTaskIdAndCompletionDate(taskId, occurrence.originalDate())
                 .orElse(null);
-        return toOccurrence(task, targetDate, completion);
+        return toOccurrence(task, occurrence, completion);
     }
 
     /**
@@ -326,14 +330,15 @@ public class TaskService {
         Task task = taskRepository.findByIdAndUserId(taskId, userId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Not found task."));
 
-        validateTaskDate(task, completionDate);
+        // 완료 기록·재화·성장 기록은 원래 날짜 기준 (반복 할 일을 미룬 경우 요청 날짜는 미룬 날짜일 수 있음)
+        LocalDate originalDate = resolveOriginalDate(task, completionDate);
 
         // 완료 처리 (반복은 날짜별 완료 기록, 단발성은 task 자체 상태)
         if (task.isRepeating()) {
-            if (routineCompletionRepository.findByTaskIdAndCompletionDate(taskId, completionDate).isPresent()) {
+            if (routineCompletionRepository.findByTaskIdAndCompletionDate(taskId, originalDate).isPresent()) {
                 throw new ApiException(ErrorCode.ALREADY_COMPLETED, "Task already completed on " + completionDate);
             }
-            routineCompletionRepository.save(RoutineCompletion.of(task, completionDate));
+            routineCompletionRepository.save(RoutineCompletion.of(task, originalDate));
         } else {
             if (task.isCompleted()) {
                 throw new ApiException(ErrorCode.ALREADY_COMPLETED, "Task already completed");
@@ -346,13 +351,13 @@ public class TaskService {
         spiritActivityService.recordActivity(spirit, completionDate);
 
         // 재화 지급 (taskId+completionDate 단위로 멱등. 중복 요청이면 0 반환)
-        long earned = currencyService.creditForTaskComplete(userId, task.getGrowthValue(), taskId, completionDate);
+        long earned = currencyService.creditForTaskComplete(userId, task.getGrowthValue(), taskId, originalDate);
         long balance = currencyService.getBalance(userId);
 
         // 대표 정령 경험치 및 호감도 증가. 완료 취소로 줄지 않으므로, 완료 -> 취소 -> 재완료로 반복해서 오르지 않게
         // 같은 할 일(반복은 같은 날짜)로 이미 오른 적이 있으면 올리지 않음
-        if (!hasGrowthGranted(task, completionDate)) {
-            taskAffectionGrantRepository.save(TaskAffectionGrant.of(taskId, completionDate));
+        if (!hasGrowthGranted(task, originalDate)) {
+            taskAffectionGrantRepository.save(TaskAffectionGrant.of(taskId, originalDate));
             spirit.addExp(task.getGrowthValue());
             spirit.increaseAffection(AFFECTION_PER_COMPLETION);
         }
@@ -375,11 +380,15 @@ public class TaskService {
 
         // 완료 취소 + 지급됐던 재화 회수
         if (task.isRepeating()) {
+            // 미룬 날짜로 요청해도 원래 날짜의 완료 기록을 찾음 (일정을 못 찾으면 요청 날짜 그대로)
+            LocalDate originalDate = findOccurrence(task, completionDate)
+                    .map(TaskOccurrence::originalDate)
+                    .orElse(completionDate);
             RoutineCompletion completion = routineCompletionRepository
-                    .findByTaskIdAndCompletionDate(taskId, completionDate)
+                    .findByTaskIdAndCompletionDate(taskId, originalDate)
                     .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Task is not completed on " + completionDate));
             routineCompletionRepository.delete(completion);
-            currencyService.reverseTaskComplete(userId, taskId, completionDate);
+            currencyService.reverseTaskComplete(userId, taskId, originalDate);
         } else {
             if (!task.isCompleted()) {
                 throw new ApiException(ErrorCode.NOT_FOUND, "Task is not completed");
@@ -392,20 +401,21 @@ public class TaskService {
     }
 
     /**
-     * 완료 대상 날짜 정합성 검증
+     * 완료 대상 날짜를 검증하고 원래 날짜를 돌려준다.
+     * 반복: 미룬 날짜·원래 날짜 모두 허용 / 단발성: 할 일 날짜와 같아야 함
      */
-    private void validateTaskDate(Task task, LocalDate targetDate) {
+    private LocalDate resolveOriginalDate(Task task, LocalDate targetDate) {
         if (task.isRepeating()) {
-            if (!isOccurrenceDate(task, targetDate)) {
-                throw new ApiException(ErrorCode.INVALID_PARAMETER,
-                        String.format("Invalid date. %s is not an occurrence date for this task.", targetDate));
-            }
-            return;
+            return findOccurrence(task, targetDate)
+                    .map(TaskOccurrence::originalDate)
+                    .orElseThrow(() -> new ApiException(ErrorCode.INVALID_PARAMETER,
+                            String.format("Invalid date. %s is not an occurrence date for this task.", targetDate)));
         }
         if (!targetDate.equals(task.getStartDate())) {
             throw new ApiException(ErrorCode.INVALID_PARAMETER,
                     String.format("Invalid date. Target date (%s) does not match task date (%s)", targetDate, task.getStartDate()));
         }
+        return targetDate;
     }
 
     // =========================================================
@@ -436,6 +446,58 @@ public class TaskService {
                         rc -> rc.getTask().getId(),
                         Collectors.toMap(RoutineCompletion::getCompletionDate, Function.identity())
                 ));
+    }
+
+    /**
+     * 할 일별·원래 날짜별 최신 미루기 기록 (id가 클수록 최신)
+     */
+    public Map<Long, Map<LocalDate, TaskPostponement>> loadLatestPostponements(Collection<Long> taskIds) {
+        if (taskIds.isEmpty()) return Map.of();
+        return taskPostponementRepository.findAllByTaskIdIn(taskIds).stream()
+                .collect(Collectors.groupingBy(
+                        TaskPostponement::getTaskId,
+                        Collectors.toMap(TaskPostponement::getOriginalDate, Function.identity(),
+                                (a, b) -> a.getId() > b.getId() ? a : b)
+                ));
+    }
+
+    /**
+     * 반복 할 일의 [from, to] 사이 실제 일정 (미루기 반영: 미룬 일정은 미룬 날짜·시각으로, 범위 밖으로 미룬 일정은 제외)
+     * 반복 규칙을 바꿔 원래 날짜가 더 이상 수행일이 아닌 미루기 기록은 무시된다.
+     */
+    public List<TaskOccurrence> expandEffectiveOccurrences(Task task, LocalDate from, LocalDate to,
+                                                           Map<LocalDate, TaskPostponement> postponements) {
+        LocalDate expandFrom = postponements.isEmpty() ? from : from.minusDays(POSTPONE_LOOKBACK_DAYS);
+        return expandOccurrences(task, expandFrom, to).stream()
+                .map(originalDate -> toEffectiveOccurrence(task, originalDate, postponements.get(originalDate)))
+                .filter(occurrence -> !occurrence.date().isBefore(from) && !occurrence.date().isAfter(to))
+                .toList();
+    }
+
+    /**
+     * 반복 할 일에서 해당 날짜의 일정을 찾는다. 원래 날짜로도, 미룬 날짜로도 찾을 수 있다.
+     * 미루기 검증(validateNoCollision)으로 한 할 일 안에서 같은 날짜에 일정이 겹치지 않으므로 결과는 하나다.
+     */
+    private Optional<TaskOccurrence> findOccurrence(Task task, LocalDate date) {
+        if (date == null) return Optional.empty();
+        Map<LocalDate, TaskPostponement> postponements =
+                loadLatestPostponements(List.of(task.getId())).getOrDefault(task.getId(), Map.of());
+
+        if (isOccurrenceDate(task, date)) {
+            return Optional.of(toEffectiveOccurrence(task, date, postponements.get(date)));
+        }
+        return postponements.values().stream()
+                .filter(p -> p.getPostponedDate().equals(date) && isOccurrenceDate(task, p.getOriginalDate()))
+                .findFirst()
+                .map(p -> toEffectiveOccurrence(task, p.getOriginalDate(), p));
+    }
+
+    private TaskOccurrence toEffectiveOccurrence(Task task, LocalDate originalDate, TaskPostponement postponement) {
+        if (postponement == null) {
+            return new TaskOccurrence(originalDate, originalDate, task.getEndTime());
+        }
+        LocalTime time = postponement.getPostponedTime() != null ? postponement.getPostponedTime() : task.getEndTime();
+        return new TaskOccurrence(originalDate, postponement.getPostponedDate(), time);
     }
 
     public List<LocalDate> expandOccurrences(Task task, LocalDate from, LocalDate to) {

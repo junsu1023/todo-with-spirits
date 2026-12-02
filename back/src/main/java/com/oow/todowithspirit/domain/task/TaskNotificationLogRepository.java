@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Repository
 public interface TaskNotificationLogRepository extends JpaRepository<TaskNotificationLog, Long> {
@@ -17,9 +17,9 @@ public interface TaskNotificationLogRepository extends JpaRepository<TaskNotific
      */
     @Modifying
     @Query(value = """
-            INSERT INTO task_notification_logs (task_id, occurrence_date, created_at)
-            VALUES (:taskId, :occurrenceDate, CURRENT_TIMESTAMP)
-            ON CONFLICT (task_id, occurrence_date) DO NOTHING
+            INSERT INTO task_notification_logs (task_id, notify_at, created_at)
+            VALUES (:taskId, :notifyAt, CURRENT_TIMESTAMP)
+            ON CONFLICT (task_id, notify_at) DO NOTHING
             """, nativeQuery = true)
-    int insertIfAbsent(@Param("taskId") Long taskId, @Param("occurrenceDate") LocalDate occurrenceDate);
+    int insertIfAbsent(@Param("taskId") Long taskId, @Param("notifyAt") LocalDateTime notifyAt);
 }
