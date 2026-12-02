@@ -20,11 +20,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -109,6 +113,7 @@ fun SearchField(
     autoFocus: Boolean = false
 ) {
     val focusRequester = remember { FocusRequester() }
+    var isFocused by remember { mutableStateOf(false) }
     if (autoFocus) {
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
     }
@@ -118,7 +123,11 @@ fun SearchField(
             .fillMaxWidth()
             .height(42.dp)
             .background(SpiritTodoTheme.color.white, RoundedCornerShape(6.dp))
-            .border(1.dp, SpiritTodoTheme.color.stroke01, RoundedCornerShape(6.dp))
+            .border(
+                width = 1.dp,
+                color = if (isFocused) SpiritTodoTheme.color.font01 else SpiritTodoTheme.color.stroke01,
+                shape = RoundedCornerShape(6.dp)
+            )
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -131,7 +140,8 @@ fun SearchField(
             keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
             modifier = Modifier
                 .weight(1f)
-                .focusRequester(focusRequester),
+                .focusRequester(focusRequester)
+                .onFocusChanged { isFocused = it.isFocused },
             decorationBox = { innerTextField ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) {
@@ -147,12 +157,20 @@ fun SearchField(
             }
         )
 
-        Image(
-            painter = painterResource(R.drawable.widgetly_search_20),
-            contentDescription = null,
-            modifier = Modifier
-                .noRippleClickable(onClick = onSubmit)
-        )
+        // 입력 중에는 PlainTextField처럼 지우기 아이콘을 보여 준다.
+        if (isFocused && value.isNotEmpty()) {
+            Image(
+                painter = painterResource(R.drawable.widgetly_cross_20),
+                contentDescription = null,
+                modifier = Modifier.noRippleClickable { onValueChange("") }
+            )
+        } else {
+            Image(
+                painter = painterResource(R.drawable.widgetly_search_20),
+                contentDescription = null,
+                modifier = Modifier.noRippleClickable(onClick = onSubmit)
+            )
+        }
     }
 }
 
