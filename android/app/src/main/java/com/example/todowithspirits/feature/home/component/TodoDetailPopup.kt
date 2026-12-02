@@ -150,7 +150,7 @@ private fun Title(
 
         if (isImportant) {
             Image(
-                painter = painterResource(R.drawable.widgetly_start_14),
+                painter = painterResource(R.drawable.widgetly_star_14),
                 contentDescription = null,
                 modifier = Modifier.size(14.dp),
                 colorFilter = ColorFilter.tint(SpiritTodoTheme.color.key02)

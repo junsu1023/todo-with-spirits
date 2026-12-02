@@ -14,4 +14,5 @@ sealed interface HomeEvent {
     data class TodayTaskEditClicked(val id: Long) : HomeEvent
     data object SpiritClicked : HomeEvent
     data object SpiritMenuAddClicked : HomeEvent
+    data object SpiritClothClicked : HomeEvent
 }

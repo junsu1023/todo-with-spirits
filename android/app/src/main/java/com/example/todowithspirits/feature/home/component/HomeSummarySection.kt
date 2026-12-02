@@ -219,7 +219,7 @@ private fun HomeTodayTaskItem(
 
             if (task.isImportant) {
                 Image(
-                    painter = painterResource(R.drawable.widgetly_start_14),
+                    painter = painterResource(R.drawable.widgetly_star_14),
                     contentDescription = null,
                     colorFilter = ColorFilter.tint(SpiritTodoTheme.color.key02)
                 )
@@ -240,7 +240,7 @@ fun HomeStatusChipRow(
     ) {
         if (importantCount > 0) {
             HomeStatusChip(
-                iconRes = R.drawable.widgetly_start_14,
+                iconRes = R.drawable.widgetly_star_14,
                 text = stringResource(R.string.has_important, importantCount),
                 backgroundColor = SpiritTodoTheme.color.key02
             )

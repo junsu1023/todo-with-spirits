@@ -72,6 +72,7 @@ fun SpiritStage(
     isMenuVisible: Boolean,
     onSpiritClick: () -> Unit,
     onMenuAddClick: () -> Unit,
+    onClothClick: () -> Unit,
     onSettingClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -221,6 +222,7 @@ fun SpiritStage(
             SpiritMenuIcons.forEach { icon ->
                 val onClick: (() -> Unit)? = when (icon.type) {
                     SpiritMenuType.ADD -> onMenuAddClick
+                    SpiritMenuType.CLOTH -> onClothClick
                     SpiritMenuType.SETTING -> onSettingClick
                     else -> null
                 }

@@ -131,7 +131,8 @@ fun AddScreen(
                 text = stringResource(R.string.check),
                 onClick = { onEvent(AddEvent.ConfirmClicked) },
                 enabled = uiState.canConfirm,
-                containerColor = SpiritTodoTheme.color.key01,
+                disabledContainerColor = SpiritTodoTheme.color.stroke01,
+                disabledContentColor = SpiritTodoTheme.color.fontGrey,
                 modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom =48.dp)
             )
         }

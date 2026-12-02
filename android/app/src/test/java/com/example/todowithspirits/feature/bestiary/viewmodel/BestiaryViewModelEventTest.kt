@@ -4,6 +4,7 @@ import com.example.domain.model.SpiritCollectionItem
 import com.example.domain.usecase.GetSpiritCollectionUseCase
 import com.example.todowithspirits.feature.bestiary.model.BestiaryCollection
 import com.example.todowithspirits.feature.bestiary.model.BestiarySortOption
+import com.example.todowithspirits.feature.bestiary.model.BestiarySpiritDetail
 import com.example.todowithspirits.feature.bestiary.model.BestiaryTab
 import com.example.todowithspirits.feature.bestiary.state.BestiaryEvent
 import com.example.todowithspirits.testutil.FakeSpiritRepository
@@ -16,6 +17,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -112,5 +115,29 @@ class BestiaryViewModelEventTest {
         assertEquals(listOf(1L, 2L, 3L, 4L, 5L), sections[0].spirits.map { it.speciesId })
         assertEquals("(4/5)", sections[0].collectedCountText)
         assertEquals("(0/1)", sections[1].collectedCountText)
+    }
+
+    @Test fun spiritClickedOpensOwnedDetailAndDismissClosesIt() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(BestiaryEvent.SpiritClicked(3L))
+
+        val detail = viewModel.uiState.value.selectedSpiritDetail
+        assertTrue(detail is BestiarySpiritDetail.Owned)
+        assertEquals(5, (detail as BestiarySpiritDetail.Owned).affectionLevel)
+
+        viewModel.onEvent(BestiaryEvent.SpiritDetailDismissed)
+
+        assertNull(viewModel.uiState.value.selectedSpiritDetail)
+    }
+
+    @Test fun undiscoveredSpiritClickedOpensHint() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(BestiaryEvent.SpiritClicked(2L))
+
+        assertTrue(viewModel.uiState.value.selectedSpiritDetail is BestiarySpiritDetail.Undiscovered)
     }
 }
