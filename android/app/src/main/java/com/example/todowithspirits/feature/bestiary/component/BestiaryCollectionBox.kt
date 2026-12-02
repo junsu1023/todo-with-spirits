@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.domain.model.SpiritCollectionItem
 import com.example.todowithspirits.R
+import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.bestiary.model.BestiaryCollection
 import com.example.todowithspirits.feature.bestiary.state.BestiaryCollectionSection
 import com.example.todowithspirits.theme.SpiritTodoTheme
@@ -44,6 +45,7 @@ private val SpiritImageSize = 66.dp
 @Composable
 fun BestiaryCollectionBox(
     section: BestiaryCollectionSection,
+    onSpiritClick: (SpiritCollectionItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val (headerColor, headerTextColor) = section.collection.headerColors()
@@ -95,7 +97,7 @@ fun BestiaryCollectionBox(
                     repeat(SpiritsPerRow) { index ->
                         val spirit = rowSpirits.getOrNull(index)
                         if (spirit != null) {
-                            CollectionSpiritItem(spirit = spirit)
+                            CollectionSpiritItem(spirit = spirit, onClick = { onSpiritClick(spirit) })
                         } else {
                             // 마지막 줄이 덜 차도 왼쪽부터 같은 칸에 놓이도록 빈 칸을 둔다.
                             Spacer(modifier = Modifier.width(SpiritImageSize))
@@ -115,9 +117,14 @@ private fun BestiaryCollection.headerColors(): Pair<Color, Color> = when (this) 
 
 // 대표 정령은 이미지 왼쪽 위에 별을 단다. 미발견 정령은 테두리만 있는 실루엣과 ??? 이름만 보여준다.
 @Composable
-private fun CollectionSpiritItem(spirit: SpiritCollectionItem) {
+private fun CollectionSpiritItem(
+    spirit: SpiritCollectionItem,
+    onClick: () -> Unit
+) {
     Column(
-        modifier = Modifier.width(SpiritImageSize),
+        modifier = Modifier
+            .width(SpiritImageSize)
+            .noRippleClickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {

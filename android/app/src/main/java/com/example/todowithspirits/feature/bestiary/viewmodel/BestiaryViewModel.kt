@@ -36,6 +36,8 @@ class BestiaryViewModel @Inject constructor(
             BestiaryEvent.BackClicked -> sendEffect(BestiaryEffect.NavigateBack)
             is BestiaryEvent.TabSelected -> _uiState.update { it.copy(selectedTab = event.tab) }
             is BestiaryEvent.SortOptionSelected -> _uiState.update { it.copy(sortOption = event.option) }
+            is BestiaryEvent.SpiritClicked -> _uiState.update { it.copy(selectedSpeciesId = event.speciesId) }
+            BestiaryEvent.SpiritDetailDismissed -> _uiState.update { it.copy(selectedSpeciesId = null) }
         }
     }
 

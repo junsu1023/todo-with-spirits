@@ -29,12 +29,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.domain.model.SpiritCollectionItem
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.LoadingOverlay
 import com.example.todowithspirits.component.SortDropdown
 import com.example.todowithspirits.component.TopNaviBar
 import com.example.todowithspirits.feature.bestiary.component.BestiaryCollectionBox
 import com.example.todowithspirits.feature.bestiary.component.BestiarySpiritCard
+import com.example.todowithspirits.feature.bestiary.component.BestiarySpiritDetailModal
 import com.example.todowithspirits.feature.bestiary.component.BestiaryTabRow
 import com.example.todowithspirits.feature.bestiary.model.BestiaryTab
 import com.example.todowithspirits.feature.bestiary.state.BestiaryCollectionSection
@@ -109,9 +111,17 @@ fun BestiaryScreen(
                 )
                 BestiaryTab.CATEGORY -> CollectionContent(
                     sections = uiState.collectionSections,
+                    onSpiritClick = { onEvent(BestiaryEvent.SpiritClicked(it.speciesId)) },
                     modifier = Modifier.weight(1f)
                 )
             }
+        }
+
+        uiState.selectedSpiritDetail?.let { detail ->
+            BestiarySpiritDetailModal(
+                detail = detail,
+                onDismiss = { onEvent(BestiaryEvent.SpiritDetailDismissed) }
+            )
         }
 
         LoadingOverlay(isLoading = isLoading)
@@ -162,7 +172,10 @@ private fun AllSpiritsContent(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             items(uiState.visibleSpirits, key = { it.speciesId }) { spirit ->
-                BestiarySpiritCard(spirit = spirit)
+                BestiarySpiritCard(
+                    spirit = spirit,
+                    onClick = { onEvent(BestiaryEvent.SpiritClicked(spirit.speciesId)) }
+                )
             }
         }
     }
@@ -172,6 +185,7 @@ private fun AllSpiritsContent(
 @Composable
 private fun CollectionContent(
     sections: List<BestiaryCollectionSection>,
+    onSpiritClick: (SpiritCollectionItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -180,7 +194,7 @@ private fun CollectionContent(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         items(sections, key = { it.collection }) { section ->
-            BestiaryCollectionBox(section = section)
+            BestiaryCollectionBox(section = section, onSpiritClick = onSpiritClick)
         }
     }
 }

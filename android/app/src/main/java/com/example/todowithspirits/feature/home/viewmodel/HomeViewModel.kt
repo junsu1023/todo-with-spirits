@@ -66,6 +66,10 @@ class HomeViewModel @Inject constructor(
                 _uiState.update { it.copy(isSpiritMenuVisible = false) }
                 sendEffect(HomeEffect.NavigateToAdd)
             }
+            HomeEvent.SpiritClothClicked -> {
+                _uiState.update { it.copy(isSpiritMenuVisible = false) }
+                sendEffect(HomeEffect.NavigateToWardrobe)
+            }
             is HomeEvent.TodayTaskEditClicked -> {
                 closeTaskDetail()
                 sendEffect(HomeEffect.NavigateToEditTask(event.id))

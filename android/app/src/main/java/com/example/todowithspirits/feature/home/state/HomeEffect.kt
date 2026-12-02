@@ -7,5 +7,6 @@ sealed interface HomeEffect {
     data object NavigateToForest : HomeEffect
     data object NavigateToCalendar : HomeEffect
     data object NavigateToAdd: HomeEffect
+    data object NavigateToWardrobe : HomeEffect
     data class NavigateToEditTask(val taskId: Long) : HomeEffect
 }

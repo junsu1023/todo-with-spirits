@@ -31,6 +31,7 @@ import com.example.todowithspirits.feature.login.LoginRoute
 import com.example.todowithspirits.feature.signup.SignUpScreen
 import com.example.todowithspirits.feature.splash.SplashScreen
 import com.example.todowithspirits.feature.home.HomeRoute
+import com.example.todowithspirits.feature.wardrobe.WardrobeRoute
 import com.example.todowithspirits.feature.setting.main.MainSettingRoute
 import com.example.todowithspirits.util.ToastUtil
 
@@ -143,6 +144,7 @@ fun SpiritsTodoNavigation(
                 navigateToForest = { navigateFromHome(Screen.Forest.route) },
                 navigateToCalendar = { navigateFromHome(Screen.Calendar.route) },
                 navigateToAdd = { navigateFromHome(Screen.Add.route) },
+                navigateToWardrobe = { navigateFromHome(Screen.Wardrobe.route) },
                 navigateToEditTask = navigateToEditTask
             )
         }
@@ -167,6 +169,10 @@ fun SpiritsTodoNavigation(
 
         composable(Screen.Bestiary.route) {
             BestiaryRoute(navigateBack = onBack)
+        }
+
+        composable(Screen.Wardrobe.route) {
+            WardrobeRoute(navigateBack = onBack)
         }
 
         composable(Screen.Forest.route) {

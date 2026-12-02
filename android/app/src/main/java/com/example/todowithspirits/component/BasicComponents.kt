@@ -91,7 +91,9 @@ fun SpiritsTodoPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    containerColor: Color = SpiritTodoTheme.color.key01
+    containerColor: Color = SpiritTodoTheme.color.key01,
+    disabledContainerColor: Color? = null,
+    disabledContentColor: Color? = null
 ) {
     val throttledOnClick = rememberThrottledOnClick(onClick = onClick)
 
@@ -105,8 +107,8 @@ fun SpiritsTodoPrimaryButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = SpiritTodoTheme.color.white,
-            disabledContainerColor = SpiritTodoTheme.color.fontGrey,
-            disabledContentColor = SpiritTodoTheme.color.white
+            disabledContainerColor = disabledContainerColor ?: SpiritTodoTheme.color.fontGrey,
+            disabledContentColor = disabledContentColor ?: SpiritTodoTheme.color.white
         )
     ) {
         Text(
