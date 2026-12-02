@@ -11,9 +11,11 @@ import com.oow.todowithspirit.domain.user.User;
 import com.oow.todowithspirit.domain.user.UserRepository;
 import com.oow.todowithspirit.domain.user.UserSocialAccountRepository;
 import com.oow.todowithspirit.dto.user.EmailUpdateRequest;
+import com.oow.todowithspirit.dto.user.PasswordChangeRequest;
 import com.oow.todowithspirit.dto.user.UserProfileResponse;
 import com.oow.todowithspirit.dto.user.UserProfileUpdateRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +30,7 @@ public class UserService {
     private final SpiritRepository spiritRepository;
     private final SubscriptionRepository subscriptionRepository;
     private final EmailVerificationService emailVerificationService;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
     public UserProfileResponse getProfile(Long userId) {
@@ -80,6 +83,28 @@ public class UserService {
         return subscriptionRepository.findByUserId(userId)
                 .map(Subscription::isActive)
                 .orElse(false);
+    }
+
+    /**
+     * 비밀번호 변경. 이메일로 가입한 계정만 가능하다(소셜 전용 계정은 비밀번호가 없음).
+     * 현재 비밀번호 불일치는 401이 아닌 400으로 응답한다. 401은 클라이언트가 토큰 만료로 처리해 로그아웃시킬 수 있기 때문.
+     */
+    @Transactional
+    public void changePassword(Long userId, PasswordChangeRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "User not found"));
+
+        if (user.getPassword() == null) {
+            throw new ApiException(ErrorCode.PASSWORD_NOT_SET, "This account has no password (social login only)");
+        }
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw new ApiException(ErrorCode.INVALID_CURRENT_PASSWORD, "currentPassword", "Current password does not match");
+        }
+        if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
+            throw new ApiException(ErrorCode.SAME_AS_CURRENT_PASSWORD, "newPassword", "New password must be different from current password");
+        }
+
+        user.changePassword(passwordEncoder.encode(request.getNewPassword()));
     }
 
     @Transactional

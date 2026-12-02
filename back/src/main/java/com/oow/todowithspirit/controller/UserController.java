@@ -4,6 +4,7 @@ import com.oow.todowithspirit.common.response.ApiResponse;
 import com.oow.todowithspirit.dto.user.EmailUpdateRequest;
 import com.oow.todowithspirit.dto.user.EmailVerificationSendRequest;
 import com.oow.todowithspirit.dto.user.EmailVerifyRequest;
+import com.oow.todowithspirit.dto.user.PasswordChangeRequest;
 import com.oow.todowithspirit.dto.user.UserProfileResponse;
 import com.oow.todowithspirit.dto.user.UserProfileUpdateRequest;
 import com.oow.todowithspirit.service.EmailVerificationService;
@@ -40,6 +41,14 @@ public class UserController {
             @AuthenticationPrincipal Long userId,
             @Valid @RequestBody EmailUpdateRequest request) {
         return ResponseEntity.ok(ApiResponse.success(userService.updateEmail(userId, request)));
+    }
+
+    @PatchMapping("/me/password")
+    public ResponseEntity<ApiResponse<Void>> changeMyPassword(
+            @AuthenticationPrincipal Long userId,
+            @Valid @RequestBody PasswordChangeRequest request) {
+        userService.changePassword(userId, request);
+        return ResponseEntity.ok(ApiResponse.success(null));
     }
 
     @DeleteMapping("/me")

@@ -68,6 +68,10 @@ public class User extends BaseTimeEntity {
         return user;
     }
 
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
+    }
+
     public void updateNickname(String nickname) {
         this.nickname = nickname;
     }
