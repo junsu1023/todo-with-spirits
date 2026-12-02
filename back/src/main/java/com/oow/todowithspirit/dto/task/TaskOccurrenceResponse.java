@@ -1,6 +1,7 @@
 package com.oow.todowithspirit.dto.task;
 
 import com.oow.todowithspirit.domain.task.Task;
+import com.oow.todowithspirit.domain.task.TaskOccurrence;
 import lombok.Getter;
 
 import java.time.DayOfWeek;
@@ -41,11 +42,20 @@ public class TaskOccurrenceResponse {
     private final LocalDateTime updatedAt;
 
     public TaskOccurrenceResponse(Task task, LocalDate occurrenceDate, boolean isCompleted, LocalDateTime completedAt) {
+        this(task, new TaskOccurrence(occurrenceDate, occurrenceDate, task.getEndTime()), isCompleted, completedAt);
+    }
+
+    /**
+     * occurrence: 반복 할 일을 미룬 경우 미룬 날짜·시각이 담김 (occurrenceDate·endTime·notificationAt에 반영)
+     */
+    public TaskOccurrenceResponse(Task task, TaskOccurrence occurrence, boolean isCompleted, LocalDateTime completedAt) {
+        LocalDate occurrenceDate = occurrence.date();
         this.taskId = task.getId();
         this.title = task.getTitle();
         this.occurrenceDate = occurrenceDate;
-        this.endTime = task.getEndTime();
-        this.isAllDay = task.isAllDay();
+        this.endTime = occurrence.endTime();
+        // 하루 종일 할 일을 특정 시각으로 미루면 하루 종일이 아님
+        this.isAllDay = task.isAllDay() && Task.ALL_DAY_END_TIME.equals(occurrence.endTime());
         this.isImportant = task.isImportant();
         this.repeatType = task.getRepeatType().name();
         this.repeatEndDate = task.getRepeatEndDate();
@@ -53,7 +63,7 @@ public class TaskOccurrenceResponse {
         this.repeatDaysOfMonth = task.getRepeatDaysOfMonth().stream().sorted().toList();
         this.excludeHoliday = task.isExcludeHoliday();
         this.notificationMinutes = task.getNotificationMinutes();
-        this.notificationAt = task.notificationAtOn(occurrenceDate);
+        this.notificationAt = task.notificationAtOn(occurrenceDate, occurrence.endTime());
         this.growthValue = task.getGrowthValue();
         this.isCompleted = isCompleted;
         this.completedAt = completedAt;

@@ -148,8 +148,15 @@ public class Task extends BaseTimeEntity {
      * 특정 occurrence 날짜 기준 알림 발송 시각
      */
     public LocalDateTime notificationAtOn(LocalDate occurrenceDate) {
+        return notificationAtOn(occurrenceDate, endTime);
+    }
+
+    /**
+     * 특정 날짜·마감 시각 기준 알림 발송 시각 (반복 할 일을 미뤄 시각이 바뀐 occurrence용)
+     */
+    public LocalDateTime notificationAtOn(LocalDate occurrenceDate, LocalTime occurrenceEndTime) {
         if (notificationMinutes == null || occurrenceDate == null) return null;
-        LocalTime time = endTime != null ? endTime : ALL_DAY_END_TIME;
+        LocalTime time = occurrenceEndTime != null ? occurrenceEndTime : ALL_DAY_END_TIME;
         return LocalDateTime.of(occurrenceDate, time).minusMinutes(notificationMinutes);
     }
 

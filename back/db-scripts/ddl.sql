@@ -391,6 +391,18 @@ CREATE TABLE task_affection_grants
     CONSTRAINT uq_task_affection_grants UNIQUE (task_id, completion_date)
 );
 
+-- 할 일 리마인드 알림 발송 기록 (알림 스케줄러의 중복 발송 방지용)
+-- notify_at: 발송한 알림 시각. 수정·미루기로 알림 시각이 바뀌면 새 시각에 다시 발송
+CREATE TABLE task_notification_logs
+(
+    id         BIGSERIAL PRIMARY KEY,
+    task_id    BIGINT                   NOT NULL,
+    notify_at  TIMESTAMP                NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_task_notification_logs_task FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE CASCADE,
+    CONSTRAINT uq_task_notification_logs UNIQUE (task_id, notify_at)
+);
+
 -- 할 일 미루기 이력 (단발성 · 반복 공통, append-only 이벤트 로그)
 -- 미룬 횟수는 COUNT(*) WHERE task_id=? AND original_date=? 로 구함
 -- 반복 할 일의 현재 유효 날짜/시간은 같은 (task_id, original_date)의 최신(created_at) row 기준
