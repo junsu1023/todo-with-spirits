@@ -214,7 +214,8 @@ fun SpiritsTodoNavigation(
                 navigateToDisplaySetting = navigateToDisplaySetting,
                 navigateToDataSetting = navigateToDataSetting,
                 navigateToChangePassword = navigateToChangePassword,
-                navigateToWithdraw = navigateToWithdraw
+                navigateToWithdraw = navigateToWithdraw,
+                navigateToLogin = navigateToLogout
             )
         }
 

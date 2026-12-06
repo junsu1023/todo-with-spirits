@@ -1,15 +1,24 @@
 package com.example.todowithspirits.feature.setting.main.viewmodel
 
+import android.content.ContextWrapper
 import com.example.domain.model.LoginMethod
 import com.example.domain.model.LoginType
 import com.example.domain.model.UserProfile
 import com.example.domain.model.UserRole
+import com.example.domain.usecase.CancelTaskCompletionUseCase
+import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.GetLoginMethodUseCase
+import com.example.domain.usecase.GetTaskCalendarUseCase
 import com.example.domain.usecase.GetUserProfileUseCase
+import com.example.domain.usecase.LogoutUseCase
+import com.example.domain.usecase.RestoreSessionUseCase
 import com.example.todowithspirits.feature.setting.main.state.MainSettingEffect
 import com.example.todowithspirits.feature.setting.main.state.MainSettingEvent
 import com.example.todowithspirits.feature.setting.main.state.SettingMenu
 import com.example.todowithspirits.testutil.FakeAuthRepository
+import com.example.todowithspirits.testutil.FakeTaskRepository
+import com.example.todowithspirits.util.TaskRefreshBus
+import com.example.todowithspirits.widget.TodoWidgetRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -57,7 +66,16 @@ class MainSettingViewModelEventTest {
 
     private fun buildViewModel(repository: FakeAuthRepository) = MainSettingViewModel(
         getUserProfileUseCase = GetUserProfileUseCase(repository),
-        getLoginMethodUseCase = GetLoginMethodUseCase(repository)
+        getLoginMethodUseCase = GetLoginMethodUseCase(repository),
+        logoutUseCase = LogoutUseCase(repository),
+        todoWidgetRepository = TodoWidgetRepository(
+            context = ContextWrapper(null),
+            restoreSessionUseCase = RestoreSessionUseCase(repository),
+            getTaskCalendarUseCase = GetTaskCalendarUseCase(FakeTaskRepository()),
+            completeTaskUseCase = CompleteTaskUseCase(FakeTaskRepository()),
+            cancelTaskCompletionUseCase = CancelTaskCompletionUseCase(FakeTaskRepository()),
+            taskRefreshBus = TaskRefreshBus()
+        )
     )
 
     @Test fun profileIsLoadedIntoUiState() = runTest(testDispatcher) {
@@ -106,5 +124,25 @@ class MainSettingViewModelEventTest {
         advanceUntilIdle()
 
         assertEquals("새닉네임", viewModel.uiState.value.nickname)
+    }
+
+    @Test fun logoutClickedCallsLogoutApiAndNavigatesToLogin() = runTest(testDispatcher) {
+        val repository = FakeAuthRepository()
+        val viewModel = buildViewModel(repository)
+
+        viewModel.onEvent(MainSettingEvent.MenuClicked(SettingMenu.LOGOUT))
+
+        assertEquals(MainSettingEffect.NavigateToLogin, viewModel.effect.first())
+        assertEquals(1, repository.logoutCount)
+    }
+
+    @Test fun logoutFailureStaysOnSettingAndShowsError() = runTest(testDispatcher) {
+        val repository = FakeAuthRepository().apply { logoutResponse = Result.failure(IllegalStateException("네트워크 오류")) }
+        val viewModel = buildViewModel(repository)
+
+        viewModel.onEvent(MainSettingEvent.MenuClicked(SettingMenu.LOGOUT))
+
+        assertEquals("네트워크 오류", viewModel.errorMsg.first())
+        assertEquals(1, repository.logoutCount)
     }
 }

@@ -7,9 +7,12 @@ import com.example.core.viewmodel.BaseViewModel
 import com.example.domain.model.LoginMethod
 import com.example.domain.usecase.GetLoginMethodUseCase
 import com.example.domain.usecase.GetUserProfileUseCase
+import com.example.domain.usecase.LogoutUseCase
 import com.example.todowithspirits.feature.setting.main.state.MainSettingEffect
 import com.example.todowithspirits.feature.setting.main.state.MainSettingEvent
 import com.example.todowithspirits.feature.setting.main.state.MainSettingUiState
+import com.example.todowithspirits.feature.setting.main.state.SettingMenu
+import com.example.todowithspirits.widget.TodoWidgetRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -24,7 +27,9 @@ import javax.inject.Inject
 @HiltViewModel
 class MainSettingViewModel @Inject constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    getLoginMethodUseCase: GetLoginMethodUseCase
+    getLoginMethodUseCase: GetLoginMethodUseCase,
+    private val logoutUseCase: LogoutUseCase,
+    private val todoWidgetRepository: TodoWidgetRepository
 ) : BaseViewModel() {
     // 이메일 로그인일 때만 비밀번호 변경 노출 (소셜 로그인은 비밀번호가 없음)
     private val _uiState = MutableStateFlow(
@@ -46,7 +51,10 @@ class MainSettingViewModel @Inject constructor(
         when (event) {
             MainSettingEvent.ScreenResumed -> refreshUserProfile()
             MainSettingEvent.BackClicked -> sendEffect(MainSettingEffect.NavigateBack)
-            is MainSettingEvent.MenuClicked -> sendEffect(MainSettingEffect.NavigateToMenu(event.menu))
+            is MainSettingEvent.MenuClicked -> when (event.menu) {
+                SettingMenu.LOGOUT -> logout()
+                else -> sendEffect(MainSettingEffect.NavigateToMenu(event.menu))
+            }
         }
     }
 
@@ -77,6 +85,21 @@ class MainSettingViewModel @Inject constructor(
                 .onFailure {
                     Log.e(TAG, "getUserProfile failed!", it)
                     emitErrorMsg(it.localizedMessage ?: "내 정보를 불러오지 못했습니다")
+                }
+        }
+    }
+
+    // 서버 로그아웃에 성공하면(저장된 토큰도 함께 지워짐) 위젯을 로그아웃 상태로 갱신하고 로그인 화면으로 보낸다.
+    private fun logout() {
+        viewModelScope.launchWithLoading {
+            logoutUseCase()
+                .onSuccess {
+                    todoWidgetRepository.requestUpdate()
+                    sendEffect(MainSettingEffect.NavigateToLogin)
+                }
+                .onFailure {
+                    Log.e(TAG, "logout failed!", it)
+                    emitErrorMsg(it.localizedMessage ?: "로그아웃에 실패했습니다")
                 }
         }
     }
