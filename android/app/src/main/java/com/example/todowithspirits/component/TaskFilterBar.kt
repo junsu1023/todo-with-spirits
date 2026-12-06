@@ -87,7 +87,7 @@ fun SortDropdown(
             Text(
                 text = sortLabel,
                 color = SpiritTodoTheme.color.font01,
-                fontSize = 16.sp,
+                fontSize = 14.sp,
                 modifier = Modifier.offset(y = (-1).dp)
             )
 
