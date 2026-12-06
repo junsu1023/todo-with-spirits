@@ -14,6 +14,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.core.auth.SessionExpiredNotifier
 import com.example.todowithspirits.feature.add.AddRoute
+import com.example.todowithspirits.feature.add.viewmodel.ADD_DATE_ARG
 import com.example.todowithspirits.feature.alarm.AlarmRoute
 import com.example.todowithspirits.feature.bestiary.BestiaryRoute
 import com.example.todowithspirits.feature.forest.ForestScreen
@@ -34,13 +35,16 @@ import com.example.todowithspirits.feature.home.HomeRoute
 import com.example.todowithspirits.feature.wardrobe.WardrobeRoute
 import com.example.todowithspirits.feature.setting.main.MainSettingRoute
 import com.example.todowithspirits.util.ToastUtil
+import java.time.LocalDate
 
 @Composable
 fun SpiritsTodoNavigation(
     navController: NavHostController,
     modifier: Modifier
 ) {
-    val navigateToAdd: () -> Unit = { navController.navigate(Screen.Add.route) }
+    val navigateToAddOnDate: (LocalDate) -> Unit = { date ->
+        navController.navigate("${Screen.Add.route}?$ADD_DATE_ARG=$date")
+    }
     val navigateToEditTask: (Long) -> Unit = { taskId ->
         navController.navigate("${Screen.Add.route}?taskId=$taskId")
     }
@@ -151,7 +155,7 @@ fun SpiritsTodoNavigation(
 
         composable(Screen.Calendar.route) {
             CalendarRoute(
-                navigateToAdd = navigateToAdd,
+                navigateToAdd = navigateToAddOnDate,
                 navigateToEditTask = navigateToEditTask,
                 navigateBack = onBack,
                 navigateToSearch = { query ->
@@ -180,8 +184,11 @@ fun SpiritsTodoNavigation(
         }
 
         composable(
-            route = "${Screen.Add.route}?taskId={taskId}",
-            arguments = listOf(navArgument("taskId") { type = NavType.LongType; defaultValue = -1L })
+            route = "${Screen.Add.route}?taskId={taskId}&$ADD_DATE_ARG={$ADD_DATE_ARG}",
+            arguments = listOf(
+                navArgument("taskId") { type = NavType.LongType; defaultValue = -1L },
+                navArgument(ADD_DATE_ARG) { type = NavType.StringType; defaultValue = "" }
+            )
         ) { backStackEntry ->
             val taskId = backStackEntry.arguments?.getLong("taskId")?.takeIf { it != -1L }
 
@@ -207,7 +214,8 @@ fun SpiritsTodoNavigation(
                 navigateToDisplaySetting = navigateToDisplaySetting,
                 navigateToDataSetting = navigateToDataSetting,
                 navigateToChangePassword = navigateToChangePassword,
-                navigateToWithdraw = navigateToWithdraw
+                navigateToWithdraw = navigateToWithdraw,
+                navigateToLogin = navigateToLogout
             )
         }
 

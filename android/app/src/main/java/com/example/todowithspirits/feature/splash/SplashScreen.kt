@@ -36,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.todowithspirits.R
 import com.example.todowithspirits.feature.splash.viewmodel.SplashViewModel
+import com.example.todowithspirits.theme.Pretendard
 import com.example.todowithspirits.theme.SpiritTodoTheme
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -194,6 +195,7 @@ private fun SplashTitle(
             alpha = shimmer * baseAlpha
         },
         style = TextStyle(
+            fontFamily = Pretendard,
             fontSize = 44.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 6.sp,

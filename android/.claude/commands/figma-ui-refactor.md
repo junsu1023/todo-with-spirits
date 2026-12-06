@@ -1,6 +1,6 @@
 ---
 name: figma-ui-refactor
-description: 변경된 피그마 디자인을 기존 Compose 화면에 반영(UI 리팩토링)할 때 사용. 피그마 URL/노드가 주어지거나 "디자인 변경 반영", "UI 수정", "피그마대로 바꿔줘" 같은 요청에 사용한다. 간격 정규화, 기존 Composable 재사용, data/domain 모듈 수정 금지 규칙을 포함한다.
+description: 변경된 피그마 디자인을 기존 Compose 화면에 반영(UI 리팩토링)할 때 사용. 피그마 URL/노드가 주어지거나 "디자인 변경 반영", "UI 수정", "피그마대로 바꿔줘" 같은 요청에 사용한다. 간격 정규화, 기존 Composable 재사용, 역할에 맞는 모듈 배치 규칙을 포함한다.
 ---
 
 # 피그마 → Compose UI 리팩토링
@@ -38,7 +38,7 @@ description: 변경된 피그마 디자인을 기존 Compose 화면에 반영(UI
 
 ## 4. 구현
 
-- 수정 범위: `:app` 모듈의 UI 코드만. `:data`, `:domain`은 절대 수정하지 않는다.
+- 수정 범위: 역할에 맞는 모듈에 만든다. 화면은 `:app`, 데이터 저장·조회는 `:data`, 모델·Repository 인터페이스·UseCase는 `:domain`. (CLAUDE.md 1번 참고)
 - 새 데이터가 필요하면 구현을 멈추고 사용자에게 알린다. (임시로 하드코딩하지 않는다)
 - 기존 Composable 확장 시 기본값 파라미터를 사용해 기존 호출부의 모양/동작을 보존한다. 변경한 공통 Composable의 다른 호출부를 grep으로 확인한다.
 - 색상은 `SpiritTodoTheme.color.*`를 사용한다. 피그마 색상이 기존 토큰에 없으면 사용자에게 알리고 `theme/Color.kt`에 토큰을 추가한다.

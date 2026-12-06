@@ -19,11 +19,11 @@
 | 5 | Calendar3 검색 | 완료 |
 | 6 | 일정 검색 결과 화면 (캡처 기준) — 캘린더 안 검색 결과 표시를 대체 | 완료 |
 
-`:data`, `:domain` 수정 금지. (`PlanSortOption`의 표시 이름은 domain 값이라 UI에서 따로 매핑)
+`PlanSortOption`의 표시 이름은 domain 값이라 UI에서 따로 매핑.
 
 ## 결정 사항 (사용자 확인 완료)
 
-- **검색**: domain에 검색 API가 없어, 기존 일정 조회(`GetTaskCalendarUseCase`)로 불러온 일정에서 제목 검색. 범위는 처음엔 이번 달 → 결과 화면 도입 후 오늘 기준 앞뒤 1년. 최근 검색어는 앱 실행 중에만 유지.
+- **검색**: domain에 검색 API가 없어, 기존 일정 조회(`GetTaskCalendarUseCase`)로 불러온 일정에서 제목 검색. 범위는 처음엔 이번 달 → 결과 화면 도입 후 오늘 기준 앞뒤 1년. 최근 검색어는 기기(SharedPreferences)에 저장해 앱을 다시 켜도 유지. (`:domain` `RecentSearchRepository` / `:data` `RecentSearchLocalDataSource`)
 - **빠진 기능**: 스와이프 미루기, D-Day, 카테고리 표시, 상세 화면(`PlanDetailScreen`/`PlanDetailViewModel`, `Screen.PlanDetail`) 제거. 미루기 테스트(`CalendarViewModelPostponeTest`)도 함께 정리.
 - 할 일 / 루틴 탭(`UnderlinePlanTabs`), 기존 검색창(`PlanSearchArea`) 제거.
 - `PlanItemData`의 안 쓰이게 된 필드(`memo`, `category`, `repeatInfo`, `isPublic`, `notificationMinutes`)와 리소스(`fi_rr_arrow_right`, `fi_rr_pencil`, `fi_rr_trash`, `todo_important`, `todo_quote_open_2(_color)`, 문자열 `search_plan`) 제거.

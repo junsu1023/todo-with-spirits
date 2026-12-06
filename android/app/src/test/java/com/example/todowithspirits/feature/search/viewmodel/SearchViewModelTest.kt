@@ -1,8 +1,9 @@
 package com.example.todowithspirits.feature.search.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
+import com.example.domain.usecase.AddRecentSearchUseCase
+import com.example.todowithspirits.testutil.FakeRecentSearchRepository
 import com.example.todowithspirits.feature.search.model.DummySearchResults
-import com.example.todowithspirits.feature.search.model.RecentSearchStore
 import com.example.todowithspirits.feature.search.state.SearchEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,7 +22,7 @@ import java.time.LocalDate
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val recentSearchStore = RecentSearchStore()
+    private val recentSearchRepository = FakeRecentSearchRepository()
 
     @Before
     fun setUp() {
@@ -35,7 +36,7 @@ class SearchViewModelTest {
 
     private fun buildViewModel(query: String) = SearchViewModel(
         savedStateHandle = SavedStateHandle(mapOf(SEARCH_QUERY_ARG to query)),
-        recentSearchStore = recentSearchStore
+        addRecentSearchUseCase = AddRecentSearchUseCase(recentSearchRepository)
     )
 
     @Test fun searchesInitialQueryAndGroupsResultsByDateInOrder() {
@@ -49,7 +50,7 @@ class SearchViewModelTest {
             state.dateGroups.take(2).map { it.date }
         )
         assertEquals(listOf(1, 2), state.dateGroups.first().items.map { it.id })
-        assertTrue(recentSearchStore.searches.value.isEmpty())
+        assertTrue(recentSearchRepository.recentSearches.value.isEmpty())
     }
 
     @Test fun submittingNewQueryRecordsRecentSearch() {
@@ -59,7 +60,7 @@ class SearchViewModelTest {
         viewModel.onEvent(SearchEvent.Submitted)
 
         assertEquals("마감", viewModel.uiState.value.query)
-        assertEquals(listOf("마감"), recentSearchStore.searches.value)
+        assertEquals(listOf("마감"), recentSearchRepository.recentSearches.value)
     }
 
     @Test fun blankInitialQueryDoesNotSearch() {

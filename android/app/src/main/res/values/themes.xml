@@ -4,6 +4,8 @@
     <style name="Theme.TodoWithSpirits" parent="android:Theme.Material.Light.NoActionBar">
         <!-- 시스템 스플래시가 걷힌 뒤 Compose SplashScreen 첫 프레임까지 색 깜빡임이 없도록 창 배경도 흰색. -->
         <item name="android:windowBackground">@color/white</item>
+        <!-- Compose 밖의 View(시스템 다이얼로그, 토스트 등)도 Pretendard로 맞춘다. -->
+        <item name="android:fontFamily">@font/pretendard</item>
     </style>
 
     <!--

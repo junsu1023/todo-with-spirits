@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.noRippleClickable
+import com.example.todowithspirits.theme.Pretendard
 import com.example.todowithspirits.theme.SpiritTodoTheme
 
 @Composable
@@ -72,11 +77,14 @@ private fun HomeBottomButton(
     onClick: () -> Unit,
     isComingSoon: Boolean = false
 ) {
+    // 출시 예정 버튼은 눌러도 이동하지 않고 "출시 예정" 라벨만 튀어 오르게 한다.
+    var comingSoonPopCount by remember { mutableIntStateOf(0) }
+
     Column(
         modifier = Modifier
             .width(80.dp)
             .height(94.dp)
-            .noRippleClickable(onClick = onClick),
+            .noRippleClickable(onClick = { if (isComingSoon) comingSoonPopCount++ else onClick() }),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -93,7 +101,7 @@ private fun HomeBottomButton(
                     tint = Color.Unspecified
                 )
 
-                ComingSoonBadge(modifier = Modifier.matchParentSize())
+                ComingSoonBadge(popCount = comingSoonPopCount, modifier = Modifier.matchParentSize())
             }
         }
 
@@ -103,6 +111,7 @@ private fun HomeBottomButton(
                 fontSize = 12.sp,
                 color = SpiritTodoTheme.color.white,
                 style = TextStyle(
+                    fontFamily = Pretendard,
                     drawStyle = Stroke(
                         width = with(LocalDensity.current) { 4.dp.toPx() },
                         join = StrokeJoin.Round

@@ -3,15 +3,18 @@ package com.example.todowithspirits.feature.calendar.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.example.core.viewmodel.BaseViewModel
 import com.example.domain.model.PlanSortOption
+import com.example.domain.usecase.AddRecentSearchUseCase
 import com.example.domain.usecase.CancelTaskCompletionUseCase
+import com.example.domain.usecase.ClearRecentSearchesUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
+import com.example.domain.usecase.GetRecentSearchesUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
+import com.example.domain.usecase.RemoveRecentSearchUseCase
 import com.example.todowithspirits.feature.calendar.model.toPlanItemData
 import com.example.todowithspirits.feature.calendar.state.CalendarEffect
 import com.example.todowithspirits.feature.calendar.state.CalendarEvent
 import com.example.todowithspirits.feature.calendar.state.CalendarUiState
-import com.example.todowithspirits.feature.search.model.RecentSearchStore
 import com.example.todowithspirits.util.TaskRefreshBus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -35,7 +38,10 @@ class CalendarViewModel @Inject constructor(
     private val completeTaskUseCase: CompleteTaskUseCase,
     private val cancelTaskCompletionUseCase: CancelTaskCompletionUseCase,
     private val taskRefreshBus: TaskRefreshBus,
-    private val recentSearchStore: RecentSearchStore
+    private val getRecentSearchesUseCase: GetRecentSearchesUseCase,
+    private val addRecentSearchUseCase: AddRecentSearchUseCase,
+    private val removeRecentSearchUseCase: RemoveRecentSearchUseCase,
+    private val clearRecentSearchesUseCase: ClearRecentSearchesUseCase
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(CalendarUiState())
     val uiState: StateFlow<CalendarUiState> get() = _uiState.asStateFlow()
@@ -54,7 +60,7 @@ class CalendarViewModel @Inject constructor(
             }
             .launchIn(viewModelScope)
 
-        recentSearchStore.searches
+        getRecentSearchesUseCase()
             .onEach { searches -> _uiState.update { it.copy(recentSearches = searches) } }
             .launchIn(viewModelScope)
     }
@@ -62,7 +68,7 @@ class CalendarViewModel @Inject constructor(
     fun onEvent(event: CalendarEvent) {
         when (event) {
             CalendarEvent.BackClicked -> sendEffect(CalendarEffect.NavigateBack)
-            CalendarEvent.AddClicked -> sendEffect(CalendarEffect.NavigateToAdd)
+            CalendarEvent.AddClicked -> sendEffect(CalendarEffect.NavigateToAdd(_uiState.value.selectedDate))
             is CalendarEvent.DateSelected -> selectDate(event.date)
             is CalendarEvent.MonthChanged -> changeMonth(event.month)
             CalendarEvent.HideCompletedToggled -> toggleHideCompleted()
@@ -78,8 +84,8 @@ class CalendarViewModel @Inject constructor(
             is CalendarEvent.SearchInputChanged -> _uiState.update { it.copy(searchInput = event.input) }
             CalendarEvent.SearchSubmitted -> search(_uiState.value.searchInput)
             is CalendarEvent.RecentSearchClicked -> search(event.query)
-            is CalendarEvent.RecentSearchRemoved -> recentSearchStore.remove(event.query)
-            CalendarEvent.RecentSearchesCleared -> recentSearchStore.clear()
+            is CalendarEvent.RecentSearchRemoved -> removeRecentSearchUseCase(event.query)
+            CalendarEvent.RecentSearchesCleared -> clearRecentSearchesUseCase()
         }
     }
 
@@ -88,7 +94,7 @@ class CalendarViewModel @Inject constructor(
         val query = input.trim()
         if (query.isEmpty()) return
 
-        recentSearchStore.add(query)
+        addRecentSearchUseCase(query)
         _uiState.update { it.copy(isSearchOpen = false, searchInput = "") }
         sendEffect(CalendarEffect.NavigateToSearch(query))
     }

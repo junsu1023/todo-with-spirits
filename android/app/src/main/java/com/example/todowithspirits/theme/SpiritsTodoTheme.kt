@@ -1,5 +1,7 @@
 package com.example.todowithspirits.theme
 
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -45,10 +47,16 @@ private fun rememberScaledDensity(): Density {
 fun SpiritTodoTheme(
     content: @Composable () -> Unit
 ) {
-    CompositionLocalProvider(
-        LocalColors provides spiritsLightColor,
-        LocalDensity provides rememberScaledDensity()
-    ) {
-        content()
+    // MaterialTheme은 LocalTextStyle을 bodyLarge(줄 높이·자간 포함)로 바꾸므로, 그 전의 기본 스타일에 글꼴만 바꿔 다시 넣는다.
+    val defaultTextStyle = LocalTextStyle.current
+
+    MaterialTheme(typography = Typography) {
+        CompositionLocalProvider(
+            LocalColors provides spiritsLightColor,
+            LocalDensity provides rememberScaledDensity(),
+            LocalTextStyle provides defaultTextStyle.copy(fontFamily = Pretendard)
+        ) {
+            content()
+        }
     }
 }

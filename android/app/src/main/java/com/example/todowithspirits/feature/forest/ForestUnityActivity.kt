@@ -1,5 +1,7 @@
 package com.example.todowithspirits.feature.forest
 
+import androidx.core.content.res.ResourcesCompat
+import com.example.todowithspirits.R
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
@@ -95,7 +97,7 @@ class ForestUnityActivity : UnityPlayerGameActivity() {
             setPadding(48, 48, 48, 48)
             setBackgroundColor(Color.rgb(240, 237, 219))
         }
-        curtainText = TextView(this).apply { textSize = 19f; gravity = Gravity.CENTER; setTextColor(Color.rgb(47, 70, 53)) }
+        curtainText = TextView(this).apply { textSize = 19f; gravity = Gravity.CENTER; setTextColor(Color.rgb(47, 70, 53)); typeface = ResourcesCompat.getFont(context, R.font.pretendard) }
         curtainProgress = ProgressBar(this)
         curtainActions = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

@@ -91,11 +91,12 @@ fun DisplaySettingScreen(
                 .padding(horizontal = 18.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            DisplayToggleRow(
-                label = stringResource(R.string.dark_mode),
-                checked = uiState.isDarkMode,
-                onCheckedChange = { onEvent(DisplaySettingEvent.DarkModeToggled(it)) }
-            )
+            /* TODO 추후 다크모드 추가 시 주석 풀기 */
+//            DisplayToggleRow(
+//                label = stringResource(R.string.dark_mode),
+//                checked = uiState.isDarkMode,
+//                onCheckedChange = { onEvent(DisplaySettingEvent.DarkModeToggled(it)) }
+//            )
 
             DisplayToggleRow(
                 label = stringResource(R.string.show_plan_dday),

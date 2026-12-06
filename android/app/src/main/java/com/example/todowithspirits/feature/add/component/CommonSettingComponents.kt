@@ -55,6 +55,7 @@ import com.example.todowithspirits.component.SpiritsTodoCheckbox
 import com.example.todowithspirits.component.SpiritsTodoDropdown
 import com.example.todowithspirits.component.SpiritsTodoSwitch
 import com.example.todowithspirits.component.noRippleClickable
+import com.example.todowithspirits.theme.Pretendard
 import com.example.todowithspirits.theme.SpiritTodoTheme
 import com.example.todowithspirits.util.KoreanDateWithDayFormatter
 import java.time.LocalDate
@@ -103,6 +104,7 @@ fun BaseSettingRow(
                 text = label,
                 modifier = Modifier.weight(1f),
                 style = TextStyle(
+                    fontFamily = Pretendard,
                     fontSize = 16.sp,
                     color = SpiritTodoTheme.color.font02,
                     fontWeight = FontWeight.Medium
@@ -200,6 +202,7 @@ fun SettingSelectorItem(
             SpiritsTodoDropdown(
                 value = value,
                 options = options,
+                fontSize = 16.sp,
                 onOptionSelected = onOptionSelected,
                 selectedOptionColor = SpiritTodoTheme.color.key02
             ) { expand ->

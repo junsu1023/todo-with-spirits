@@ -1,7 +1,9 @@
 package com.example.todowithspirits.feature.home.component
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -64,7 +66,6 @@ fun HomeTodaySummaryCard(
         modifier = modifier
             .fillMaxWidth()
             .background(SpiritTodoTheme.color.white, RoundedCornerShape(8.dp))
-            .animateContentSize()
             .border(1.dp, SpiritTodoTheme.color.stroke01, RoundedCornerShape(8.dp))
             .padding(horizontal = 14.dp)
     ) {
@@ -96,7 +97,13 @@ fun HomeTodaySummaryCard(
             }
         }
 
-        if (isExpanded && hasTasks) {
+        // 목록 자체가 펼쳐지고 접혀야 카드 배경·테두리가 내용과 같은 높이로 함께 움직인다.
+        // (카드 전체에 animateContentSize를 걸면 배경만 늦게 줄어 테두리 밖으로 흰 잔상이 남는다)
+        AnimatedVisibility(
+            visible = isExpanded && hasTasks,
+            enter = expandVertically(expandFrom = Alignment.Top),
+            exit = shrinkVertically(shrinkTowards = Alignment.Top)
+        ) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()

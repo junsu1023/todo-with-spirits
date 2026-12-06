@@ -81,7 +81,14 @@ class FakeAuthRepository : AuthRepository {
         awaitCancellation()
     }
 
-    override suspend fun logout(): Result<Unit> = notUsed()
+    var logoutResponse: Result<Unit> = Result.success(Unit)
+    var logoutCount = 0
+        private set
+
+    override suspend fun logout(): Result<Unit> {
+        logoutCount++
+        return logoutResponse
+    }
     override suspend fun withdraw(): Result<Unit> = notUsed()
     override suspend fun getUserProfile(): Result<UserProfile> = userProfileResponse.await()
     override suspend fun getSubscription(): Result<Subscription> = notUsed()

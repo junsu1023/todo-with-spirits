@@ -44,6 +44,7 @@ import com.example.todowithspirits.feature.setting.editprofile.state.EditProfile
 import com.example.todowithspirits.feature.setting.editprofile.state.EditProfileEvent
 import com.example.todowithspirits.feature.setting.editprofile.state.EditProfileUiState
 import com.example.todowithspirits.feature.setting.editprofile.viewmodel.EditProfileViewModel
+import com.example.todowithspirits.theme.Pretendard
 import com.example.todowithspirits.theme.SpiritTodoTheme
 import com.example.todowithspirits.util.ObserveAsEffect
 import com.example.todowithspirits.util.ToastUtil
@@ -151,6 +152,7 @@ private fun NicknameField(value: String, onValueChange: (String) -> Unit) {
             onValueChange = onValueChange,
             singleLine = true,
             textStyle = TextStyle(
+                fontFamily = Pretendard,
                 fontSize = 14.sp,
                 color = SpiritTodoTheme.color.font01
             ),
@@ -160,6 +162,7 @@ private fun NicknameField(value: String, onValueChange: (String) -> Unit) {
                         Text(
                             text = stringResource(R.string.nickname),
                             style = TextStyle(
+                                fontFamily = Pretendard,
                                 fontSize = 14.sp,
                                 color = SpiritTodoTheme.color.fontGrey
                             )

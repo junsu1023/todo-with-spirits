@@ -17,11 +17,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.theme.SpiritTodoTheme
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
-import kotlin.math.abs
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 private val ITEM_HEIGHT = 45.dp
-private const val VISIBLE_ITEMS_COUNT = 5
+private const val VISIBLE_ITEMS_COUNT = 3
 private const val REPEAT_COUNT = 300
 
 @Composable
@@ -89,21 +92,20 @@ private fun WheelColumn(
     val snapFlingBehavior = rememberSnapFlingBehavior(lazyListState = listState)
     val scope = rememberCoroutineScope()
     val selectedIndex by remember { derivedStateOf { listState.firstVisibleItemIndex } }
-    val visibleItemsMap by remember { derivedStateOf { listState.layoutInfo.visibleItemsInfo.associateBy { it.index } } }
-    val viewportCenter by remember {
-        derivedStateOf {
-            val info = listState.layoutInfo
-            (info.viewportEndOffset + info.viewportStartOffset) / 2f
-        }
-    }
-    var isInitialized by remember { mutableStateOf(false) }
+    val currentOnItemSelected by rememberUpdatedState(onItemSelected)
 
-    LaunchedEffect(selectedIndex) {
-        if (isInitialized) {
-            onItemSelected(items[selectedIndex % itemCount])
-        } else {
-            isInitialized = true
-        }
+    // 칸을 지날 때마다 알리면 스크롤 중에 화면 전체가 계속 다시 그려져 끊긴다. 스크롤이 멈춘 뒤 한 번만 알린다.
+    LaunchedEffect(listState) {
+        var reportedIndex = listState.firstVisibleItemIndex
+        snapshotFlow { listState.isScrollInProgress }
+            .filter { inProgress -> !inProgress }
+            .collect {
+                val index = listState.firstVisibleItemIndex
+                if (index != reportedIndex) {
+                    reportedIndex = index
+                    currentOnItemSelected(items[index % itemCount])
+                }
+            }
     }
 
     Box(
@@ -115,7 +117,8 @@ private fun WheelColumn(
         LazyColumn(
             state = listState,
             flingBehavior = snapFlingBehavior,
-            contentPadding = PaddingValues(vertical = ITEM_HEIGHT * 2),
+            // 가운데 칸 위아래로 반씩 비워 첫 번째 보이는 항목이 곧 가운데(선택된) 항목이 되게 한다.
+            contentPadding = PaddingValues(vertical = ITEM_HEIGHT * (VISIBLE_ITEMS_COUNT / 2)),
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -129,9 +132,12 @@ private fun WheelColumn(
                     modifier = Modifier
                         .height(ITEM_HEIGHT)
                         .fillMaxWidth()
+                        // 그리기 단계에서만 스크롤 위치를 읽어, 스크롤 중에는 다시 구성하지 않고 변형만 다시 그린다.
                         .graphicsLayer {
-                            val visibleItem = visibleItemsMap[index]
+                            val layoutInfo = listState.layoutInfo
+                            val visibleItem = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
                             if (visibleItem != null) {
+                                val viewportCenter = (layoutInfo.viewportStartOffset + layoutInfo.viewportEndOffset) / 2f
                                 applyWheelTransform((visibleItem.offset + visibleItem.size / 2f) - viewportCenter)
                             }
                         }
@@ -175,13 +181,14 @@ private fun WheelSeparator(modifier: Modifier = Modifier) {
     }
 }
 
+// 보이는 칸 수만큼이 원통의 앞쪽 반 바퀴에 감기도록 반지름을 정하고, 가운데에서 떨어진 거리만큼 원통을 돌린 것처럼 그린다.
+// 항목을 원통 위 위치(R·sinθ)로 당기고 θ만큼 눕혀, 칸 수가 바뀌어도 가장자리 항목이 원통 끝에 자연스럽게 붙는다.
 private fun GraphicsLayerScope.applyWheelTransform(distanceFromCenter: Float) {
-    val fraction = (distanceFromCenter / (ITEM_HEIGHT.toPx() * 2.5f)).coerceIn(-1f, 1f)
-    val scale = 1f - (abs(fraction) * 0.4f)
+    val radius = ITEM_HEIGHT.toPx() * VISIBLE_ITEMS_COUNT / PI.toFloat()
+    val angle = (distanceFromCenter / radius).coerceIn(-PI.toFloat() / 2, PI.toFloat() / 2)
 
-    rotationX = fraction * 70f
-    scaleX = scale
-    scaleY = scale
-    translationY = -distanceFromCenter * 0.1f
+    rotationX = Math.toDegrees(angle.toDouble()).toFloat()
+    translationY = radius * sin(angle) - distanceFromCenter
+    alpha = cos(angle).coerceIn(0f, 1f).let { 0.3f + 0.7f * it }
     cameraDistance = 16f * density
 }

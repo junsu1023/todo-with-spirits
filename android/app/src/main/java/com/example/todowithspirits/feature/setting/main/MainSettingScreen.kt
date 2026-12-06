@@ -63,6 +63,7 @@ fun MainSettingRoute(
     navigateToDataSetting: () -> Unit,
     navigateToChangePassword: () -> Unit,
     navigateToWithdraw: () -> Unit,
+    navigateToLogin: () -> Unit,
     mainSettingViewModel: MainSettingViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -80,6 +81,7 @@ fun MainSettingRoute(
     ObserveAsEffect(mainSettingViewModel.effect) { effect ->
         when (effect) {
             MainSettingEffect.NavigateBack -> navigateBack()
+            MainSettingEffect.NavigateToLogin -> navigateToLogin()
             is MainSettingEffect.NavigateToMenu -> when (effect.menu) {
                 SettingMenu.NICKNAME -> navigateToEditProfile()
                 SettingMenu.ALARM -> navigateToAlarmSetting()
@@ -87,6 +89,8 @@ fun MainSettingRoute(
                 SettingMenu.DATA -> navigateToDataSetting()
                 SettingMenu.CHANGE_PASSWORD -> navigateToChangePassword()
                 SettingMenu.WITHDRAW -> navigateToWithdraw()
+                // 로그아웃은 ViewModel이 API 호출 후 NavigateToLogin으로 보낸다.
+                SettingMenu.LOGOUT,
                 // TODO 고객 지원 화면이 생기면 연결
                 SettingMenu.NOTICE,
                 SettingMenu.USAGE_GUIDE,
@@ -152,9 +156,10 @@ fun MainSettingScreen(
                     SettingMenuRows(menus = systemMenus, onMenuClick = onMenuClick)
                 }
 
-                SettingSection(title = stringResource(R.string.customer_support)) {
-                    SettingMenuRows(menus = supportMenus, onMenuClick = onMenuClick)
-                }
+                // TODO: 추후 고객 지원 생성 시 주석 풀기
+//                SettingSection(title = stringResource(R.string.customer_support)) {
+//                    SettingMenuRows(menus = supportMenus, onMenuClick = onMenuClick)
+//                }
             }
 
             Spacer(Modifier.height(34.dp))
@@ -162,6 +167,7 @@ fun MainSettingScreen(
             SettingCard {
                 SettingMenuRows(
                     menus = listOfNotNull(
+                        SettingMenu.LOGOUT,
                         SettingMenu.CHANGE_PASSWORD.takeIf { uiState.isPasswordChangeAvailable },
                         SettingMenu.WITHDRAW
                     ),

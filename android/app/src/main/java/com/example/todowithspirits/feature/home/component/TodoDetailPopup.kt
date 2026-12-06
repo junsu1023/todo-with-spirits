@@ -211,7 +211,7 @@ private fun TodoDetailActionButton(
         modifier = modifier
             .height(56.dp)
             .background(SpiritTodoTheme.color.white, RoundedCornerShape(6.dp))
-            .border(0.5.dp, color, RoundedCornerShape(6.dp))
+            .border(1.dp, color, RoundedCornerShape(6.dp))
             .noRippleClickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)

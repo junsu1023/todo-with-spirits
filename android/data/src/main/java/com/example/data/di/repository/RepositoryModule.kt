@@ -4,6 +4,7 @@ import com.example.core.auth.TokenStorage
 import com.example.data.datasource.AuthRemoteDataSource
 import com.example.data.datasource.CheckSystemHealthRemoteDataSource
 import com.example.data.datasource.NotificationRemoteDataSource
+import com.example.data.datasource.RecentSearchLocalDataSource
 import com.example.data.datasource.SettingRemoteDataSource
 import com.example.data.datasource.SpiritRemoteDataSource
 import com.example.data.datasource.TaskRemoteDataSource
@@ -14,6 +15,7 @@ import com.example.data.repository.DecorationRepositoryImpl
 import com.example.data.repository.DisplaySettingRepositoryImpl
 import com.example.data.repository.NotificationRepositoryImpl
 import com.example.data.repository.NotificationSettingRepositoryImpl
+import com.example.data.repository.RecentSearchRepositoryImpl
 import com.example.data.repository.SpiritRepositoryImpl
 import com.example.data.repository.TaskRepositoryImpl
 import com.example.domain.repository.AuthRepository
@@ -23,6 +25,7 @@ import com.example.domain.repository.DecorationRepository
 import com.example.domain.repository.DisplaySettingRepository
 import com.example.domain.repository.NotificationRepository
 import com.example.domain.repository.NotificationSettingRepository
+import com.example.domain.repository.RecentSearchRepository
 import com.example.domain.repository.SpiritRepository
 import com.example.domain.repository.TaskRepository
 import dagger.Module
@@ -58,6 +61,12 @@ object RepositoryModule {
     fun provideNotificationRepository(
         notificationRemoteDataSource: NotificationRemoteDataSource
     ): NotificationRepository = NotificationRepositoryImpl(notificationRemoteDataSource)
+
+    @Provides
+    @Singleton
+    fun provideRecentSearchRepository(
+        recentSearchLocalDataSource: RecentSearchLocalDataSource
+    ): RecentSearchRepository = RecentSearchRepositoryImpl(recentSearchLocalDataSource)
 
     @Provides
     @Singleton

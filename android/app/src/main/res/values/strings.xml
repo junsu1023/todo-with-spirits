@@ -94,7 +94,7 @@
     <string name="bestiary_collection_nature">자연</string>
     <string name="bestiary_collection_special">스페셜</string>
     <string name="withdraw_stay_title">%s님,\n벌써 헤어지기엔 너무 아쉬워요…</string>
-    <string name="withdraw_stay_subtitle">탈퇴 대신 잠시 쉬어가는 건 어떨까요?\n계정은 그대로 두고 편하게 쉬다 오시는 걸 추천드려요.</string>
+    <string name="withdraw_stay_subtitle">계정은 그대로 두고 편하게 쉬다 오시는 건 어떠세요?</string>
     <string name="withdraw_stay_button">더 머무르기</string>
     <string name="withdraw_leave_button">탈퇴하기</string>
     <string name="withdraw_dialog_title">정말 떠나시는 건가요?</string>
@@ -120,6 +120,7 @@
     <string name="year_format">%d년도</string>
     <string name="search_no_result">검색 결과 없음</string>
     <string name="task_search">일정 검색</string>
+    <string name="logout">로그아웃</string>
 
     <!-- 홈 화면 위젯 -->
     <string name="widget_today_label">오늘 일정</string>

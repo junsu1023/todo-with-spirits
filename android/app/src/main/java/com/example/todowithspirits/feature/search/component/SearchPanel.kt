@@ -35,10 +35,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.domain.model.Spirit
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.noRippleClickable
+import com.example.todowithspirits.theme.Pretendard
 import com.example.todowithspirits.theme.SpiritTodoTheme
 
 // 캘린더 검색 패널 (피그마 Calendar3): 검색창 + 최근 검색어. 열리면 검색창에 바로 포커스한다.
@@ -72,7 +75,7 @@ fun SearchPanel(
                     text = stringResource(R.string.recent_search),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = SpiritTodoTheme.color.systemGrey,
+                    color = SpiritTodoTheme.color.font02,
                     modifier = Modifier.weight(1f)
                 )
 
@@ -81,11 +84,12 @@ fun SearchPanel(
                     text = stringResource(R.string.clear_all),
                     fontSize = 12.sp,
                     color = SpiritTodoTheme.color.todoTextMain,
+                    textDecoration = TextDecoration.Underline,
                     modifier = Modifier.noRippleClickable(onClick = onRecentClear)
                 )
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
 
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -135,7 +139,7 @@ fun SearchField(
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
-            textStyle = TextStyle(fontSize = 14.sp, color = SpiritTodoTheme.color.font01),
+            textStyle = TextStyle(fontFamily = Pretendard, fontSize = 14.sp, color = SpiritTodoTheme.color.font01),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
             modifier = Modifier
@@ -182,22 +186,23 @@ private fun RecentSearchChip(
 ) {
     Row(
         modifier = Modifier
-            .background(SpiritTodoTheme.color.systemArea, RoundedCornerShape(17.dp))
+            .background(SpiritTodoTheme.color.transparent, RoundedCornerShape(17.dp))
+            .border(1.dp,SpiritTodoTheme.color.fontGrey, RoundedCornerShape(17.dp))
             .noRippleClickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = text,
             fontSize = 12.sp,
-            color = SpiritTodoTheme.color.todoTextMain
+            color = SpiritTodoTheme.color.font01
         )
 
         Image(
             painter = painterResource(R.drawable.widgetly_cross_24),
             contentDescription = null,
-            colorFilter = ColorFilter.tint(SpiritTodoTheme.color.systemGrey),
+            colorFilter = ColorFilter.tint(SpiritTodoTheme.color.fontGrey),
             modifier = Modifier
                 .size(12.dp)
                 .noRippleClickable(onClick = onRemove)
