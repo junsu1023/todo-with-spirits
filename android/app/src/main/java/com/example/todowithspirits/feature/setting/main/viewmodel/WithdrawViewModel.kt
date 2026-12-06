@@ -4,8 +4,12 @@ import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
+import com.example.domain.model.LoginMethod
+import com.example.domain.model.SocialProvider
+import com.example.domain.usecase.GetLoginMethodUseCase
 import com.example.domain.usecase.GetUserProfileUseCase
 import com.example.domain.usecase.WithdrawUseCase
+import com.example.todowithspirits.client.SocialAuthClient
 import com.example.todowithspirits.feature.setting.main.state.WithdrawUiState
 import com.example.todowithspirits.widget.TodoWidgetRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +22,7 @@ import javax.inject.Inject
 @HiltViewModel
 class WithdrawViewModel @Inject constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val getLoginMethodUseCase: GetLoginMethodUseCase,
     private val withdrawUseCase: WithdrawUseCase,
     private val todoWidgetRepository: TodoWidgetRepository
 ) : BaseViewModel() {
@@ -43,9 +48,13 @@ class WithdrawViewModel @Inject constructor(
     }
 
     fun withdraw(onSuccess: () -> Unit = {}) {
+        // 탈퇴하면 저장된 로그인 방식도 지워지므로 먼저 읽어 둔다.
+        val socialProvider = getLoginMethodUseCase()?.toSocialProvider()
+
         viewModelScope.launchWithLoading {
             withdrawUseCase()
                 .onSuccess {
+                    socialProvider?.let { unlinkSocialAccount(it) }
                     todoWidgetRepository.requestUpdate()
                     onSuccess()
                 }
@@ -55,4 +64,16 @@ class WithdrawViewModel @Inject constructor(
                 }
         }
     }
+
+    // 서버 탈퇴는 이미 끝났으므로, 연결 끊기에 실패해도 탈퇴는 그대로 진행한다. (다음 로그인 때 동의 화면만 생략된다)
+    private suspend fun unlinkSocialAccount(provider: SocialProvider) {
+        runCatching { SocialAuthClient.unlink(provider) }
+            .onFailure { Log.e(TAG, "unlink $provider failed!", it) }
+    }
+}
+
+private fun LoginMethod.toSocialProvider(): SocialProvider? = when (this) {
+    LoginMethod.KAKAO -> SocialProvider.KAKAO
+    LoginMethod.GOOGLE -> SocialProvider.GOOGLE
+    LoginMethod.EMAIL -> null
 }

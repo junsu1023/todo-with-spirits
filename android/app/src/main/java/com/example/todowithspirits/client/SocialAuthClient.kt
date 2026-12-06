@@ -21,4 +21,12 @@ object SocialAuthClient {
             SocialAuthUser(user.googleUserId, user.idToken, user.email)
         }
     }
+
+    // 회원탈퇴 후 소셜 계정과 앱의 연결을 끊는다.
+    suspend fun unlink(provider: SocialProvider) {
+        when (provider) {
+            SocialProvider.KAKAO -> KakaoLoginClient.unlink()
+            SocialProvider.GOOGLE -> Unit // TODO: 구글은 연결 해제를 아직 하지 않는다.
+        }
+    }
 }

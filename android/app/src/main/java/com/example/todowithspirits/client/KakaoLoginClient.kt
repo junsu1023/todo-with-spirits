@@ -48,6 +48,14 @@ object KakaoLoginClient {
         }
     }
 
+    // 카카오 계정과 우리 앱의 연결을 끊는다. 다음 로그인 때 카카오 동의 화면이 처음처럼 다시 뜬다.
+    // SDK에 저장된 카카오 토큰을 쓰므로 화면(Context)이 필요 없다.
+    suspend fun unlink() = suspendCancellableCoroutine { continuation ->
+        UserApiClient.instance.unlink { error ->
+            if (error != null) continuation.resumeWithException(error) else continuation.resume(Unit)
+        }
+    }
+
     private fun Throwable?.isUserCancelled(): Boolean =
         this is ClientError && reason == ClientErrorCause.Cancelled
 
