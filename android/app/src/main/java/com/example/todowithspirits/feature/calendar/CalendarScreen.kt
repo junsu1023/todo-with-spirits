@@ -51,7 +51,7 @@ import java.time.YearMonth
 
 @Composable
 fun CalendarRoute(
-    navigateToAdd: () -> Unit,
+    navigateToAdd: (LocalDate) -> Unit,
     navigateToEditTask: (Long) -> Unit,
     navigateBack: () -> Unit,
     navigateToSearch: (String) -> Unit,
@@ -63,7 +63,7 @@ fun CalendarRoute(
     ObserveAsEffect(calendarViewModel.effect) { effect ->
         when (effect) {
             CalendarEffect.NavigateBack -> navigateBack()
-            CalendarEffect.NavigateToAdd -> navigateToAdd()
+            is CalendarEffect.NavigateToAdd -> navigateToAdd(effect.date)
             is CalendarEffect.NavigateToEditTask -> navigateToEditTask(effect.taskId)
             is CalendarEffect.NavigateToSearch -> navigateToSearch(effect.query)
         }

@@ -1,6 +1,7 @@
 package com.example.todowithspirits.feature.add.viewmodel
 
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
@@ -26,14 +27,25 @@ import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
 
+const val ADD_DATE_ARG = "date"
+
 @HiltViewModel
 class AddViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val createTodoUseCase: CreateTodoUseCase,
     private val getTaskUseCase: GetTaskUseCase,
     private val updateTodoUseCase: UpdateTodoUseCase,
     private val taskRefreshBus: TaskRefreshBus
 ) : BaseViewModel() {
-    private val _uiState = MutableStateFlow(AddUiState())
+    // 캘린더에서 날짜를 고른 채 들어오면 그 날짜로 시작한다. (없으면 오늘)
+    private val _uiState = MutableStateFlow(
+        AddUiState(
+            date = savedStateHandle.get<String>(ADD_DATE_ARG)
+                ?.takeIf { it.isNotEmpty() }
+                ?.let(LocalDate::parse)
+                ?: LocalDate.now()
+        )
+    )
     val uiState: StateFlow<AddUiState> get() = _uiState.asStateFlow()
 
     private val _effect = Channel<AddEffect>(Channel.BUFFERED)

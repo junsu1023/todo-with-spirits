@@ -120,7 +120,7 @@ class CalendarViewModelEventTest {
 
         viewModel.onEvent(CalendarEvent.AddClicked)
         advanceUntilIdle()
-        assertEquals(CalendarEffect.NavigateToAdd, viewModel.effect.first())
+        assertEquals(CalendarEffect.NavigateToAdd(viewModel.uiState.value.selectedDate), viewModel.effect.first())
     }
 
     @Test fun dateSelectedCollapsesExpandedCard() = runTest(testDispatcher) {

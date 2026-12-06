@@ -62,7 +62,7 @@ class CalendarViewModel @Inject constructor(
     fun onEvent(event: CalendarEvent) {
         when (event) {
             CalendarEvent.BackClicked -> sendEffect(CalendarEffect.NavigateBack)
-            CalendarEvent.AddClicked -> sendEffect(CalendarEffect.NavigateToAdd)
+            CalendarEvent.AddClicked -> sendEffect(CalendarEffect.NavigateToAdd(_uiState.value.selectedDate))
             is CalendarEvent.DateSelected -> selectDate(event.date)
             is CalendarEvent.MonthChanged -> changeMonth(event.month)
             CalendarEvent.HideCompletedToggled -> toggleHideCompleted()

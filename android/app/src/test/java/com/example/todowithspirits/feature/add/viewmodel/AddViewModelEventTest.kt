@@ -1,5 +1,6 @@
 package com.example.todowithspirits.feature.add.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import com.example.domain.model.AlarmOption
 import com.example.domain.model.RepeatOption
 import com.example.domain.model.Task
@@ -52,7 +53,11 @@ class AddViewModelEventTest {
         taskId = id, title = "성과 보고서 제출 마감", updatedAt = date.atStartOfDay()
     )
 
-    private fun buildViewModel(repository: FakeTaskRepository) = AddViewModel(
+    private fun buildViewModel(
+        repository: FakeTaskRepository,
+        savedStateHandle: SavedStateHandle = SavedStateHandle()
+    ) = AddViewModel(
+        savedStateHandle = savedStateHandle,
         createTodoUseCase = CreateTodoUseCase(repository),
         getTaskUseCase = GetTaskUseCase(repository),
         updateTodoUseCase = UpdateTodoUseCase(repository),
@@ -129,5 +134,18 @@ class AddViewModelEventTest {
         viewModel.onEvent(AddEvent.MonthDayToggled(19))
         assertEquals(setOf(1, 19), viewModel.uiState.value.selectedMonthDays)
         assertEquals(RepeatOption.MONTHLY, viewModel.uiState.value.repeatOption)
+    }
+
+    @Test fun startsOnDatePassedFromCalendar() = runTest(testDispatcher) {
+        val date = LocalDate.of(2026, 12, 31)
+        val viewModel = buildViewModel(FakeTaskRepository(), SavedStateHandle(mapOf(ADD_DATE_ARG to date.toString())))
+
+        assertEquals(date, viewModel.uiState.value.date)
+    }
+
+    @Test fun startsOnTodayWithoutDateArgument() = runTest(testDispatcher) {
+        val viewModel = buildViewModel(FakeTaskRepository())
+
+        assertEquals(LocalDate.now(), viewModel.uiState.value.date)
     }
 }
