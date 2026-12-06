@@ -202,6 +202,7 @@ fun SettingSelectorItem(
             SpiritsTodoDropdown(
                 value = value,
                 options = options,
+                fontSize = 16.sp,
                 onOptionSelected = onOptionSelected,
                 selectedOptionColor = SpiritTodoTheme.color.key02
             ) { expand ->
