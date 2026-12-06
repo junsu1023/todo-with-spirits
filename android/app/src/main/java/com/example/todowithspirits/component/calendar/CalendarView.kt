@@ -24,6 +24,9 @@ import com.example.todowithspirits.R
 import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.theme.SpiritTodoTheme
 
+// 요일 줄과 날짜 칸이 같은 폭으로 7등분되어야 요일 아래로 날짜가 가운데 정렬된다. 두 곳이 같은 값을 쓴다.
+private val CalendarGridHorizontalPadding = 14.dp
+
 @Composable
 fun CalendarView(
     modifier: Modifier = Modifier,
@@ -64,7 +67,7 @@ fun CalendarView(
             firstDayOfWeek = firstDayOfWeek,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp)
+                .padding(horizontal = CalendarGridHorizontalPadding)
         )
     }
 }
@@ -112,7 +115,7 @@ private fun CalendarWeekHeader(firstDayOfWeek: DayOfWeek) {
         modifier = Modifier
             .fillMaxWidth()
             .height(25.dp)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = CalendarGridHorizontalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val weekDays = remember(firstDayOfWeek) { weekDayLabels(firstDayOfWeek) }
