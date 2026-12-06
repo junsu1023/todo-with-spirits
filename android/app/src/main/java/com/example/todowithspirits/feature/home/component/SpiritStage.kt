@@ -97,7 +97,7 @@ fun SpiritStage(
             spiritX.snapTo(spiritX.value.coerceIn(minX, maxX))
             if (maxX <= minX || isMenuVisible) return@LaunchedEffect
 
-            val pxPerMs = with(density) { 30f.dp.toPx() } / 1000f
+            val pxPerMs = with(density) { 20f.dp.toPx() } / 1000f
             while (true) {
                 val target = if (isMovingRight) maxX else minX
                 val durationMs = (abs(target - spiritX.value) / pxPerMs).roundToInt()
