@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.theme.SpiritTodoTheme
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
@@ -91,21 +92,20 @@ private fun WheelColumn(
     val snapFlingBehavior = rememberSnapFlingBehavior(lazyListState = listState)
     val scope = rememberCoroutineScope()
     val selectedIndex by remember { derivedStateOf { listState.firstVisibleItemIndex } }
-    val visibleItemsMap by remember { derivedStateOf { listState.layoutInfo.visibleItemsInfo.associateBy { it.index } } }
-    val viewportCenter by remember {
-        derivedStateOf {
-            val info = listState.layoutInfo
-            (info.viewportEndOffset + info.viewportStartOffset) / 2f
-        }
-    }
-    var isInitialized by remember { mutableStateOf(false) }
+    val currentOnItemSelected by rememberUpdatedState(onItemSelected)
 
-    LaunchedEffect(selectedIndex) {
-        if (isInitialized) {
-            onItemSelected(items[selectedIndex % itemCount])
-        } else {
-            isInitialized = true
-        }
+    // 칸을 지날 때마다 알리면 스크롤 중에 화면 전체가 계속 다시 그려져 끊긴다. 스크롤이 멈춘 뒤 한 번만 알린다.
+    LaunchedEffect(listState) {
+        var reportedIndex = listState.firstVisibleItemIndex
+        snapshotFlow { listState.isScrollInProgress }
+            .filter { inProgress -> !inProgress }
+            .collect {
+                val index = listState.firstVisibleItemIndex
+                if (index != reportedIndex) {
+                    reportedIndex = index
+                    currentOnItemSelected(items[index % itemCount])
+                }
+            }
     }
 
     Box(
@@ -132,9 +132,12 @@ private fun WheelColumn(
                     modifier = Modifier
                         .height(ITEM_HEIGHT)
                         .fillMaxWidth()
+                        // 그리기 단계에서만 스크롤 위치를 읽어, 스크롤 중에는 다시 구성하지 않고 변형만 다시 그린다.
                         .graphicsLayer {
-                            val visibleItem = visibleItemsMap[index]
+                            val layoutInfo = listState.layoutInfo
+                            val visibleItem = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
                             if (visibleItem != null) {
+                                val viewportCenter = (layoutInfo.viewportStartOffset + layoutInfo.viewportEndOffset) / 2f
                                 applyWheelTransform((visibleItem.offset + visibleItem.size / 2f) - viewportCenter)
                             }
                         }
