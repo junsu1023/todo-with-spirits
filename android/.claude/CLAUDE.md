@@ -17,11 +17,15 @@ MVVM에 Event / Effect를 더한 MVI 단방향 흐름을 쓴다. 세부 규칙�
 | Calendar1~3 — Plan → Calendar 전환, 캘린더 화면 리뉴얼 | [tasks/CALENDAR-calendar.md](tasks/CALENDAR-calendar.md) |
 | 일정 추가 — 루틴 제거, 디자인 반영 | [tasks/ADD-add.md](tasks/ADD-add.md) |
 
-### 1. 수정 범위 — UI만
+### 1. 수정 범위 — 역할에 맞는 모듈에
 
-- **`:data`, `:domain` 모듈은 수정하지 않는다.** (Repository, UseCase, Entity, DTO, DI 포함)
-- 수정 대상은 `:app` 모듈의 UI 코드(`feature/**`, `component/`, `theme/`, `navigation/`)로 한정한다.
-- ViewModel / UiState는 기존 데이터를 화면에 맞게 가공·표시하는 수준의 변경만 허용한다. 새 API나 새 도메인 데이터가 필요해 보이면 구현하지 말고 사용자에게 먼저 알린다.
+- 코드는 역할에 맞는 모듈에 만든다. `:app`에 몰아넣지 않는다.
+  - `:domain`: 모델, Repository 인터페이스, UseCase (Android 의존 없음)
+  - `:data`: API·DTO·매퍼, 원격/로컬 데이터 소스(SharedPreferences 등), Repository 구현, Hilt 연결(`di/`)
+  - `:core`: 여러 모듈이 함께 쓰는 공통 기반 (`BaseViewModel`, 인증 토큰 등)
+  - `:app`: 화면(UI, ViewModel, UiState, 네비게이션, 테마)
+- ViewModel은 데이터를 직접 저장·조회하지 않고 UseCase(→ Repository)를 거친다.
+- 서버 API가 아직 없어 데이터를 만들 수 없을 때는 임시로 하드코딩하지 말고 사용자에게 먼저 알린다. (더미로 진행하라는 지시가 있으면 더미임을 TODO로 남긴다)
 - 기존 동작(클릭 콜백, 네비게이션, 상태 처리)은 디자인 변경이 요구하지 않는 한 그대로 유지한다.
 - 구현 과정에서 쓰이지 않게 된 메서드·Composable·상태 필드·파일·리소스(drawable, `strings.xml` 문자열 등)는 남겨두지 말고 같은 작업에서 제거한다. (나중에 필요하면 git 히스토리에서 가져온다)
   - 리소스는 `R.drawable.x` / `@drawable/x`, `R.string.x` / `@string/x` 참조를 `app`, `core`, `data` 전체에서 검색해 확인하고, 지운 뒤 다시 검색해 연쇄적으로 안 쓰이게 된 것까지 정리한다.

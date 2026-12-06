@@ -3,14 +3,18 @@ package com.example.todowithspirits.feature.calendar.viewmodel
 import com.example.domain.model.PlanSortOption
 import com.example.domain.model.TaskCalendar
 import com.example.domain.model.TaskSummary
+import com.example.domain.usecase.AddRecentSearchUseCase
+import com.example.domain.usecase.ClearRecentSearchesUseCase
+import com.example.domain.usecase.GetRecentSearchesUseCase
+import com.example.domain.usecase.RemoveRecentSearchUseCase
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
+import com.example.todowithspirits.testutil.FakeRecentSearchRepository
 import com.example.todowithspirits.feature.calendar.state.CalendarEffect
 import com.example.todowithspirits.feature.calendar.state.CalendarEvent
 import com.example.todowithspirits.testutil.FakeTaskRepository
-import com.example.todowithspirits.feature.search.model.RecentSearchStore
 import com.example.todowithspirits.util.TaskRefreshBus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,7 +38,7 @@ import java.time.LocalDate
 class CalendarViewModelEventTest {
     private val testDispatcher = StandardTestDispatcher()
     private val today = LocalDate.of(2026, 10, 13)
-    private val recentSearchStore = RecentSearchStore()
+    private val recentSearchRepository = FakeRecentSearchRepository()
 
     @Before
     fun setUp() {
@@ -69,7 +73,10 @@ class CalendarViewModelEventTest {
             completeTaskUseCase = CompleteTaskUseCase(repository),
             cancelTaskCompletionUseCase = CancelTaskCompletionUseCase(repository),
             taskRefreshBus = TaskRefreshBus(),
-            recentSearchStore = recentSearchStore
+            getRecentSearchesUseCase = GetRecentSearchesUseCase(recentSearchRepository),
+            addRecentSearchUseCase = AddRecentSearchUseCase(recentSearchRepository),
+            removeRecentSearchUseCase = RemoveRecentSearchUseCase(recentSearchRepository),
+            clearRecentSearchesUseCase = ClearRecentSearchesUseCase(recentSearchRepository)
         )
     }
 

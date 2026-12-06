@@ -16,6 +16,8 @@ kotlin {
 
 dependencies {
     implementation(libs.javax.inject)
+    // Repository가 Flow로 값을 흘려보낼 때 쓴다.
+    api(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

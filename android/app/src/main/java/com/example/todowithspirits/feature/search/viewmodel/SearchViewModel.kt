@@ -3,11 +3,11 @@ package com.example.todowithspirits.feature.search.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.core.viewmodel.BaseViewModel
+import com.example.domain.usecase.AddRecentSearchUseCase
+import com.example.todowithspirits.feature.search.model.DummySearchResults
 import com.example.todowithspirits.feature.search.state.SearchEffect
 import com.example.todowithspirits.feature.search.state.SearchEvent
 import com.example.todowithspirits.feature.search.state.SearchUiState
-import com.example.todowithspirits.feature.search.model.DummySearchResults
-import com.example.todowithspirits.feature.search.model.RecentSearchStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -24,7 +24,7 @@ const val SEARCH_QUERY_ARG = "query"
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val recentSearchStore: RecentSearchStore
+    private val addRecentSearchUseCase: AddRecentSearchUseCase
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> get() = _uiState.asStateFlow()
@@ -51,7 +51,7 @@ class SearchViewModel @Inject constructor(
     private fun search(input: String, addToRecent: Boolean) {
         val query = input.trim()
         if (query.isEmpty()) return
-        if (addToRecent) recentSearchStore.add(query)
+        if (addToRecent) addRecentSearchUseCase(query)
 
         // TODO: 검색 API가 없어 더미 결과를 보여 준다. (model/SearchDummyData.kt)
         _uiState.update { it.copy(query = query, results = DummySearchResults, hasSearched = true) }
