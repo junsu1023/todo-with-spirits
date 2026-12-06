@@ -220,10 +220,13 @@ fun SpiritStage(
             val maxCenterX = (stageWidthPx - minX - menuHalfWidthPx).coerceAtLeast(minCenterX)
 
             SpiritMenuIcons.forEach { icon ->
-                val onClick: (() -> Unit)? = when (icon.type) {
-                    SpiritMenuType.ADD -> onMenuAddClick
-                    SpiritMenuType.CLOTH -> onClothClick
-                    SpiritMenuType.SETTING -> onSettingClick
+                // 출시 예정 아이콘은 누르면 "출시 예정" 라벨만 튀어 오른다.
+                var comingSoonPopCount by remember { mutableIntStateOf(0) }
+                val onClick: (() -> Unit)? = when {
+                    icon.isComingSoon -> { { comingSoonPopCount++ } }
+                    icon.type == SpiritMenuType.ADD -> onMenuAddClick
+                    icon.type == SpiritMenuType.CLOTH -> onClothClick
+                    icon.type == SpiritMenuType.SETTING -> onSettingClick
                     else -> null
                 }
 
@@ -262,7 +265,7 @@ fun SpiritStage(
                     )
 
                     if (icon.isComingSoon) {
-                        ComingSoonBadge(modifier = Modifier.matchParentSize())
+                        ComingSoonBadge(popCount = comingSoonPopCount, modifier = Modifier.matchParentSize())
                     }
                 }
             }
