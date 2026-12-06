@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.noRippleClickable
+import com.example.todowithspirits.theme.Pretendard
 import com.example.todowithspirits.theme.SpiritTodoTheme
 
 // 캘린더 검색 패널 (피그마 Calendar3): 검색창 + 최근 검색어. 열리면 검색창에 바로 포커스한다.
@@ -135,7 +136,7 @@ fun SearchField(
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
-            textStyle = TextStyle(fontSize = 14.sp, color = SpiritTodoTheme.color.font01),
+            textStyle = TextStyle(fontFamily = Pretendard, fontSize = 14.sp, color = SpiritTodoTheme.color.font01),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
             modifier = Modifier

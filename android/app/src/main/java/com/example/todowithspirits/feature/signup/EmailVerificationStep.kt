@@ -52,6 +52,7 @@ import com.example.todowithspirits.component.TopNaviBar
 import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.signup.component.SignUpUiState
 import com.example.todowithspirits.feature.signup.state.SignUpEvent
+import com.example.todowithspirits.theme.Pretendard
 import com.example.todowithspirits.theme.SpiritTodoTheme
 
 @Composable
@@ -223,6 +224,7 @@ fun VerificationCodeField(
                 .weight(1f)
                 .onFocusChanged { isFocused = it.isFocused },
             textStyle = TextStyle(
+                fontFamily = Pretendard,
                 fontSize = 14.sp,
                 color = SpiritTodoTheme.color.font01
             ),
@@ -234,6 +236,7 @@ fun VerificationCodeField(
                         Text(
                             text = stringResource(R.string.verification_code_placeholder),
                             style = TextStyle(
+                                fontFamily = Pretendard,
                                 fontSize = 14.sp,
                                 color = SpiritTodoTheme.color.fontGrey
                             )

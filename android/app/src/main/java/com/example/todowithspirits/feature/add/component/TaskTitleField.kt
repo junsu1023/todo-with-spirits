@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.R
+import com.example.todowithspirits.theme.Pretendard
 import com.example.todowithspirits.theme.SpiritTodoTheme
 
 @Composable
@@ -32,6 +33,7 @@ fun TaskTitleField(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val textStyle = TextStyle(
+        fontFamily = Pretendard,
         color = SpiritTodoTheme.color.font01,
         fontSize = 20.sp,
         lineHeight = 24.sp,

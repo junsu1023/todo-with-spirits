@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.R
+import com.example.todowithspirits.theme.Pretendard
 import com.example.todowithspirits.theme.SpiritTodoTheme
 
 @Composable
@@ -81,6 +82,7 @@ fun PlainTextField(
                 .weight(1f)
                 .onFocusChanged { isFocused = it.isFocused },
             textStyle = TextStyle(
+                fontFamily = Pretendard,
                 fontSize = 14.sp,
                 color = SpiritTodoTheme.color.font01
             ),
@@ -92,6 +94,7 @@ fun PlainTextField(
                         Text(
                             text = placeholder,
                             style = TextStyle(
+                                fontFamily = Pretendard,
                                 fontSize = 14.sp,
                                 color = SpiritTodoTheme.color.fontGrey
                             )

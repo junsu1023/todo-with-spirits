@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.noRippleClickable
+import com.example.todowithspirits.theme.Pretendard
 import com.example.todowithspirits.theme.SpiritTodoTheme
 
 @Composable
@@ -103,6 +104,7 @@ private fun HomeBottomButton(
                 fontSize = 12.sp,
                 color = SpiritTodoTheme.color.white,
                 style = TextStyle(
+                    fontFamily = Pretendard,
                     drawStyle = Stroke(
                         width = with(LocalDensity.current) { 4.dp.toPx() },
                         join = StrokeJoin.Round
