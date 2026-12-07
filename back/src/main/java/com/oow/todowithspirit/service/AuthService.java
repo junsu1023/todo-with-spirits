@@ -133,9 +133,8 @@ public class AuthService {
         validateProvider(providerLower);
         OAuthProvider provider = OAuthProvider.valueOf(providerLower.toUpperCase());
         boolean isVerified = (verifiedEmail != null);
-        if (isVerified) {
-            request.setEmail(verifiedEmail);
-        }
+        // 소셜 서비스가 인증한 이메일만 사용. 클라이언트가 보낸 이메일은 믿지 않음
+        request.setEmail(isVerified ? verifiedEmail : null);
 
         log.debug("[findOrCreate] provider: {}, providerUserId: {}", provider, request.getProviderUserId());
         return userSocialAccountRepository
