@@ -18,7 +18,8 @@ data class CalendarUiState(
     val expandedTaskId: Int? = null,
     val isSearchOpen: Boolean = false,
     val searchInput: String = "",
-    val recentSearches: List<String> = emptyList()
+    val recentSearches: List<String> = emptyList(),
+    val isDdayVisible: Boolean = false
 ) {
     val sortOptions: List<PlanSortOption>
         get() = PlanSortOption.entries.filter { !(isHidden && it == PlanSortOption.COMPLETE) }

@@ -1,5 +1,7 @@
 package com.example.todowithspirits.feature.calendar.viewmodel
 
+import com.example.domain.model.AppLanguage
+import com.example.domain.model.DisplaySetting
 import com.example.domain.model.PlanSortOption
 import com.example.domain.model.TaskCalendar
 import com.example.domain.model.TaskSummary
@@ -10,7 +12,10 @@ import com.example.domain.usecase.RemoveRecentSearchUseCase
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
+import com.example.domain.usecase.GetDisplaySettingUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
+import com.example.todowithspirits.feature.calendar.model.ddayLabel
+import com.example.todowithspirits.testutil.FakeDisplaySettingRepository
 import com.example.todowithspirits.testutil.FakeRecentSearchRepository
 import com.example.todowithspirits.feature.calendar.state.CalendarEffect
 import com.example.todowithspirits.feature.calendar.state.CalendarEvent
@@ -58,7 +63,7 @@ class CalendarViewModelEventTest {
         taskId = id, title = title, updatedAt = today.atStartOfDay()
     )
 
-    private fun buildViewModel(vararg tasks: TaskSummary): CalendarViewModel {
+    private fun buildViewModel(vararg tasks: TaskSummary, ddayEnabled: Boolean = false): CalendarViewModel {
         val repository = FakeTaskRepository().apply {
             taskCalendarResult = Result.success(
                 TaskCalendar(
@@ -76,7 +81,10 @@ class CalendarViewModelEventTest {
             getRecentSearchesUseCase = GetRecentSearchesUseCase(recentSearchRepository),
             addRecentSearchUseCase = AddRecentSearchUseCase(recentSearchRepository),
             removeRecentSearchUseCase = RemoveRecentSearchUseCase(recentSearchRepository),
-            clearRecentSearchesUseCase = ClearRecentSearchesUseCase(recentSearchRepository)
+            clearRecentSearchesUseCase = ClearRecentSearchesUseCase(recentSearchRepository),
+            getDisplaySettingUseCase = GetDisplaySettingUseCase(
+                FakeDisplaySettingRepository(DisplaySetting(darkMode = false, ddayDisplayEnabled = ddayEnabled, language = AppLanguage.KOREAN))
+            )
         )
     }
 
@@ -185,5 +193,22 @@ class CalendarViewModelEventTest {
         viewModel.onEvent(CalendarEvent.RecentSearchesCleared)
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value.recentSearches.isEmpty())
+    }
+
+    @Test
+    fun `디데이 표시 설정을 따른다`() = runTest(testDispatcher) {
+        val enabled = buildViewModel(ddayEnabled = true)
+        val disabled = buildViewModel(ddayEnabled = false)
+        advanceUntilIdle()
+
+        assertTrue(enabled.uiState.value.isDdayVisible)
+        assertFalse(disabled.uiState.value.isDdayVisible)
+    }
+
+    @Test
+    fun `디데이 문구는 남은 날짜 기준이다`() {
+        assertEquals("D-55", ddayLabel(today.plusDays(55), today))
+        assertEquals("D-Day", ddayLabel(today, today))
+        assertEquals("D+3", ddayLabel(today.minusDays(3), today))
     }
 }

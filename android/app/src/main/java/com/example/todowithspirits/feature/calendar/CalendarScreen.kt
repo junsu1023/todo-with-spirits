@@ -140,6 +140,7 @@ fun CalendarScreen(
                         TaskCard(
                             item = item,
                             isExpanded = uiState.expandedTaskId == item.id,
+                            isDdayVisible = uiState.isDdayVisible,
                             onToggleExpanded = { onEvent(CalendarEvent.TaskClicked(item.id)) },
                             onToggleComplete = { onEvent(CalendarEvent.TaskCompletionToggled(item.id, item.isDone, item.endDate)) },
                             onDelete = { onEvent(CalendarEvent.TaskDeleteClicked(item.id)) },

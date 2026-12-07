@@ -33,6 +33,7 @@ import com.example.todowithspirits.R
 import com.example.todowithspirits.component.SpiritsTodoCheckbox
 import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.calendar.model.PlanItemData
+import com.example.todowithspirits.feature.calendar.model.ddayLabel
 import com.example.todowithspirits.theme.SpiritTodoTheme
 import com.example.todowithspirits.util.KoreanHourMinuteFormatter
 import com.example.todowithspirits.util.KoreanMonthDayWithDayFormatter
@@ -47,7 +48,8 @@ fun TaskCard(
     onToggleComplete: () -> Unit,
     onDelete: () -> Unit,
     onEdit: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isDdayVisible: Boolean = false
 ) {
     Column(
         modifier = modifier
@@ -65,6 +67,7 @@ fun TaskCard(
             title = item.title,
             isDone = item.isDone,
             isImportant = item.isImportant,
+            dday = item.endDate?.takeIf { isDdayVisible }?.let { ddayLabel(it) },
             isExpanded = isExpanded,
             onToggleComplete = onToggleComplete
         )
@@ -91,6 +94,7 @@ private fun TaskCardHeader(
     title: String,
     isDone: Boolean,
     isImportant: Boolean,
+    dday: String?,
     isExpanded: Boolean,
     onToggleComplete: () -> Unit
 ) {
@@ -113,6 +117,15 @@ private fun TaskCardHeader(
             isDone = isDone,
             isImportant = isImportant
         )
+
+        dday?.let {
+            Text(
+                text = it,
+                fontSize = 16.sp,
+                color = SpiritTodoTheme.color.key01,
+                modifier = Modifier.padding(end = 6.dp)
+            )
+        }
 
         Image(
             painter = painterResource(R.drawable.widgetly_down_18),
