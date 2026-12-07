@@ -36,7 +36,7 @@ fun SpeechBubble(
     backgroundColor: Color,
     textColor: Color,
     modifier: Modifier = Modifier,
-    fontSize: TextUnit = 12.sp,
+    fontSize: TextUnit = 14.sp,
     fontWeight: FontWeight = FontWeight.SemiBold,
     horizontalPadding: Dp = 14.dp,
     verticalPadding: Dp = 6.dp,

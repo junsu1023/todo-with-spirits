@@ -272,7 +272,7 @@ private fun HomeStatusChip(
             .height(26.dp)
             .background(backgroundColor, RoundedCornerShape(4.dp))
             .padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
@@ -283,7 +283,7 @@ private fun HomeStatusChip(
 
         Text(
             text = text,
-            fontSize = 12.sp,
+            fontSize = 14.sp,
             color = SpiritTodoTheme.color.white
         )
     }
