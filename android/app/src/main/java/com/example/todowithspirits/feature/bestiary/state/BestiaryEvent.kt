@@ -9,4 +9,5 @@ sealed interface BestiaryEvent {
     data class SortOptionSelected(val option: BestiarySortOption) : BestiaryEvent
     data class SpiritClicked(val speciesId: Long) : BestiaryEvent
     data object SpiritDetailDismissed : BestiaryEvent
+    data class RepresentativeClicked(val spiritId: Long) : BestiaryEvent
 }

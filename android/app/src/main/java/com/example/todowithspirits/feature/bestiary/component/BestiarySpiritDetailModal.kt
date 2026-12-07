@@ -49,7 +49,8 @@ private val TagShape = RoundedCornerShape(4.dp)
 @Composable
 fun BestiarySpiritDetailModal(
     detail: BestiarySpiritDetail,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onRepresentativeClick: (spiritId: Long) -> Unit
 ) {
     DimPopup(onDismiss = onDismiss) {
         val cardModifier = Modifier
@@ -57,7 +58,12 @@ fun BestiarySpiritDetailModal(
             .fillMaxWidth()
 
         when (detail) {
-            is BestiarySpiritDetail.Owned -> OwnedSpiritCard(detail, onDismiss, cardModifier)
+            is BestiarySpiritDetail.Owned -> OwnedSpiritCard(
+                detail = detail,
+                onClose = onDismiss,
+                onRepresentativeClick = { onRepresentativeClick(detail.spiritId) },
+                modifier = cardModifier
+            )
             is BestiarySpiritDetail.Undiscovered -> HintCard(detail, onDismiss, cardModifier)
         }
     }
@@ -67,6 +73,7 @@ fun BestiarySpiritDetailModal(
 private fun OwnedSpiritCard(
     detail: BestiarySpiritDetail.Owned,
     onClose: () -> Unit,
+    onRepresentativeClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = detail.element.color
@@ -139,6 +146,31 @@ private fun OwnedSpiritCard(
                 )
             }
         }
+
+        // 컬렉션 배지(46dp) 바로 아래. 정령 이미지를 밀어내지 않도록 카드 위에 겹쳐 둔다.
+        RepresentativeButton(
+            isRepresentative = detail.isRepresentative,
+            onClick = onRepresentativeClick,
+            modifier = Modifier.padding(start = 12.dp, top = 66.dp)
+        )
+    }
+}
+
+// 초록이면 이미 대표 정령, 회색을 누르면 대표 정령으로 바뀐다.
+@Composable
+private fun RepresentativeButton(
+    isRepresentative: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.noRippleClickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = if(isRepresentative) painterResource(R.drawable.widgetly_representative_button) else painterResource(R.drawable.widgetly_not_representative_button),
+            contentDescription = null
+        )
     }
 }
 

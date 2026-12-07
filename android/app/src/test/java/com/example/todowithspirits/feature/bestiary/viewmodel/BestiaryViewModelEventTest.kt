@@ -1,6 +1,7 @@
 package com.example.todowithspirits.feature.bestiary.viewmodel
 
 import com.example.domain.model.SpiritCollectionItem
+import com.example.domain.usecase.ChangeCurrentSpiritUseCase
 import com.example.domain.usecase.GetSpiritCollectionUseCase
 import com.example.todowithspirits.feature.bestiary.model.BestiaryCollection
 import com.example.todowithspirits.feature.bestiary.model.BestiarySortOption
@@ -55,7 +56,10 @@ class BestiaryViewModelEventTest {
         spirit(4, affectionLevel = 2)
     )
 
-    private fun buildViewModel() = BestiaryViewModel(GetSpiritCollectionUseCase(FakeSpiritRepository(collection)))
+    private fun buildViewModel(spirits: List<SpiritCollectionItem> = collection): BestiaryViewModel {
+        val repository = FakeSpiritRepository(spirits)
+        return BestiaryViewModel(GetSpiritCollectionUseCase(repository), ChangeCurrentSpiritUseCase(repository))
+    }
 
     @Test fun affectionSortPutsHigherAffectionFirstAndKeepsBestiaryOrderForTies() = runTest(testDispatcher) {
         val viewModel = buildViewModel()
@@ -104,9 +108,7 @@ class BestiaryViewModelEventTest {
     }
 
     @Test fun collectionSectionsGroupSpiritsInBestiaryOrderWithCount() = runTest(testDispatcher) {
-        val viewModel = BestiaryViewModel(
-            GetSpiritCollectionUseCase(FakeSpiritRepository(collection + spirit(5, affectionLevel = 1) + spirit(6, affectionLevel = 0, isOwned = false)))
-        )
+        val viewModel = buildViewModel(collection + spirit(5, affectionLevel = 1) + spirit(6, affectionLevel = 0, isOwned = false))
         advanceUntilIdle()
 
         val sections = viewModel.uiState.value.collectionSections
@@ -139,5 +141,19 @@ class BestiaryViewModelEventTest {
         viewModel.onEvent(BestiaryEvent.SpiritClicked(2L))
 
         assertTrue(viewModel.uiState.value.selectedSpiritDetail is BestiarySpiritDetail.Undiscovered)
+    }
+
+    @Test fun representativeClickedMakesOnlyThatSpiritRepresentative() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(BestiaryEvent.RepresentativeClicked(spiritId = 3))
+        advanceUntilIdle()
+
+        assertEquals(listOf(3L), viewModel.uiState.value.spirits.filter { it.isRepresentative }.map { it.speciesId })
+
+        viewModel.onEvent(BestiaryEvent.SpiritClicked(speciesId = 3))
+        val detail = viewModel.uiState.value.selectedSpiritDetail as BestiarySpiritDetail.Owned
+        assertTrue(detail.isRepresentative)
     }
 }
