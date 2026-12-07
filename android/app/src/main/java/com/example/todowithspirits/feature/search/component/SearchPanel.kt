@@ -189,13 +189,13 @@ private fun RecentSearchChip(
             .background(SpiritTodoTheme.color.transparent, RoundedCornerShape(17.dp))
             .border(1.dp,SpiritTodoTheme.color.fontGrey, RoundedCornerShape(17.dp))
             .noRippleClickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .padding(horizontal = 10.dp, vertical = 3.5.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = text,
-            fontSize = 12.sp,
+            fontSize = 14.sp,
             color = SpiritTodoTheme.color.font01
         )
 
