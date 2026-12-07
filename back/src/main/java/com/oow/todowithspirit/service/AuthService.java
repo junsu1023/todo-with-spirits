@@ -190,7 +190,7 @@ public class AuthService {
         if (!StringUtils.hasText(provider)) {
             throw new ApiException(ErrorCode.MISSING_PROVIDER);
         }
-        if (!provider.equals("google") && !provider.equals("kakao") && !provider.equals("apple")) {
+        if (!provider.equals("google") && !provider.equals("kakao")) {
             log.warn("[validateProvider] Invalid provider [{}]", provider);
             throw new ApiException(ErrorCode.INVALID_PROVIDER, "provider", provider);
         }

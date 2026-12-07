@@ -107,6 +107,8 @@ public class AuthController {
         if ("google".equalsIgnoreCase(provider)) {
             return googleTokenValidator.validate(providerToken, providerUserId);
         }
-        return null;
+        // 토큰을 검증할 수 없는 provider는 로그인 불가
+        log.warn("[validateProviderToken] Unsupported provider [{}]", provider);
+        throw new ApiException(ErrorCode.INVALID_PROVIDER, "provider", "Unsupported provider: " + provider);
     }
 }
