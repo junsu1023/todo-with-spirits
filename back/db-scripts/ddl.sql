@@ -77,6 +77,18 @@ CREATE TABLE email_verification_codes
 
 CREATE INDEX idx_email_verification_codes_email ON email_verification_codes (email);
 
+-- 비밀번호 찾기 인증번호 (사용자당 최신 1개만 유효, 인증번호는 해시로 저장)
+CREATE TABLE password_reset_codes
+(
+    id              BIGSERIAL PRIMARY KEY,
+    user_id         BIGINT                   NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    code_hash       VARCHAR(100)             NOT NULL,           -- BCrypt 해시
+    failed_attempts INT                      NOT NULL DEFAULT 0, -- 5회 틀리면 무효
+    expires_at      TIMESTAMP WITH TIME ZONE NOT NULL,           -- 발급 후 10분
+    created_at      TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_password_reset_codes_user ON password_reset_codes (user_id);
+
 -- 구독/프리미엄 테이블
 CREATE TABLE subscriptions
 (

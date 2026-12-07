@@ -7,6 +7,7 @@ import com.oow.todowithspirit.domain.auth.GoogleTokenValidator;
 import com.oow.todowithspirit.domain.auth.KakaoTokenValidator;
 import com.oow.todowithspirit.dto.auth.*;
 import com.oow.todowithspirit.service.AuthService;
+import com.oow.todowithspirit.service.PasswordResetService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final PasswordResetService passwordResetService;
     private final KakaoTokenValidator kakaoTokenValidator;
     private final GoogleTokenValidator googleTokenValidator;
 
@@ -61,6 +63,27 @@ public class AuthController {
     @PostMapping("/reissue")
     public ResponseEntity<ApiResponse<TokenRefreshResponse>> reissue(@Valid @RequestBody TokenRefreshRequest request) {
         return ResponseEntity.ok(ApiResponse.success(authService.reissue(request)));
+    }
+
+    // 비밀번호 찾기 1단계: 인증번호 발송. 가입 여부를 노출하지 않도록 항상 성공 응답
+    @PostMapping("/password-reset/send")
+    public ResponseEntity<ApiResponse<Void>> sendPasswordResetCode(@Valid @RequestBody PasswordResetSendRequest request) {
+        passwordResetService.sendCode(request.getEmail());
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    // 비밀번호 찾기 2단계: 인증번호 확인
+    @PostMapping("/password-reset/verify")
+    public ResponseEntity<ApiResponse<Void>> verifyPasswordResetCode(@Valid @RequestBody PasswordResetVerifyRequest request) {
+        passwordResetService.verifyCode(request.getEmail(), request.getCode());
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    // 비밀번호 찾기 3단계: 새 비밀번호 설정
+    @PostMapping("/password-reset")
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@Valid @RequestBody PasswordResetRequest request) {
+        passwordResetService.resetPassword(request.getEmail(), request.getCode(), request.getNewPassword());
+        return ResponseEntity.ok(ApiResponse.success(null));
     }
 
     @PostMapping("/logout")
