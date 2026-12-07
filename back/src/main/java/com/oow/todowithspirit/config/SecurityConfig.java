@@ -1,6 +1,7 @@
 package com.oow.todowithspirit.config;
 
 import com.oow.todowithspirit.filter.JwtAuthenticationFilter;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,18 +33,23 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // 로그인 없이 호출 가능한 경로만 명시하고, 나머지는 모두 인증 필요 (기본 차단)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/api/auth/check-email",
+                        // 컨테이너 오류 포워드(/error)가 인증 오류(401)로 바뀌지 않도록 허용
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/check-email").permitAll()
+                        .requestMatchers(HttpMethod.POST,
                                 "/api/auth/signup",
                                 "/api/auth/login",
                                 "/api/auth/reissue",
                                 "/api/auth/social/login",
-                                "/api/health"
+                                "/api/user/email/verify/send",
+                                "/api/user/email/verify"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/user/email/verify/send", "/api/user/email/verify").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/user/me/email/verify/send", "/me/email/verify/send").authenticated()
-                        .requestMatchers("/actuator/**").permitAll()
+                        // 비밀번호 찾기: 로그인할 수 없는 사용자가 쓰는 기능이라 하위 경로 전체 허용.
+                        // 메서드·경로가 틀려도 401이 아닌 405/404로 응답하게 하기 위함 (이 경로 아래에는 비로그인용 API만 둘 것)
+                        .requestMatchers("/api/auth/password-reset", "/api/auth/password-reset/**").permitAll()
+                        .requestMatchers("/api/health", "/actuator/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex ->
