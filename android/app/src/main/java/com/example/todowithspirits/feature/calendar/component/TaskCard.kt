@@ -223,7 +223,7 @@ private fun CalendarTaskActionButton(
         modifier = modifier
             .height(32.dp)
             .background(SpiritTodoTheme.color.white, RoundedCornerShape(6.dp))
-            .border(0.5.dp, borderColor, RoundedCornerShape(6.dp))
+            .border(1.dp, borderColor, RoundedCornerShape(6.dp))
             .noRippleClickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
