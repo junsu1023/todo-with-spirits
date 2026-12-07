@@ -31,6 +31,14 @@ jwt:
   access-token-expiration: 3600000      # 1hour (ms)
   refresh-token-expiration: 604800000   # 7days (ms)
 
+# 소셜 로그인 토큰 발급처 검증. 쉼표로 여러 개 지정 (웹/안드로이드/윈도우 등 플랫폼별 클라이언트 ID)
+# 값이 없으면 해당 소셜 로그인은 거부됨
+oauth:
+  google:
+    client-ids: ${GOOGLE_CLIENT_IDS:}
+  kakao:
+    app-ids: ${KAKAO_APP_IDS:}
+
 email-verification:
   code-expiration-ms: ${EMAIL_VERIFICATION_CODE_EXPIRATION_MS:300000}   # 5minutes (ms)
 
