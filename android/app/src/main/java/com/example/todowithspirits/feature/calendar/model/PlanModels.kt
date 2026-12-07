@@ -6,6 +6,7 @@ import com.example.domain.model.TaskSummary
 import com.example.todowithspirits.R
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 
 data class PlanItemData(
     val id: Int,
@@ -16,6 +17,16 @@ data class PlanItemData(
     val endTime: LocalTime?,
     val isAllDay: Boolean = false
 )
+
+// 마감일까지 남은 날짜를 D-n, 당일은 D-Day, 지난 날짜는 D+n으로 표시한다.
+fun ddayLabel(endDate: LocalDate, today: LocalDate = LocalDate.now()): String {
+    val days = ChronoUnit.DAYS.between(today, endDate)
+    return when {
+        days > 0 -> "D-$days"
+        days < 0 -> "D+${-days}"
+        else -> "D-Day"
+    }
+}
 
 fun TaskSummary.toPlanItemData(): PlanItemData = PlanItemData(
     id = taskId.toInt(),

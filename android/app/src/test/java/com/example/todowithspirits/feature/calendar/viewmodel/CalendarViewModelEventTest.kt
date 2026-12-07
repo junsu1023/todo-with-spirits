@@ -1,5 +1,7 @@
 package com.example.todowithspirits.feature.calendar.viewmodel
 
+import com.example.domain.model.AppLanguage
+import com.example.domain.model.DisplaySetting
 import com.example.domain.model.PlanSortOption
 import com.example.domain.model.TaskCalendar
 import com.example.domain.model.TaskSummary
@@ -10,7 +12,10 @@ import com.example.domain.usecase.RemoveRecentSearchUseCase
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
+import com.example.domain.usecase.GetDisplaySettingUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
+import com.example.todowithspirits.feature.calendar.model.ddayLabel
+import com.example.todowithspirits.testutil.FakeDisplaySettingRepository
 import com.example.todowithspirits.testutil.FakeRecentSearchRepository
 import com.example.todowithspirits.feature.calendar.state.CalendarEffect
 import com.example.todowithspirits.feature.calendar.state.CalendarEvent
@@ -58,7 +63,7 @@ class CalendarViewModelEventTest {
         taskId = id, title = title, updatedAt = today.atStartOfDay()
     )
 
-    private fun buildViewModel(vararg tasks: TaskSummary): CalendarViewModel {
+    private fun buildViewModel(vararg tasks: TaskSummary, ddayEnabled: Boolean = false): CalendarViewModel {
         val repository = FakeTaskRepository().apply {
             taskCalendarResult = Result.success(
                 TaskCalendar(
@@ -76,7 +81,10 @@ class CalendarViewModelEventTest {
             getRecentSearchesUseCase = GetRecentSearchesUseCase(recentSearchRepository),
             addRecentSearchUseCase = AddRecentSearchUseCase(recentSearchRepository),
             removeRecentSearchUseCase = RemoveRecentSearchUseCase(recentSearchRepository),
-            clearRecentSearchesUseCase = ClearRecentSearchesUseCase(recentSearchRepository)
+            clearRecentSearchesUseCase = ClearRecentSearchesUseCase(recentSearchRepository),
+            getDisplaySettingUseCase = GetDisplaySettingUseCase(
+                FakeDisplaySettingRepository(DisplaySetting(darkMode = false, ddayDisplayEnabled = ddayEnabled, language = AppLanguage.KOREAN))
+            )
         )
     }
 
@@ -185,5 +193,51 @@ class CalendarViewModelEventTest {
         viewModel.onEvent(CalendarEvent.RecentSearchesCleared)
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value.recentSearches.isEmpty())
+    }
+
+    @Test
+    fun `디데이 표시 설정을 따른다`() = runTest(testDispatcher) {
+        val enabled = buildViewModel(ddayEnabled = true)
+        val disabled = buildViewModel(ddayEnabled = false)
+        advanceUntilIdle()
+
+        assertTrue(enabled.uiState.value.isDdayVisible)
+        assertFalse(disabled.uiState.value.isDdayVisible)
+    }
+
+    @Test
+    fun `디데이 문구는 남은 날짜 기준이다`() {
+        assertEquals("D-55", ddayLabel(today.plusDays(55), today))
+        assertEquals("D-Day", ddayLabel(today, today))
+        assertEquals("D+3", ddayLabel(today.minusDays(3), today))
+    }
+
+    @Test
+    fun `연월을 누르면 날짜 팝업이 열리고 확인하면 그 날짜를 선택한다`() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(CalendarEvent.YearMonthClicked)
+        assertTrue(viewModel.uiState.value.isDatePickerOpen)
+
+        val picked = LocalDate.of(2027, 3, 5)
+        viewModel.onEvent(CalendarEvent.DatePicked(picked))
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.isDatePickerOpen)
+        assertEquals(picked, viewModel.uiState.value.selectedDate)
+    }
+
+    @Test
+    fun `날짜 팝업을 취소하면 선택 날짜는 그대로다`() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+        val before = viewModel.uiState.value.selectedDate
+
+        viewModel.onEvent(CalendarEvent.YearMonthClicked)
+        viewModel.onEvent(CalendarEvent.DatePickerDismissed)
+
+        assertFalse(viewModel.uiState.value.isDatePickerOpen)
+        assertEquals(before, viewModel.uiState.value.selectedDate)
     }
 }

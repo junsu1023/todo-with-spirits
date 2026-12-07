@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.R
@@ -105,11 +106,15 @@ private fun HomeBottomButton(
             }
         }
 
+        // 아이콘(80dp) 아래 남은 높이가 글자 한 줄보다 낮아 Text가 넘친 부분을 잘라낸다.
+        // 테두리(Stroke)까지 다 보이도록 두 Text 모두 넘쳐도 자르지 않게 한다.
         Box {
             Text(
                 text = stringResource(label),
                 fontSize = 12.sp,
                 color = SpiritTodoTheme.color.white,
+                overflow = TextOverflow.Visible,
+                softWrap = false,
                 style = TextStyle(
                     fontFamily = Pretendard,
                     drawStyle = Stroke(
@@ -122,7 +127,9 @@ private fun HomeBottomButton(
             Text(
                 text = stringResource(label),
                 fontSize = 12.sp,
-                color = if(isComingSoon) SpiritTodoTheme.color.fontGrey else SpiritTodoTheme.color.font01
+                color = if(isComingSoon) SpiritTodoTheme.color.fontGrey else SpiritTodoTheme.color.font01,
+                overflow = TextOverflow.Visible,
+                softWrap = false
             )
         }
     }

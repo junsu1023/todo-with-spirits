@@ -82,8 +82,8 @@ fun SearchPanel(
                 // 피그마 호출 한도로 색을 확인하지 못해 스크린샷 기준으로 맞췄다.
                 Text(
                     text = stringResource(R.string.clear_all),
-                    fontSize = 12.sp,
-                    color = SpiritTodoTheme.color.todoTextMain,
+                    fontSize = 14.sp,
+                    color = SpiritTodoTheme.color.font01,
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier.noRippleClickable(onClick = onRecentClear)
                 )
@@ -189,13 +189,13 @@ private fun RecentSearchChip(
             .background(SpiritTodoTheme.color.transparent, RoundedCornerShape(17.dp))
             .border(1.dp,SpiritTodoTheme.color.fontGrey, RoundedCornerShape(17.dp))
             .noRippleClickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .padding(horizontal = 10.dp, vertical = 3.5.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = text,
-            fontSize = 12.sp,
+            fontSize = 14.sp,
             color = SpiritTodoTheme.color.font01
         )
 

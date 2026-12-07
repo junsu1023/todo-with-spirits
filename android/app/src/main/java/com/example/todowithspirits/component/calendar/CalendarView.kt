@@ -34,6 +34,7 @@ fun CalendarView(
     onDateSelected: (LocalDate) -> Unit,
     eventLabels: Map<LocalDate, String?> = emptyMap(),
     onMonthChanged: (YearMonth) -> Unit = {},
+    onYearMonthClick: (() -> Unit)? = null,
     firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY
 ) {
     CalendarPager(
@@ -49,7 +50,8 @@ fun CalendarView(
                 year = month.year,
                 month = month.monthValue,
                 onNext = onNext,
-                onPrevious = onPrevious
+                onPrevious = onPrevious,
+                onYearMonthClick = onYearMonthClick
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -77,7 +79,8 @@ private fun CalendarHeader(
     year: Int,
     month: Int,
     onNext: () -> Unit,
-    onPrevious: () -> Unit
+    onPrevious: () -> Unit,
+    onYearMonthClick: (() -> Unit)?
 ) {
     Row(
         modifier = Modifier
@@ -90,7 +93,8 @@ private fun CalendarHeader(
             text = stringResource(R.string.year_month, year, month),
             fontSize = 20.sp,
             fontWeight = FontWeight.Medium,
-            color = SpiritTodoTheme.color.font01
+            color = SpiritTodoTheme.color.font01,
+            modifier = onYearMonthClick?.let { Modifier.noRippleClickable(onClick = it) } ?: Modifier
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {

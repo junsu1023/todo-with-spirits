@@ -119,7 +119,8 @@ fun BestiaryScreen(
         uiState.selectedSpiritDetail?.let { detail ->
             BestiarySpiritDetailModal(
                 detail = detail,
-                onDismiss = { onEvent(BestiaryEvent.SpiritDetailDismissed) }
+                onDismiss = { onEvent(BestiaryEvent.SpiritDetailDismissed) },
+                onRepresentativeClick = { spiritId -> onEvent(BestiaryEvent.RepresentativeClicked(spiritId)) }
             )
         }
 

@@ -19,6 +19,8 @@ enum class SpiritElement(val color: SpiritElementColor, @DrawableRes val traitIc
 @Immutable
 sealed interface BestiarySpiritDetail {
     data class Owned(
+        val spiritId: Long,
+        val isRepresentative: Boolean,
         val name: String,
         val imageUrl: String?,
         val acquiredDate: LocalDate,
@@ -39,11 +41,14 @@ const val TraitSlotCount = 3
 // TODO: 서버 도감 응답에 속성 / 획득일 / 특성 경험치 / 취미·성격 / 혜택 / 설명 / 힌트가 추가되면 그 값으로 바꾸고,
 //  이 더미 매핑은 지운다. 지금은 speciesId 순서대로 속성을 돌려 가며 붙이고 문구는 속성별 예시를 쓴다.
 fun SpiritCollectionItem.toDummyDetail(): BestiarySpiritDetail {
-    if (!isOwned) return BestiarySpiritDetail.Undiscovered(hint = "작심삼일을 무사히 넘기던 날의 손님")
+    val ownedSpiritId = spiritId
+    if (!isOwned || ownedSpiritId == null) return BestiarySpiritDetail.Undiscovered(hint = "작심삼일을 무사히 넘기던 날의 손님")
 
     val element = SpiritElement.entries[(speciesId % SpiritElement.entries.size).toInt()]
     val dummy = DummyElementTexts.getValue(element)
     return BestiarySpiritDetail.Owned(
+        spiritId = ownedSpiritId,
+        isRepresentative = isRepresentative,
         name = spiritName ?: speciesName,
         imageUrl = imageUrl,
         acquiredDate = LocalDate.of(2026, 11, 29),

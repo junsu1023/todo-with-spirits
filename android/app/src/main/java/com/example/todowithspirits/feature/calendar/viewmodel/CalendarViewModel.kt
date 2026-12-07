@@ -8,6 +8,7 @@ import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.ClearRecentSearchesUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
+import com.example.domain.usecase.GetDisplaySettingUseCase
 import com.example.domain.usecase.GetRecentSearchesUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
 import com.example.domain.usecase.RemoveRecentSearchUseCase
@@ -41,7 +42,8 @@ class CalendarViewModel @Inject constructor(
     private val getRecentSearchesUseCase: GetRecentSearchesUseCase,
     private val addRecentSearchUseCase: AddRecentSearchUseCase,
     private val removeRecentSearchUseCase: RemoveRecentSearchUseCase,
-    private val clearRecentSearchesUseCase: ClearRecentSearchesUseCase
+    private val clearRecentSearchesUseCase: ClearRecentSearchesUseCase,
+    private val getDisplaySettingUseCase: GetDisplaySettingUseCase
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(CalendarUiState())
     val uiState: StateFlow<CalendarUiState> get() = _uiState.asStateFlow()
@@ -52,6 +54,7 @@ class CalendarViewModel @Inject constructor(
     init {
         loadPlans()
         loadCalendarEvents()
+        loadDdayVisibility()
 
         taskRefreshBus.events
             .onEach {
@@ -71,6 +74,12 @@ class CalendarViewModel @Inject constructor(
             CalendarEvent.AddClicked -> sendEffect(CalendarEffect.NavigateToAdd(_uiState.value.selectedDate))
             is CalendarEvent.DateSelected -> selectDate(event.date)
             is CalendarEvent.MonthChanged -> changeMonth(event.month)
+            CalendarEvent.YearMonthClicked -> _uiState.update { it.copy(isDatePickerOpen = true) }
+            CalendarEvent.DatePickerDismissed -> _uiState.update { it.copy(isDatePickerOpen = false) }
+            is CalendarEvent.DatePicked -> {
+                _uiState.update { it.copy(isDatePickerOpen = false) }
+                selectDate(event.date)
+            }
             CalendarEvent.HideCompletedToggled -> toggleHideCompleted()
             is CalendarEvent.SortOptionSelected -> _uiState.update { it.copy(sortOption = event.option) }
             is CalendarEvent.TaskClicked -> _uiState.update {
@@ -180,6 +189,14 @@ class CalendarViewModel @Inject constructor(
                 .onFailure {
                     emitErrorMsg(it.localizedMessage ?: "완료 취소에 실패했습니다")
                 }
+        }
+    }
+
+    // 디스플레이 설정의 "플랜 디데이 표시"를 따른다. 불러오지 못하면 표시하지 않는다.
+    private fun loadDdayVisibility() {
+        viewModelScope.launch {
+            getDisplaySettingUseCase()
+                .onSuccess { setting -> _uiState.update { it.copy(isDdayVisible = setting.ddayDisplayEnabled) } }
         }
     }
 

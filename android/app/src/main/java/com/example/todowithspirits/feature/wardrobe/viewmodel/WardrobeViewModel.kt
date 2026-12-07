@@ -22,11 +22,8 @@ import javax.inject.Inject
 class WardrobeViewModel @Inject constructor() : BaseViewModel() {
     // TODO: 옷장 API가 생기면 더미 데이터 대신 서버의 보유 아이템 / 착용 상태를 불러온다.
     private val _uiState = MutableStateFlow(
-        WardrobeUiState(
-            items = DummyWardrobeItems,
-            equippedItemIds = DummyEquippedItemIds,
-            selectedItemIds = DummyEquippedItemIds
-        )
+        // 아직 착용 중인 아이템이 없어 '없음'(첫 칸)이 선택된 상태로 시작한다.
+        WardrobeUiState(items = DummyWardrobeItems)
     )
     val uiState: StateFlow<WardrobeUiState> = _uiState.asStateFlow()
 
@@ -86,7 +83,5 @@ class WardrobeViewModel @Inject constructor() : BaseViewModel() {
                 )
             }
         }
-
-        val DummyEquippedItemIds: Map<WardrobeCategory, Long> = mapOf(WardrobeCategory.CLOTH to 1L)
     }
 }
