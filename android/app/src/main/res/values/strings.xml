@@ -11,6 +11,9 @@
     <string name="coming_soon">출시 예정</string>
     <string name="calendar">캘린더</string>
     <string name="year_month">%d %d월</string>
+    <string name="wheel_year">%d년</string>
+    <string name="wheel_month">%02d월</string>
+    <string name="wheel_day">%02d일</string>
     <string name="important_count">중요 %d</string>
     <string name="add_plan">일정 추가</string>
     <string name="hide_completion">완료 제외</string>

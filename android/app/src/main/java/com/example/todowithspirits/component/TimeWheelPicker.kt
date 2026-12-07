@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.theme.SpiritTodoTheme
@@ -79,15 +80,20 @@ fun TimeWheelPicker(
     }
 }
 
+// isLooping이 false면 처음과 끝이 이어지지 않는다(연도처럼 끝이 있는 값).
 @Composable
-private fun WheelColumn(
+internal fun WheelColumn(
     items: List<Int>,
     initialIndex: Int,
-    onItemSelected: (Int) -> Unit
+    onItemSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier.width(35.dp),
+    isLooping: Boolean = true,
+    fontSize: TextUnit = 28.sp,
+    label: (Int) -> String = { it.toString().padStart(2, '0') }
 ) {
     val itemCount = items.size
-    val totalItems = itemCount * REPEAT_COUNT
-    val middleOffset = (REPEAT_COUNT / 2) * itemCount
+    val totalItems = if (isLooping) itemCount * REPEAT_COUNT else itemCount
+    val middleOffset = if (isLooping) (REPEAT_COUNT / 2) * itemCount else 0
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = middleOffset + initialIndex)
     val snapFlingBehavior = rememberSnapFlingBehavior(lazyListState = listState)
     val scope = rememberCoroutineScope()
@@ -109,9 +115,7 @@ private fun WheelColumn(
     }
 
     Box(
-        modifier = Modifier
-            .width(35.dp)
-            .height(ITEM_HEIGHT * VISIBLE_ITEMS_COUNT),
+        modifier = modifier.height(ITEM_HEIGHT * VISIBLE_ITEMS_COUNT),
         contentAlignment = Alignment.Center
     ) {
         LazyColumn(
@@ -147,8 +151,8 @@ private fun WheelColumn(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = actualIndex.toString().padStart(2, '0'),
-                        fontSize = 28.sp,
+                        text = label(items[actualIndex]),
+                        fontSize = fontSize,
                         fontWeight = FontWeight.Medium,
                         color = if(selectedIndex == index) SpiritTodoTheme.color.font01
                                 else SpiritTodoTheme.color.font02

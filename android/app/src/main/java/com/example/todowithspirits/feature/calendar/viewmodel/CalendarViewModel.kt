@@ -74,6 +74,12 @@ class CalendarViewModel @Inject constructor(
             CalendarEvent.AddClicked -> sendEffect(CalendarEffect.NavigateToAdd(_uiState.value.selectedDate))
             is CalendarEvent.DateSelected -> selectDate(event.date)
             is CalendarEvent.MonthChanged -> changeMonth(event.month)
+            CalendarEvent.YearMonthClicked -> _uiState.update { it.copy(isDatePickerOpen = true) }
+            CalendarEvent.DatePickerDismissed -> _uiState.update { it.copy(isDatePickerOpen = false) }
+            is CalendarEvent.DatePicked -> {
+                _uiState.update { it.copy(isDatePickerOpen = false) }
+                selectDate(event.date)
+            }
             CalendarEvent.HideCompletedToggled -> toggleHideCompleted()
             is CalendarEvent.SortOptionSelected -> _uiState.update { it.copy(sortOption = event.option) }
             is CalendarEvent.TaskClicked -> _uiState.update {

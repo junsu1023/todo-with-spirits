@@ -211,4 +211,33 @@ class CalendarViewModelEventTest {
         assertEquals("D-Day", ddayLabel(today, today))
         assertEquals("D+3", ddayLabel(today.minusDays(3), today))
     }
+
+    @Test
+    fun `연월을 누르면 날짜 팝업이 열리고 확인하면 그 날짜를 선택한다`() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(CalendarEvent.YearMonthClicked)
+        assertTrue(viewModel.uiState.value.isDatePickerOpen)
+
+        val picked = LocalDate.of(2027, 3, 5)
+        viewModel.onEvent(CalendarEvent.DatePicked(picked))
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.isDatePickerOpen)
+        assertEquals(picked, viewModel.uiState.value.selectedDate)
+    }
+
+    @Test
+    fun `날짜 팝업을 취소하면 선택 날짜는 그대로다`() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+        val before = viewModel.uiState.value.selectedDate
+
+        viewModel.onEvent(CalendarEvent.YearMonthClicked)
+        viewModel.onEvent(CalendarEvent.DatePickerDismissed)
+
+        assertFalse(viewModel.uiState.value.isDatePickerOpen)
+        assertEquals(before, viewModel.uiState.value.selectedDate)
+    }
 }

@@ -9,6 +9,9 @@ sealed interface CalendarEvent {
     data object AddClicked : CalendarEvent
     data class DateSelected(val date: LocalDate) : CalendarEvent
     data class MonthChanged(val month: YearMonth) : CalendarEvent
+    data object YearMonthClicked : CalendarEvent
+    data object DatePickerDismissed : CalendarEvent
+    data class DatePicked(val date: LocalDate) : CalendarEvent
     data object HideCompletedToggled : CalendarEvent
     data class SortOptionSelected(val option: PlanSortOption) : CalendarEvent
     data class TaskClicked(val taskId: Int) : CalendarEvent

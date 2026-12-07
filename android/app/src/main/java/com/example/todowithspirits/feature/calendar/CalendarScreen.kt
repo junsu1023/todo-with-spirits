@@ -38,6 +38,7 @@ import com.example.todowithspirits.component.TopNaviBar
 import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.calendar.component.AddPlanButton
 import com.example.todowithspirits.feature.search.component.SearchPanel
+import com.example.todowithspirits.feature.calendar.component.DatePickerDialog
 import com.example.todowithspirits.feature.calendar.component.TaskCard
 import com.example.todowithspirits.feature.calendar.model.labelRes
 import com.example.todowithspirits.feature.calendar.state.CalendarEffect
@@ -111,6 +112,7 @@ fun CalendarScreen(
                         calendarEvents = uiState.calendarEvents,
                         onDateSelected = { date -> onEvent(CalendarEvent.DateSelected(date)) },
                         onMonthChanged = { month -> onEvent(CalendarEvent.MonthChanged(month)) },
+                        onYearMonthClicked = { onEvent(CalendarEvent.YearMonthClicked) },
                         onAddClicked = { onEvent(CalendarEvent.AddClicked)}
                     )
                 }
@@ -189,6 +191,15 @@ fun CalendarScreen(
         }
     }
 
+    // 상단 바까지 딤이 덮이도록 화면 전체 위에 띄운다.
+    if (uiState.isDatePickerOpen) {
+        DatePickerDialog(
+            initialDate = uiState.selectedDate,
+            onDismiss = { onEvent(CalendarEvent.DatePickerDismissed) },
+            onConfirm = { date -> onEvent(CalendarEvent.DatePicked(date)) }
+        )
+    }
+
     LoadingOverlay(isLoading = isLoading)
 }
 
@@ -227,6 +238,7 @@ private fun CalendarSection(
     calendarEvents: Map<LocalDate, Int>,
     onDateSelected: (LocalDate) -> Unit,
     onMonthChanged: (YearMonth) -> Unit,
+    onYearMonthClicked: () -> Unit,
     onAddClicked: () -> Unit
 ) {
     val context = LocalContext.current
@@ -245,6 +257,7 @@ private fun CalendarSection(
             onDateSelected = { date -> onDateSelected(date) },
             eventLabels = calendarEventLabels,
             onMonthChanged = { month -> onMonthChanged(month) },
+            onYearMonthClick = onYearMonthClicked
         )
 
         AddPlanButton(onClick = onAddClicked)
