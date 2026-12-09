@@ -11,5 +11,8 @@ public interface SpiritEggOptionRepository extends JpaRepository<SpiritEggOption
 
     List<SpiritEggOption> findAllByIsActiveTrue();
 
+    // 정령 만나기 후보로 보여줄 알 모양 (튜토리얼 알 제외)
+    List<SpiritEggOption> findAllByIsActiveTrueAndIsTutorialFalse();
+
     Optional<SpiritEggOption> findFirstByIsTutorialTrueAndIsActiveTrue();
 }
