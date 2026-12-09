@@ -90,6 +90,17 @@ CREATE TABLE password_reset_codes
 );
 CREATE INDEX idx_password_reset_codes_user ON password_reset_codes (user_id);
 
+-- 최근 검색어 (계정 단위로 저장해 안드로이드·데스크톱·웹이 같은 목록을 봄. 사용자당 최근 10개만 유지)
+CREATE TABLE search_histories
+(
+    id          BIGSERIAL PRIMARY KEY,
+    user_id     BIGINT                   NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    keyword     VARCHAR(50)              NOT NULL,
+    searched_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_search_histories_user_keyword UNIQUE (user_id, keyword)
+);
+CREATE INDEX idx_search_histories_user_searched ON search_histories (user_id, searched_at DESC);
+
 -- 구독/프리미엄 테이블
 CREATE TABLE subscriptions
 (

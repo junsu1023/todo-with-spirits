@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
@@ -85,6 +86,17 @@ public class GlobalExceptionHandler {
                 .badRequest()
                 .body(ApiResponse.fail(
                         ErrorDetail.of(400, ErrorCode.MISSING_PARAMETER.getCode(), errors)
+                ));
+    }
+
+    // @RequestParam/@PathVariable 형식 오류 (날짜 형식, enum에 없는 값, 숫자가 아닌 id 등)
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiResponse<ErrorDetail>> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        List<FieldErrorInfo> errors = List.of(FieldErrorInfo.of(e.getName(), "Invalid value"));
+        return ResponseEntity
+                .badRequest()
+                .body(ApiResponse.fail(
+                        ErrorDetail.of(400, ErrorCode.INVALID_PARAMETER.getCode(), errors)
                 ));
     }
 
