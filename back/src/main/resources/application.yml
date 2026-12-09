@@ -39,6 +39,12 @@ oauth:
   kakao:
     app-ids: ${KAKAO_APP_IDS:}
 
+# 정령 만나기: 가격과 후보(알) 개수. 환경변수로 바꾸면 서버 재시작만으로 적용 (재배포 불필요)
+spirit:
+  meet:
+    cost: ${SPIRIT_MEET_COST:100}
+    candidate-count: ${SPIRIT_MEET_CANDIDATE_COUNT:3}
+
 email-verification:
   code-expiration-ms: ${EMAIL_VERIFICATION_CODE_EXPIRATION_MS:300000}   # 5minutes (ms)
 

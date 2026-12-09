@@ -158,7 +158,9 @@ CREATE TABLE spirit_egg_options
     code        VARCHAR(30) NOT NULL UNIQUE,
     egg_name    VARCHAR(50) NOT NULL,
     description TEXT,
-    image_url   TEXT,
+    asset_key       VARCHAR(100) NOT NULL, -- Unity 클라이언트가 번들에서 찾는 알 모양 식별자
+    image_url       TEXT         NOT NULL, -- 웹용 알 이미지 URL (CDN 업로드 전에는 더미 URL)
+    image_file_name VARCHAR(150) NOT NULL, -- 알 이미지 파일명
     is_tutorial BOOLEAN     NOT NULL DEFAULT FALSE, -- 최초 가입 튜토리얼에서 고정 제공되는 알인지
     is_active   BOOLEAN     NOT NULL DEFAULT TRUE,
     sort_order  INT         NOT NULL DEFAULT 0
@@ -297,6 +299,32 @@ ALTER TABLE spirits
     ADD COLUMN is_important       BOOLEAN     NOT NULL DEFAULT FALSE; -- 사용자가 지정한 중요 표시
 
 CREATE UNIQUE INDEX uq_spirits_user_species ON spirits (user_id, species_id);
+
+-- 정령 만나기: 재화를 내고 알 후보(기본 3개, 남은 종류가 적으면 그 수만큼)를 받은 뒤 1개를 고른다.
+-- 알마다 들어 있는 정령은 서버가 미리 정해 저장하고, 고르기 전에는 클라이언트에 알 모양만 알려준다.
+-- 고르기 전까지 다시 요청해도 같은 후보가 나온다 (다시 뽑기 방지)
+CREATE TABLE spirit_meets
+(
+    id                  BIGSERIAL PRIMARY KEY,
+    user_id             BIGINT                   NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    status              VARCHAR(20)              NOT NULL DEFAULT 'PENDING', -- PENDING(선택 대기) | COMPLETED(선택 완료)
+    cost                BIGINT                   NOT NULL,                   -- 지불한 재화
+    selected_species_id BIGINT REFERENCES spirit_species (id),               -- 고른 종류 (선택 전 null)
+    spirit_id           BIGINT REFERENCES spirits (id) ON DELETE SET NULL,   -- 생성된 정령 (선택 전 null)
+    created_at          TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at        TIMESTAMP WITH TIME ZONE
+);
+-- 사용자당 선택 대기 중인 만나기는 1개만 (동시 요청으로 재화가 두 번 빠지지 않도록)
+CREATE UNIQUE INDEX uq_spirit_meets_user_pending ON spirit_meets (user_id) WHERE status = 'PENDING';
+
+CREATE TABLE spirit_meet_candidates
+(
+    meet_id       BIGINT NOT NULL REFERENCES spirit_meets (id) ON DELETE CASCADE,
+    position      INT    NOT NULL, -- 알 위치 (0부터). 선택 요청의 slot
+    species_id    BIGINT NOT NULL REFERENCES spirit_species (id),     -- 알 속 정령 (선택 전에는 비공개)
+    egg_option_id BIGINT NOT NULL REFERENCES spirit_egg_options (id), -- 보여줄 알 모양 (정령과 무관하게 무작위)
+    PRIMARY KEY (meet_id, position)
+);
 
 -- ============================================================
 --  4. 할 일 관련 테이블
