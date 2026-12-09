@@ -1,7 +1,10 @@
 package com.oow.todowithspirit.controller;
 
 import com.oow.todowithspirit.common.response.ApiResponse;
+import com.oow.todowithspirit.dto.search.SearchDirection;
+import com.oow.todowithspirit.dto.search.TaskSearchResponse;
 import com.oow.todowithspirit.dto.task.*;
+import com.oow.todowithspirit.service.TaskSearchService;
 import com.oow.todowithspirit.service.TaskService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +22,7 @@ import java.time.LocalDate;
 public class TaskController {
 
     private final TaskService taskService;
+    private final TaskSearchService taskSearchService;
 
     // ==============================================
     // 생성 / 수정 (단발성 · 반복 공통, repeatType으로 구분)
@@ -62,6 +66,20 @@ public class TaskController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return ResponseEntity.ok(ApiResponse.success(taskService.getCalendarTasks(userId, from, to)));
+    }
+
+    // 일정 검색: 제목에 검색어가 들어간 일정(반복 일정은 회차별)과 공휴일을 날짜순으로, 커서 페이지 단위로 조회
+    // direction=NEXT(기본): from부터 미래로 / PREV: from 전날부터 과거로. 첫 페이지 요청 시 최근 검색어에 자동 저장
+    @GetMapping("/search")
+    public ResponseEntity<ApiResponse<TaskSearchResponse>> searchTasks(
+            @AuthenticationPrincipal Long userId,
+            @RequestParam String keyword,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) SearchDirection direction,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(required = false) Integer size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                taskSearchService.search(userId, keyword, from, direction, cursor, size)));
     }
 
     @GetMapping("/{taskId}")
