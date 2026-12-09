@@ -283,7 +283,10 @@ CREATE TABLE spirit_species
     sort_order      INT          NOT NULL DEFAULT 0,
     asset_key       VARCHAR(100) NOT NULL, -- Unity 클라이언트가 번들에서 찾는 공통 식별자
     image_url       TEXT         NOT NULL, -- 웹용 이미지 URL (CDN 업로드 전에는 더미 URL)
-    image_file_name VARCHAR(150) NOT NULL  -- 이미지 파일명 (asset_key 기반)
+    image_file_name VARCHAR(150) NOT NULL, -- 이미지 파일명 (asset_key 기반)
+    sad_asset_key       VARCHAR(100) NOT NULL, -- 슬픈 표정 (회원탈퇴 화면 등). Unity 번들 식별자
+    sad_image_url       TEXT         NOT NULL, -- 슬픈 표정 웹용 이미지 URL (CDN 업로드 전에는 더미 URL)
+    sad_image_file_name VARCHAR(150) NOT NULL  -- 슬픈 표정 이미지 파일명
 );
 
 -- spirits 테이블 확장: 알/종류/호감도

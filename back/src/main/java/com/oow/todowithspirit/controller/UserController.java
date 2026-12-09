@@ -7,6 +7,7 @@ import com.oow.todowithspirit.dto.user.EmailVerifyRequest;
 import com.oow.todowithspirit.dto.user.PasswordChangeRequest;
 import com.oow.todowithspirit.dto.user.UserProfileResponse;
 import com.oow.todowithspirit.dto.user.UserProfileUpdateRequest;
+import com.oow.todowithspirit.dto.user.WithdrawalInfoResponse;
 import com.oow.todowithspirit.service.EmailVerificationService;
 import com.oow.todowithspirit.service.UserService;
 import jakarta.validation.Valid;
@@ -49,6 +50,13 @@ public class UserController {
             @Valid @RequestBody PasswordChangeRequest request) {
         userService.changePassword(userId, request);
         return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    // 회원탈퇴 화면 정보 (닉네임 + 대표 정령의 슬픈 표정 이미지)
+    @GetMapping("/me/withdrawal")
+    public ResponseEntity<ApiResponse<WithdrawalInfoResponse>> getWithdrawalInfo(
+            @AuthenticationPrincipal Long userId) {
+        return ResponseEntity.ok(ApiResponse.success(userService.getWithdrawalInfo(userId)));
     }
 
     @DeleteMapping("/me")
