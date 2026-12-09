@@ -283,7 +283,10 @@ CREATE TABLE spirit_species
     sort_order      INT          NOT NULL DEFAULT 0,
     asset_key       VARCHAR(100) NOT NULL, -- Unity 클라이언트가 번들에서 찾는 공통 식별자
     image_url       TEXT         NOT NULL, -- 웹용 이미지 URL (CDN 업로드 전에는 더미 URL)
-    image_file_name VARCHAR(150) NOT NULL  -- 이미지 파일명 (asset_key 기반)
+    image_file_name VARCHAR(150) NOT NULL, -- 이미지 파일명 (asset_key 기반)
+    sad_asset_key       VARCHAR(100) NOT NULL, -- 슬픈 표정 (회원탈퇴 화면 등). Unity 번들 식별자
+    sad_image_url       TEXT         NOT NULL, -- 슬픈 표정 웹용 이미지 URL (CDN 업로드 전에는 더미 URL)
+    sad_image_file_name VARCHAR(150) NOT NULL  -- 슬픈 표정 이미지 파일명
 );
 
 -- spirits 테이블 확장: 알/종류/호감도
@@ -592,6 +595,60 @@ CREATE TABLE notifications
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+-- ============================================================
+--  16-2. 고객 지원 (공지사항, 이용 안내, FAQ, 약관 및 정책)
+--  운영자가 SQL로 직접 등록. 본문(content)은 마크다운
+-- ============================================================
+CREATE TABLE notices
+(
+    id           BIGSERIAL PRIMARY KEY,
+    title        VARCHAR(200)             NOT NULL,
+    content      TEXT                     NOT NULL,
+    is_pinned    BOOLEAN                  NOT NULL DEFAULT FALSE,             -- 상단 고정
+    is_published BOOLEAN                  NOT NULL DEFAULT TRUE,              -- false면 노출 안 함
+    published_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP, -- 게시 시각 (미래면 그때부터 노출)
+    created_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_notices_list ON notices (is_pinned DESC, published_at DESC, id DESC);
+
+CREATE TABLE guides
+(
+    id           BIGSERIAL PRIMARY KEY,
+    title        VARCHAR(200)             NOT NULL,
+    content      TEXT                     NOT NULL,
+    sort_order   INT                      NOT NULL DEFAULT 0, -- 작을수록 위
+    is_published BOOLEAN                  NOT NULL DEFAULT TRUE,
+    created_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE faqs
+(
+    id           BIGSERIAL PRIMARY KEY,
+    category     VARCHAR(30)              NOT NULL,           -- 화면 표시용 분류명 (예: 계정, 정령, 할 일)
+    question     VARCHAR(300)             NOT NULL,
+    answer       TEXT                     NOT NULL,
+    sort_order   INT                      NOT NULL DEFAULT 0, -- 작을수록 위
+    is_published BOOLEAN                  NOT NULL DEFAULT TRUE,
+    created_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 약관·정책은 개정 시 행을 수정하지 않고 새 버전을 추가 (이전 버전 열람 가능해야 함)
+CREATE TABLE policies
+(
+    id             BIGSERIAL PRIMARY KEY,
+    type           VARCHAR(30)              NOT NULL,           -- 예: TERMS_OF_SERVICE, PRIVACY_POLICY
+    title          VARCHAR(100)             NOT NULL,           -- 예: 이용약관, 개인정보 처리방침
+    version        VARCHAR(20)              NOT NULL,           -- 예: 1.0
+    content        TEXT                     NOT NULL,
+    effective_date DATE                     NOT NULL,           -- 시행일. 오늘 이전 중 가장 최근 버전이 현재 버전
+    sort_order     INT                      NOT NULL DEFAULT 0, -- 목록 순서 (같은 type이면 같은 값)
+    created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_policies_type_version UNIQUE (type, version)
 );
 
 -- ============================================================

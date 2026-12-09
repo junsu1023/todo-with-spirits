@@ -40,4 +40,14 @@ public class SpiritSpecies {
 
     @Column(name = "image_file_name", nullable = false, length = 150)
     private String imageFileName;
+
+    // 슬픈 표정 (회원탈퇴 화면 등). Unity는 sadAssetKey로 번들을 찾고, 웹은 sadImageUrl로 렌더링
+    @Column(name = "sad_asset_key", nullable = false, length = 100)
+    private String sadAssetKey;
+
+    @Column(name = "sad_image_url", nullable = false)
+    private String sadImageUrl;
+
+    @Column(name = "sad_image_file_name", nullable = false, length = 150)
+    private String sadImageFileName;
 }

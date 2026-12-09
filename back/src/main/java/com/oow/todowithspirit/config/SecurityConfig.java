@@ -49,6 +49,8 @@ public class SecurityConfig {
                         // 비밀번호 찾기: 로그인할 수 없는 사용자가 쓰는 기능이라 하위 경로 전체 허용.
                         // 메서드·경로가 틀려도 401이 아닌 405/404로 응답하게 하기 위함 (이 경로 아래에는 비로그인용 API만 둘 것)
                         .requestMatchers("/api/auth/password-reset", "/api/auth/password-reset/**").permitAll()
+                        // 고객 지원(공지·이용 안내·FAQ·약관) 조회: 로그인 전(회원가입 약관 등)에도 필요
+                        .requestMatchers(HttpMethod.GET, "/api/support/**").permitAll()
                         .requestMatchers("/api/health", "/actuator/**").permitAll()
                         .anyRequest().authenticated()
                 )
