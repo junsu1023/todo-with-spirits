@@ -14,11 +14,11 @@ Confluence API database(`7340080`)의 [Archive] 제외 항목 중 코드에 없�
 
 | # | API | Method / Endpoint | UseCase | 1단계 | 2단계 (연동 화면) |
 |---|-----|-------------------|---------|------|------------------|
-| 1 | 비밀번호 찾기 메일 발송 | `POST /api/auth/password-reset/send` | `SendPasswordResetMailUseCase` | ✅ | |
-| 2 | 비밀번호 찾기 인증번호 확인 | `POST /api/auth/password-reset/verify` | `VerifyPasswordResetCodeUseCase` | ✅ | |
-| 3 | 비밀번호 재설정 | `POST /api/auth/password-reset` | `ResetPasswordUseCase` | ✅ | |
-| 4 | 비밀번호 변경 | `PATCH /api/user/me/password` | `ChangePasswordUseCase` | ✅ | |
-| 5 | 회원탈퇴 전 조회 | `GET /api/user/me/withdrawal` | `GetWithdrawalInfoUseCase` | ✅ | |
+| 1 | 비밀번호 찾기 메일 발송 | `POST /api/auth/password-reset/send` | `SendPasswordResetMailUseCase` | ✅ | 보류 (GUI 미완) |
+| 2 | 비밀번호 찾기 인증번호 확인 | `POST /api/auth/password-reset/verify` | `VerifyPasswordResetCodeUseCase` | ✅ | 보류 (GUI 미완) |
+| 3 | 비밀번호 재설정 | `POST /api/auth/password-reset` | `ResetPasswordUseCase` | ✅ | 보류 (GUI 미완) |
+| 4 | 비밀번호 변경 | `PATCH /api/user/me/password` | `ChangePasswordUseCase` | ✅ | 보류 (GUI 미완) |
+| 5 | 회원탈퇴 전 조회 | `GET /api/user/me/withdrawal` | `GetWithdrawalInfoUseCase` | ✅ | 탈퇴 화면 - 탈퇴 확인 시 먼저 호출, 성공하면 탈퇴(`DELETE /api/user/me`) 요청 |
 | 6 | 일정 검색 | `GET /api/task/search` | `SearchTasksUseCase` | ✅ | |
 | 7 | 일정 최근 검색어 조회 | `GET /api/task/search/histories` | `GetTaskSearchHistoriesUseCase` | ✅ | |
 | 8 | 일정 최근 검색어 삭제 | `DELETE /api/task/search/histories` | `DeleteTaskSearchHistoriesUseCase` | ✅ | |
@@ -33,7 +33,7 @@ Confluence API database(`7340080`)의 [Archive] 제외 항목 중 코드에 없�
 | 17 | 고객지원 - QnA 조회 | `GET /api/support/faqs` | `GetFaqsUseCase` | ✅ | |
 | 18 | 고객지원 - 약관 및 정책 목록 | `GET /api/support/policies` | `GetPoliciesUseCase` | ✅ | |
 | 19 | 고객지원 - 약관 및 정책 상세 | `GET /api/support/policies/{type}` | `GetPolicyUseCase` | ✅ | |
-| 20 | 대표 정령 변경 (경로 확인) | `PATCH /api/spirits/current` | `ChangeCurrentSpiritUseCase` (기존) | ✅ | |
+| 20 | 대표 정령 변경 (경로 확인) | `PATCH /api/spirits/current` | `ChangeCurrentSpiritUseCase` (기존) | ✅ | 도감 대표 정령 버튼 |
 | ~~21~~ | (추가기능) 정령 상호작용 | `POST /api/spirits/current/interactions` | - | ⏸ | |
 | ~~22~~ | 내 업적 목록 조회 | `GET /api/achievements` | - | ⏸ | |
 | ~~23~~ | 업적 별 진행률 조회 | `GET /api/achievements/progress` | - | ⏸ | |

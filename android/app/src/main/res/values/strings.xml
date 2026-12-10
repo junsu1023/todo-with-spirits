@@ -103,6 +103,7 @@
     <string name="withdraw_dialog_title">정말 떠나시는 건가요?</string>
     <string name="withdraw_dialog_message">탈퇴 시 소중하게 키운 기록과 재화가\n모두 사라져 복구할 수 없어요.</string>
     <string name="withdraw_dialog_confirm">탈퇴</string>
+    <string name="withdraw_success">회원탈퇴가 완료되었습니다</string>
     <string name="cancel">취소</string>
     <string name="sort_by_time">시간 순</string>
     <string name="sort_by_important">중요 순</string>

@@ -140,7 +140,12 @@ fun WithdrawScreen(
                 onCancel = { showConfirmDialog = false },
                 onConfirm = {
                     showConfirmDialog = false
-                    withdrawViewModel.withdraw(onSuccess = onWithdrawSuccess)
+                    withdrawViewModel.withdraw(
+                        onSuccess = {
+                            ToastUtil.show(context, context.getString(R.string.withdraw_success))
+                            onWithdrawSuccess()
+                        }
+                    )
                 }
             )
         }
