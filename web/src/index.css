@@ -47,12 +47,68 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* Brand palette */
+  /* @deprecated 이전 Brand palette — 디자인 리뉴얼(Figma OOW 컬러 토큰)이 끝나면 삭제.
+     새 화면에서는 아래 Figma 토큰(bg-key-01, text-pont-01 …)을 쓴다 */
   --color-brand: var(--brand);
   --color-brand-light: var(--brand-light);
   --color-brand-muted: var(--brand-muted);
   --color-lime: var(--lime);
   --color-sky: var(--sky);
+
+  /* Figma OOW 컬러 토큰 (Figma 변수 이름을 kebab-case로) */
+  --color-back-01: var(--back-01);
+  --color-back-02: var(--back-02);
+  --color-key-01: var(--key-01);
+  --color-key-01-b: var(--key-01-b);
+  --color-key-01-op: var(--key-01-op);
+  --color-key-02-b: var(--key-02-b);
+  --color-key-02-op: var(--key-02-op);
+  --color-sub-01: var(--sub-01);
+  --color-sub-02: var(--sub-02);
+  --color-pont-01: var(--pont-01);
+  --color-pont-02: var(--pont-02);
+  --color-pont-grey: var(--pont-grey);
+  --color-stroke-01: var(--stroke-01);
+
+  /* 오늘 화면 정령 애니메이션 (정령을 누를 때 둘 중 하나를 무작위로 재생) */
+  --animate-spirit-bounce: spirit-bounce 0.8s ease-out;
+  --animate-spirit-tilt: spirit-tilt 1s ease-in-out;
+}
+
+/* 위로 통통 두 번 뛰기 */
+@keyframes spirit-bounce {
+  0%,
+  50%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-14px);
+  }
+  65% {
+    transform: translateY(-6px);
+  }
+}
+
+/* 고개를 좌우로 갸웃갸웃 (아래쪽을 축으로 기울인다) */
+@keyframes spirit-tilt {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-8deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+  85% {
+    transform: rotate(2deg);
+  }
 }
 
 :root {
@@ -81,21 +137,46 @@
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
 
-  /* Brand palette */
+  /* @deprecated 이전 Brand palette — 디자인 리뉴얼이 끝나면 삭제.
+     컴포넌트에 직접 쓴 이전 색(#B286FD, #F3E8FF, #6B42E2, #8F8170, #48CAD9, #B2F042 등)도 같이 deprecated.
+     대체: lime → key-01, sky → sub-01 (나머지 보라 계열은 화면별로 새 토큰을 골라 교체) */
   --brand: #b286fd;
   --brand-light: #d7bfff;
   --brand-muted: #f4ecfc;
   --lime: #b2f042;
   --sky: #8de4ff;
 
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
+  /* Figma OOW 컬러 토큰 — 출처: Figma 파일 OOW의 컬러 토큰 프레임 (2026-12-01)
+     Figma 이름: Back_01, Back_02, Key_01, Key_01_B, Key_01_Op, Key02_B, Key02_OP,
+     Color_SUB_01, Color_SUB_02, Pont_01, Pont_02, Pont_Grey, Stroke_01
+     (White·TODO_UI/Black은 Tailwind white·black을 쓴다) */
+  --back-01: #fdfbfa; /* 페이지 배경 */
+  --back-02: #f8f4f1; /* 보조 배경, 비활성 버튼 */
+  --key-01: #c1dd00; /* 메인 키 컬러 (주요 버튼, 오늘 날짜) */
+  --key-01-b: #a3b90e; /* 메인 키 진한 색 (hover, 강조 텍스트) */
+  --key-01-op: #edfcb7; /* 메인 키 옅은 색 */
+  --key-02-b: #f168c6; /* 서브 키 (중요 별, 일정 점) */
+  --key-02-op: #ffe6f6; /* 서브 키 옅은 색 (배지 배경) */
+  --sub-01: #76d8f6;
+  --sub-02: #f79090; /* 삭제·에러 */
+  --pont-01: #857563; /* 기본 텍스트 */
+  --pont-02: #cfb6a0; /* 보조 텍스트, 라벨 */
+  --pont-grey: #c9c9c2; /* placeholder, 비활성 텍스트 */
+  --stroke-01: #eceae4; /* 테두리 */
+
+  /* 사이드바 전용 변수 — 디자인 리뉴얼(Figma OOW 토큰)로 교체 (2026-12-01)
+     이전: --sidebar oklch(0.985 0 0), --sidebar-foreground oklch(0.145 0 0),
+     --sidebar-accent var(--brand-muted), --sidebar-accent-foreground var(--brand),
+     --sidebar-border oklch(0.922 0 0), --sidebar-ring oklch(0.708 0 0)
+     메뉴 hover는 accent(back-02), 선택된 메뉴(연두)는 AppSidebar에서 지정 */
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--pont-01);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: var(--brand-muted);
-  --sidebar-accent-foreground: var(--brand);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-accent: var(--back-02);
+  --sidebar-accent-foreground: var(--pont-01);
+  --sidebar-border: var(--stroke-01);
+  --sidebar-ring: var(--pont-02);
 }
 
 .dark {

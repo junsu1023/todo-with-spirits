@@ -9,15 +9,15 @@ const NAV_ITEMS = SETTING_ITEMS.filter(
 
 export function SettingPage() {
 	return (
-		<main className="flex h-screen flex-col overflow-hidden p-6">
+		<main className="flex h-screen flex-col overflow-hidden bg-back-01 p-6">
 			<div className="mb-6 flex items-center gap-3">
 				<Link
 					to={ROUTES.MYPAGE}
-					className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100"
+					className="flex h-8 w-8 items-center justify-center rounded-full text-pont-02 hover:bg-back-02"
 				>
 					<ChevronLeft size={20} />
 				</Link>
-				<h1 className="text-xl font-bold">설정</h1>
+				<h1 className="text-xl font-bold text-pont-01">설정</h1>
 			</div>
 
 			<div className="flex min-h-0 flex-1 gap-6">
@@ -29,9 +29,10 @@ export function SettingPage() {
 							to={item.href}
 							className={({ isActive }) =>
 								`rounded-lg px-4 py-2.5 text-left text-sm font-medium transition-colors ${
+									// 디자인 리뉴얼: 사이드바와 같이 선택 메뉴는 key-01-op
 									isActive
-										? 'bg-[#F3E8FF] text-[#B286FD]'
-										: 'text-gray-500 hover:bg-gray-100'
+										? 'bg-key-01-op font-semibold text-pont-01'
+										: 'text-pont-02 hover:bg-back-02'
 								}`
 							}
 						>

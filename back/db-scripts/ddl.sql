@@ -47,6 +47,7 @@ CREATE TABLE user_social_accounts
     provider         VARCHAR(20)  NOT NULL, -- provider ENUM
     provider_user_id VARCHAR(255) NOT NULL,
     created_at       TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at       TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_social_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT uq_user_provider UNIQUE (user_id, provider),
     CONSTRAINT uq_provider_user_id UNIQUE (provider, provider_user_id)
@@ -76,6 +77,29 @@ CREATE TABLE email_verification_codes
 );
 
 CREATE INDEX idx_email_verification_codes_email ON email_verification_codes (email);
+
+-- 비밀번호 찾기 인증번호 (사용자당 최신 1개만 유효, 인증번호는 해시로 저장)
+CREATE TABLE password_reset_codes
+(
+    id              BIGSERIAL PRIMARY KEY,
+    user_id         BIGINT                   NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    code_hash       VARCHAR(100)             NOT NULL,           -- BCrypt 해시
+    failed_attempts INT                      NOT NULL DEFAULT 0, -- 5회 틀리면 무효
+    expires_at      TIMESTAMP WITH TIME ZONE NOT NULL,           -- 발급 후 10분
+    created_at      TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_password_reset_codes_user ON password_reset_codes (user_id);
+
+-- 최근 검색어 (계정 단위로 저장해 안드로이드·데스크톱·웹이 같은 목록을 봄. 사용자당 최근 10개만 유지)
+CREATE TABLE search_histories
+(
+    id          BIGSERIAL PRIMARY KEY,
+    user_id     BIGINT                   NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    keyword     VARCHAR(50)              NOT NULL,
+    searched_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_search_histories_user_keyword UNIQUE (user_id, keyword)
+);
+CREATE INDEX idx_search_histories_user_searched ON search_histories (user_id, searched_at DESC);
 
 -- 구독/프리미엄 테이블
 CREATE TABLE subscriptions
@@ -134,7 +158,9 @@ CREATE TABLE spirit_egg_options
     code        VARCHAR(30) NOT NULL UNIQUE,
     egg_name    VARCHAR(50) NOT NULL,
     description TEXT,
-    image_url   TEXT,
+    asset_key       VARCHAR(100) NOT NULL, -- Unity 클라이언트가 번들에서 찾는 알 모양 식별자
+    image_url       TEXT         NOT NULL, -- 웹용 알 이미지 URL (CDN 업로드 전에는 더미 URL)
+    image_file_name VARCHAR(150) NOT NULL, -- 알 이미지 파일명
     is_tutorial BOOLEAN     NOT NULL DEFAULT FALSE, -- 최초 가입 튜토리얼에서 고정 제공되는 알인지
     is_active   BOOLEAN     NOT NULL DEFAULT TRUE,
     sort_order  INT         NOT NULL DEFAULT 0
@@ -259,7 +285,10 @@ CREATE TABLE spirit_species
     sort_order      INT          NOT NULL DEFAULT 0,
     asset_key       VARCHAR(100) NOT NULL, -- Unity 클라이언트가 번들에서 찾는 공통 식별자
     image_url       TEXT         NOT NULL, -- 웹용 이미지 URL (CDN 업로드 전에는 더미 URL)
-    image_file_name VARCHAR(150) NOT NULL  -- 이미지 파일명 (asset_key 기반)
+    image_file_name VARCHAR(150) NOT NULL, -- 이미지 파일명 (asset_key 기반)
+    sad_asset_key       VARCHAR(100) NOT NULL, -- 슬픈 표정 (회원탈퇴 화면 등). Unity 번들 식별자
+    sad_image_url       TEXT         NOT NULL, -- 슬픈 표정 웹용 이미지 URL (CDN 업로드 전에는 더미 URL)
+    sad_image_file_name VARCHAR(150) NOT NULL  -- 슬픈 표정 이미지 파일명
 );
 
 -- spirits 테이블 확장: 알/종류/호감도
@@ -270,6 +299,32 @@ ALTER TABLE spirits
     ADD COLUMN is_important       BOOLEAN     NOT NULL DEFAULT FALSE; -- 사용자가 지정한 중요 표시
 
 CREATE UNIQUE INDEX uq_spirits_user_species ON spirits (user_id, species_id);
+
+-- 정령 만나기: 재화를 내고 알 후보(기본 3개, 남은 종류가 적으면 그 수만큼)를 받은 뒤 1개를 고른다.
+-- 알마다 들어 있는 정령은 서버가 미리 정해 저장하고, 고르기 전에는 클라이언트에 알 모양만 알려준다.
+-- 고르기 전까지 다시 요청해도 같은 후보가 나온다 (다시 뽑기 방지)
+CREATE TABLE spirit_meets
+(
+    id                  BIGSERIAL PRIMARY KEY,
+    user_id             BIGINT                   NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    status              VARCHAR(20)              NOT NULL DEFAULT 'PENDING', -- PENDING(선택 대기) | COMPLETED(선택 완료)
+    cost                BIGINT                   NOT NULL,                   -- 지불한 재화
+    selected_species_id BIGINT REFERENCES spirit_species (id),               -- 고른 종류 (선택 전 null)
+    spirit_id           BIGINT REFERENCES spirits (id) ON DELETE SET NULL,   -- 생성된 정령 (선택 전 null)
+    created_at          TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at        TIMESTAMP WITH TIME ZONE
+);
+-- 사용자당 선택 대기 중인 만나기는 1개만 (동시 요청으로 재화가 두 번 빠지지 않도록)
+CREATE UNIQUE INDEX uq_spirit_meets_user_pending ON spirit_meets (user_id) WHERE status = 'PENDING';
+
+CREATE TABLE spirit_meet_candidates
+(
+    meet_id       BIGINT NOT NULL REFERENCES spirit_meets (id) ON DELETE CASCADE,
+    position      INT    NOT NULL, -- 알 위치 (0부터). 선택 요청의 slot
+    species_id    BIGINT NOT NULL REFERENCES spirit_species (id),     -- 알 속 정령 (선택 전에는 비공개)
+    egg_option_id BIGINT NOT NULL REFERENCES spirit_egg_options (id), -- 보여줄 알 모양 (정령과 무관하게 무작위)
+    PRIMARY KEY (meet_id, position)
+);
 
 -- ============================================================
 --  4. 할 일 관련 테이블
@@ -391,6 +446,18 @@ CREATE TABLE task_affection_grants
     CONSTRAINT uq_task_affection_grants UNIQUE (task_id, completion_date)
 );
 
+-- 할 일 리마인드 알림 발송 기록 (알림 스케줄러의 중복 발송 방지용)
+-- notify_at: 발송한 알림 시각. 수정·미루기로 알림 시각이 바뀌면 새 시각에 다시 발송
+CREATE TABLE task_notification_logs
+(
+    id         BIGSERIAL PRIMARY KEY,
+    task_id    BIGINT                   NOT NULL,
+    notify_at  TIMESTAMP                NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_task_notification_logs_task FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE CASCADE,
+    CONSTRAINT uq_task_notification_logs UNIQUE (task_id, notify_at)
+);
+
 -- 할 일 미루기 이력 (단발성 · 반복 공통, append-only 이벤트 로그)
 -- 미룬 횟수는 COUNT(*) WHERE task_id=? AND original_date=? 로 구함
 -- 반복 할 일의 현재 유효 날짜/시간은 같은 (task_id, original_date)의 최신(created_at) row 기준
@@ -414,7 +481,7 @@ CREATE INDEX idx_task_postponements_task_original_date ON task_postponements (ta
 -- 공휴일 테이블
 CREATE TABLE holiday
 (
-    id           INT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    id           BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
     holiday_date DATE         NOT NULL UNIQUE,
     name         VARCHAR(255) NOT NULL,
     created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -556,6 +623,60 @@ CREATE TABLE notifications
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+-- ============================================================
+--  16-2. 고객 지원 (공지사항, 이용 안내, FAQ, 약관 및 정책)
+--  운영자가 SQL로 직접 등록. 본문(content)은 마크다운
+-- ============================================================
+CREATE TABLE notices
+(
+    id           BIGSERIAL PRIMARY KEY,
+    title        VARCHAR(200)             NOT NULL,
+    content      TEXT                     NOT NULL,
+    is_pinned    BOOLEAN                  NOT NULL DEFAULT FALSE,             -- 상단 고정
+    is_published BOOLEAN                  NOT NULL DEFAULT TRUE,              -- false면 노출 안 함
+    published_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP, -- 게시 시각 (미래면 그때부터 노출)
+    created_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_notices_list ON notices (is_pinned DESC, published_at DESC, id DESC);
+
+CREATE TABLE guides
+(
+    id           BIGSERIAL PRIMARY KEY,
+    title        VARCHAR(200)             NOT NULL,
+    content      TEXT                     NOT NULL,
+    sort_order   INT                      NOT NULL DEFAULT 0, -- 작을수록 위
+    is_published BOOLEAN                  NOT NULL DEFAULT TRUE,
+    created_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE faqs
+(
+    id           BIGSERIAL PRIMARY KEY,
+    category     VARCHAR(30)              NOT NULL,           -- 화면 표시용 분류명 (예: 계정, 정령, 할 일)
+    question     VARCHAR(300)             NOT NULL,
+    answer       TEXT                     NOT NULL,
+    sort_order   INT                      NOT NULL DEFAULT 0, -- 작을수록 위
+    is_published BOOLEAN                  NOT NULL DEFAULT TRUE,
+    created_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 약관·정책은 개정 시 행을 수정하지 않고 새 버전을 추가 (이전 버전 열람 가능해야 함)
+CREATE TABLE policies
+(
+    id             BIGSERIAL PRIMARY KEY,
+    type           VARCHAR(30)              NOT NULL,           -- 예: TERMS_OF_SERVICE, PRIVACY_POLICY
+    title          VARCHAR(100)             NOT NULL,           -- 예: 이용약관, 개인정보 처리방침
+    version        VARCHAR(20)              NOT NULL,           -- 예: 1.0
+    content        TEXT                     NOT NULL,
+    effective_date DATE                     NOT NULL,           -- 시행일. 오늘 이전 중 가장 최근 버전이 현재 버전
+    sort_order     INT                      NOT NULL DEFAULT 0, -- 목록 순서 (같은 type이면 같은 값)
+    created_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_policies_type_version UNIQUE (type, version)
 );
 
 -- ============================================================

@@ -34,8 +34,8 @@ export function JoinPage() {
 	}
 
 	return (
-		<main className="flex h-screen items-center justify-center bg-gray-50">
-			<div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm ring-1 ring-gray-100">
+		<main className="flex h-screen items-center justify-center bg-back-01">
+			<div className="w-full max-w-sm rounded-2xl bg-white p-8 ring-1 ring-stroke-01">
 				{step === 'credentials' && (
 					<CredentialsStep onVerificationSent={handleVerificationSent} />
 				)}

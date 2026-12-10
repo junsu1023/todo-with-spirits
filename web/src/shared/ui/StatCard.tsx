@@ -10,11 +10,11 @@ export function StatCard({
 	unit: string
 }) {
 	return (
-		<Card className="flex w-full flex-col items-center justify-center gap-2 p-4">
-			<span className="text-sm text-gray-400">{label}</span>
+		<Card className="flex w-full flex-col items-center justify-center gap-2 p-4 ring-stroke-01">
+			<span className="text-sm text-pont-02">{label}</span>
 			<div className="flex items-end gap-1">
-				<span className="text-5xl font-bold text-[#B286FD]">{value}</span>
-				<span className="mb-1 text-lg font-medium text-gray-500">{unit}</span>
+				<span className="text-5xl font-bold text-pont-01">{value}</span>
+				<span className="mb-1 text-lg font-medium text-pont-02">{unit}</span>
 			</div>
 		</Card>
 	)

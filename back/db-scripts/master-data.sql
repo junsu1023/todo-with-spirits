@@ -156,13 +156,20 @@ ON CONFLICT (code) DO NOTHING;
 -- 이름/설명/이미지는 기획 확정 전 임시(placeholder) 콘텐츠.
 -- 콘텐츠 확정 후 UPDATE로 교체할 것. is_tutorial=TRUE 1개는 최초 가입 시 자동 배정됨
 -- ------------------------------------------------------------
-INSERT INTO spirit_egg_options (code, egg_name, description, is_tutorial, is_active, sort_order)
-VALUES ('EGG_TUTORIAL', '맨 처음 만난 알', '튜토리얼에서 자동으로 만나게 되는 알', TRUE, TRUE, 0),
-       ('EGG_FOREST', '숲빛 알', '(placeholder) 숲의 기운이 느껴지는 알', FALSE, TRUE, 1),
-       ('EGG_OCEAN', '물결 알', '(placeholder) 잔잔한 파도 소리가 들리는 알', FALSE, TRUE, 2),
-       ('EGG_STAR', '별가루 알', '(placeholder) 별빛 가루가 뿌려진 알', FALSE, TRUE, 3),
-       ('EGG_FLAME', '불씨 알', '(placeholder) 따뜻한 온기가 도는 알', FALSE, TRUE, 4),
-       ('EGG_MOON', '달그림자 알', '(placeholder) 은은한 달빛을 품은 알', FALSE, TRUE, 5)
+-- image_url 은 CDN 업로드 전까지 더미(placehold.co) URL. todo: 실제 CDN URL로 교체
+INSERT INTO spirit_egg_options (code, egg_name, description, asset_key, image_url, image_file_name, is_tutorial, is_active, sort_order)
+VALUES ('EGG_TUTORIAL', '맨 처음 만난 알', '튜토리얼에서 자동으로 만나게 되는 알', 'spirit_egg_tutorial',
+        'https://placehold.co/256x256/png?text=EGG_TUTORIAL', 'spirit_egg_tutorial.png', TRUE, TRUE, 0),
+       ('EGG_FOREST', '숲빛 알', '(placeholder) 숲의 기운이 느껴지는 알', 'spirit_egg_forest',
+        'https://placehold.co/256x256/png?text=EGG_FOREST', 'spirit_egg_forest.png', FALSE, TRUE, 1),
+       ('EGG_OCEAN', '물결 알', '(placeholder) 잔잔한 파도 소리가 들리는 알', 'spirit_egg_ocean',
+        'https://placehold.co/256x256/png?text=EGG_OCEAN', 'spirit_egg_ocean.png', FALSE, TRUE, 2),
+       ('EGG_STAR', '별가루 알', '(placeholder) 별빛 가루가 뿌려진 알', 'spirit_egg_star',
+        'https://placehold.co/256x256/png?text=EGG_STAR', 'spirit_egg_star.png', FALSE, TRUE, 3),
+       ('EGG_FLAME', '불씨 알', '(placeholder) 따뜻한 온기가 도는 알', 'spirit_egg_flame',
+        'https://placehold.co/256x256/png?text=EGG_FLAME', 'spirit_egg_flame.png', FALSE, TRUE, 4),
+       ('EGG_MOON', '달그림자 알', '(placeholder) 은은한 달빛을 품은 알', 'spirit_egg_moon',
+        'https://placehold.co/256x256/png?text=EGG_MOON', 'spirit_egg_moon.png', FALSE, TRUE, 5)
 ON CONFLICT (code) DO NOTHING;
 
 -- ------------------------------------------------------------
@@ -170,9 +177,11 @@ ON CONFLICT (code) DO NOTHING;
 -- 이름/이미지는 기획 확정 전 임시(placeholder) 콘텐츠. 첫 출시는 정령 1종
 -- image_url 은 CDN 업로드 전까지 더미(placehold.co) URL. todo: 실제 CDN URL로 교체
 -- ------------------------------------------------------------
-INSERT INTO spirit_species (code, species_name, description, sort_order, asset_key, image_url, image_file_name)
+INSERT INTO spirit_species (code, species_name, description, sort_order, asset_key, image_url, image_file_name,
+                            sad_asset_key, sad_image_url, sad_image_file_name)
 VALUES ('BASIC', '기본 정령', '처음 만나는 정령', 0, 'spirit_species_basic',
-        'https://placehold.co/256x256/png?text=BASIC', 'spirit_species_basic.png')
+        'https://placehold.co/256x256/png?text=BASIC', 'spirit_species_basic.png',
+        'spirit_species_basic_sad', 'https://placehold.co/256x256/png?text=BASIC_SAD', 'spirit_species_basic_sad.png')
 ON CONFLICT (code) DO NOTHING;
 
 -- ------------------------------------------------------------

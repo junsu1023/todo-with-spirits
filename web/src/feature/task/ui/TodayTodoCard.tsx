@@ -1,19 +1,21 @@
 //todo: 컴포넌트 분리 필요
 import { Accordion } from '@base-ui/react/accordion'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Star } from 'lucide-react'
+import { Frown, Star } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { getTaskCalendar } from '@/entity/task/api/query'
+import { isRoutine } from '@/entity/task/model/repeat'
 import type { CalendarItem, RepeatType } from '@/entity/task/model/type'
 import {
 	completeTask,
 	deleteTasks,
 	postponeTask,
 	uncompleteTask,
-	updateSchedule,
+	updateTask,
 } from '../api/mutate'
 import { getPostponeErrorMessage } from '../model/postponeErrorMessage'
+import { toRoutineUpdate, toScheduleUpdate } from '../model/update'
 import { TaskEditForm } from './TaskEditForm'
 import { TaskInputDock } from './TaskInputDock'
 import { TaskItem } from './TaskItem'
@@ -24,6 +26,7 @@ import { Dialog, DialogPopup } from '@/shared/ui/dialog'
 type DisplayRepeatType = '매일' | '매주' | '매월'
 
 const REPEAT_MAP: Record<RepeatType, DisplayRepeatType | null> = {
+	NONE: null,
 	DAILY: '매일',
 	WEEKLY: '매주',
 	MONTHLY: '매월',
@@ -60,8 +63,8 @@ export function TodayTodoCard({ selectedDate }: TodayTodoCardProps) {
 	const [mainTab, setMainTab] = useState<MainTab>('todo')
 
 	const allItems = dayData?.result === 'success' ? dayData.detail.items : []
-	const apiTodos = allItems.filter((i) => i.taskType !== 'ROUTINE')
-	const apiRoutines = allItems.filter((i) => i.taskType === 'ROUTINE')
+	const apiTodos = allItems.filter((i) => !isRoutine(i))
+	const apiRoutines = allItems.filter(isRoutine)
 
 	const displayedTodos =
 		mainTab === 'todo' ? apiTodos : apiTodos.filter((t) => t.isCompleted)
@@ -105,31 +108,48 @@ export function TodayTodoCard({ selectedDate }: TodayTodoCardProps) {
 		postponeItem({
 			taskId: item.taskId,
 			// 루틴은 originalDate 필수 (변경 전 발생일)
-			originalDate:
-				item.taskType === 'ROUTINE' ? item.occurrenceDate : undefined,
+			originalDate: isRoutine(item) ? item.occurrenceDate : undefined,
 			newDate: addDays(item.occurrenceDate, 1),
 		})
 
 	const { mutate: toggleImportant } = useMutation({
-		mutationFn: updateSchedule,
+		mutationFn: updateTask,
 		onSuccess: (res) => {
 			if (res.result === 'success') invalidate()
 		},
 	})
 
-	const handleToggleImportant = (todo: CalendarItem) => {
-		const date = todo.endDate ?? dateStr
-		const endDateTime = todo.isAllDay
-			? `${date}T23:59:59`
-			: `${date}T${todo.endTime ?? '23:59:59'}`
-		toggleImportant({
-			taskId: todo.taskId,
-			title: todo.title,
-			endDateTime,
-			isAllDay: todo.isAllDay ?? true,
-			isImportant: !todo.isImportant,
-		})
+	// 기존 값(날짜·시간·알림·반복)을 그대로 담아 중요 값만 바꾼다 (안 보낸 값은 서버에서 지워짐)
+	const handleToggleImportant = (item: CalendarItem) => {
+		const overrides = { isImportant: !item.isImportant }
+		toggleImportant(
+			isRoutine(item)
+				? toRoutineUpdate(item, overrides)
+				: toScheduleUpdate(item, overrides),
+		)
 	}
+
+	// 할 일·루틴 공통 별 버튼 (루틴 중요 표시는 서버 할 일·루틴 API 통합 후 지원)
+	const renderImportant = (item: CalendarItem) => (
+		<button
+			type="button"
+			onClick={(e) => {
+				e.stopPropagation()
+				handleToggleImportant(item)
+			}}
+			aria-label={item.isImportant ? '중요 해제' : '중요 표시'}
+			className="shrink-0"
+		>
+			<Star
+				size={16}
+				className={
+					item.isImportant
+						? 'fill-key-02-b text-key-02-b'
+						: 'text-pont-grey hover:text-pont-02'
+				}
+			/>
+		</button>
+	)
 
 	const [editingItem, setEditingItem] = useState<CalendarItem | null>(null)
 
@@ -137,11 +157,11 @@ export function TodayTodoCard({ selectedDate }: TodayTodoCardProps) {
 
 	return (
 		<>
-			<Card className="flex min-h-0 flex-1 flex-col gap-5 overflow-hidden p-6">
+			<Card className="flex min-h-0 flex-1 flex-col gap-5 overflow-hidden p-6 ring-stroke-01">
 				{/* 헤더 */}
 				<div className="flex items-center justify-between">
-					<h2 className="text-xl font-bold">Plan</h2>
-					<div className="flex rounded-full bg-gray-100 p-1">
+					<h2 className="text-xl font-bold text-pont-01">Plan</h2>
+					<div className="flex rounded-full bg-back-02 p-1">
 						{(['todo', 'completed'] as MainTab[]).map((tab) => (
 							<button
 								key={tab}
@@ -149,8 +169,8 @@ export function TodayTodoCard({ selectedDate }: TodayTodoCardProps) {
 								onClick={() => setMainTab(tab)}
 								className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
 									mainTab === tab
-										? 'bg-white text-gray-900 shadow-sm'
-										: 'text-gray-400'
+										? 'bg-white text-pont-01 shadow-sm'
+										: 'text-pont-grey hover:text-pont-02'
 								}`}
 							>
 								{tab === 'todo' ? 'To-do' : 'Completed'}
@@ -163,10 +183,11 @@ export function TodayTodoCard({ selectedDate }: TodayTodoCardProps) {
 				<div className="flex min-h-0 flex-1 gap-6 overflow-y-auto">
 					{/* 할 일 */}
 					<div className="flex flex-1 flex-col gap-4">
-						<p className="font-semibold text-gray-700">To do</p>
+						<p className="font-semibold text-pont-01">To do</p>
 						{displayedTodos.length === 0 && (
-							<div className="flex flex-col items-center gap-1 py-6 text-gray-300">
-								<span className="text-2xl font-bold">미정</span>
+							<div className="flex flex-col items-center gap-1 py-6 text-pont-02">
+								{/* 모바일 시안의 빈 상태 아이콘 (이전: '미정' 큰 글씨) */}
+								<Frown size={32} strokeWidth={1.5} />
 								<span className="text-xs">
 									{mainTab === 'todo'
 										? '이 날의 할 일이 없어요'
@@ -181,7 +202,6 @@ export function TodayTodoCard({ selectedDate }: TodayTodoCardProps) {
 									value={String(todo.taskId)}
 									title={todo.title}
 									isCompleted={todo.isCompleted}
-									checkColor="#48CAD9"
 									onToggle={() =>
 										todo.isCompleted
 											? uncompleteItem({ taskId: todo.taskId, date: dateStr })
@@ -192,43 +212,26 @@ export function TodayTodoCard({ selectedDate }: TodayTodoCardProps) {
 									onDelete={() => deleteTask({ taskIds: [todo.taskId] })}
 									subtitle={
 										!todo.isAllDay && todo.endTime ? (
-											<span className="text-xs text-[#B286FD]">
+											<span className="text-xs text-pont-02">
 												{todo.endTime.slice(0, 5)}
 											</span>
 										) : undefined
 									}
-									trailing={
-										<button
-											type="button"
-											onClick={(e) => {
-												e.stopPropagation()
-												handleToggleImportant(todo)
-											}}
-											className="shrink-0"
-										>
-											<Star
-												size={16}
-												className={
-													todo.isImportant
-														? 'fill-[#B286FD] text-[#B286FD]'
-														: 'text-gray-200 hover:text-gray-300'
-												}
-											/>
-										</button>
-									}
+									trailing={renderImportant(todo)}
 								/>
 							))}
 						</Accordion.Root>
 					</div>
 
-					<div className="w-px bg-gray-100" />
+					<div className="w-px bg-stroke-01" />
 
 					{/* 루틴 */}
 					<div className="flex flex-1 flex-col gap-4">
-						<p className="font-semibold text-gray-700">루틴</p>
+						<p className="font-semibold text-pont-01">루틴</p>
 						{displayedRoutines.length === 0 && (
-							<div className="flex flex-col items-center gap-1 py-6 text-gray-300">
-								<span className="text-2xl font-bold">미정</span>
+							<div className="flex flex-col items-center gap-1 py-6 text-pont-02">
+								{/* 모바일 시안의 빈 상태 아이콘 (이전: '미정' 큰 글씨) */}
+								<Frown size={32} strokeWidth={1.5} />
 								<span className="text-xs">
 									{mainTab === 'todo'
 										? '이 날의 루틴이 없어요'
@@ -243,7 +246,6 @@ export function TodayTodoCard({ selectedDate }: TodayTodoCardProps) {
 									value={String(routine.taskId)}
 									title={routine.title}
 									isCompleted={routine.isCompleted}
-									checkColor="#B2F042"
 									onToggle={() =>
 										routine.isCompleted
 											? uncompleteItem({
@@ -256,10 +258,11 @@ export function TodayTodoCard({ selectedDate }: TodayTodoCardProps) {
 									onEdit={() => openEdit(routine)}
 									onDelete={() => deleteTask({ taskIds: [routine.taskId] })}
 									subtitle={
-										<span className="text-xs text-[#B2A042]">
+										<span className="text-xs text-pont-02">
 											{formatRepeat(routine.repeatType)}
 										</span>
 									}
+									trailing={renderImportant(routine)}
 								/>
 							))}
 						</Accordion.Root>
@@ -277,7 +280,7 @@ export function TodayTodoCard({ selectedDate }: TodayTodoCardProps) {
 					if (!open) setEditingItem(null)
 				}}
 			>
-				<DialogPopup className="max-w-md">
+				<DialogPopup className="max-w-md rounded-lg bg-back-01 ring-stroke-01">
 					{editingItem && (
 						<TaskEditForm
 							item={editingItem}
