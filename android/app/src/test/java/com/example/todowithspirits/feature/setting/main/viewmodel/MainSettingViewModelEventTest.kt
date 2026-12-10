@@ -16,6 +16,7 @@ import com.example.todowithspirits.feature.setting.main.state.MainSettingEffect
 import com.example.todowithspirits.feature.setting.main.state.MainSettingEvent
 import com.example.todowithspirits.feature.setting.main.state.SettingMenu
 import com.example.todowithspirits.testutil.FakeAuthRepository
+import com.example.todowithspirits.testutil.FakeRecentSearchRepository
 import com.example.todowithspirits.testutil.FakeTaskRepository
 import com.example.todowithspirits.util.TaskRefreshBus
 import com.example.todowithspirits.widget.TodoWidgetRepository
@@ -40,6 +41,7 @@ import java.time.LocalDateTime
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainSettingViewModelEventTest {
     private val testDispatcher = StandardTestDispatcher()
+    private val recentSearchRepository = FakeRecentSearchRepository(listOf("미팅", "마감"))
 
     @Before
     fun setUp() {
@@ -67,7 +69,7 @@ class MainSettingViewModelEventTest {
     private fun buildViewModel(repository: FakeAuthRepository) = MainSettingViewModel(
         getUserProfileUseCase = GetUserProfileUseCase(repository),
         getLoginMethodUseCase = GetLoginMethodUseCase(repository),
-        logoutUseCase = LogoutUseCase(repository),
+        logoutUseCase = LogoutUseCase(repository, recentSearchRepository),
         todoWidgetRepository = TodoWidgetRepository(
             context = ContextWrapper(null),
             restoreSessionUseCase = RestoreSessionUseCase(repository),
@@ -134,6 +136,8 @@ class MainSettingViewModelEventTest {
 
         assertEquals(MainSettingEffect.NavigateToLogin, viewModel.effect.first())
         assertEquals(1, repository.logoutCount)
+        // 다음 계정에 이전 계정의 최근 검색어가 보이지 않도록 지운다.
+        assertTrue(recentSearchRepository.recentSearches.value.isEmpty())
     }
 
     @Test fun logoutFailureStaysOnSettingAndShowsError() = runTest(testDispatcher) {
@@ -144,5 +148,6 @@ class MainSettingViewModelEventTest {
 
         assertEquals("네트워크 오류", viewModel.errorMsg.first())
         assertEquals(1, repository.logoutCount)
+        assertEquals(listOf("미팅", "마감"), recentSearchRepository.recentSearches.value)
     }
 }

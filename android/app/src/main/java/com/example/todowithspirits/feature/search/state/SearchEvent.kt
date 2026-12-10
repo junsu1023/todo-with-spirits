@@ -5,4 +5,6 @@ sealed interface SearchEvent {
     data object CloseClicked : SearchEvent
     data class InputChanged(val input: String) : SearchEvent
     data object Submitted : SearchEvent
+    // 결과 목록 끝에 닿음
+    data object LoadMore : SearchEvent
 }

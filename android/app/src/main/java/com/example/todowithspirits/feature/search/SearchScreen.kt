@@ -17,11 +17,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -81,6 +84,17 @@ fun SearchScreen(
 ) {
     val currentYear = LocalDate.now().year
     val groups = uiState.dateGroups
+    val listState = rememberLazyListState()
+
+    // 마지막 날짜 묶음이 보이면 다음 페이지를 요청한다. (마지막 항목은 하단 여백)
+    // 결과가 적어 붙인 뒤에도 끝이 보이면 다시 요청하도록, 항목 수가 바뀔 때마다 새로 판단한다.
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val info = listState.layoutInfo
+            val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: -1
+            if (info.totalItemsCount > 1 && lastVisible >= info.totalItemsCount - 2) info.totalItemsCount else null
+        }.collect { reachedEndAt -> if (reachedEndAt != null) onEvent(SearchEvent.LoadMore) }
+    }
 
     Box(modifier = Modifier
         .fillMaxSize()
@@ -133,6 +147,7 @@ fun SearchScreen(
                     }
                 } else {
                     LazyColumn(
+                        state = listState,
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(horizontal = SearchHorizontalMargin)

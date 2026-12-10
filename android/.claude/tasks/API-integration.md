@@ -19,7 +19,7 @@ Confluence API database(`7340080`)의 [Archive] 제외 항목 중 코드에 없�
 | 3 | 비밀번호 재설정 | `POST /api/auth/password-reset` | `ResetPasswordUseCase` | ✅ | 보류 (GUI 미완) |
 | 4 | 비밀번호 변경 | `PATCH /api/user/me/password` | `ChangePasswordUseCase` | ✅ | 보류 (GUI 미완) |
 | 5 | 회원탈퇴 전 조회 | `GET /api/user/me/withdrawal` | `GetWithdrawalInfoUseCase` | ✅ | 탈퇴 화면 - 탈퇴 확인 시 먼저 호출, 성공하면 탈퇴(`DELETE /api/user/me`) 요청 |
-| 6 | 일정 검색 | `GET /api/task/search` | `SearchTasksUseCase` | ✅ | |
+| 6 | 일정 검색 | `GET /api/task/search` | `SearchTasksUseCase` | ✅ | 일정 검색 화면 (캘린더 검색 패널에서 검색하면 이 화면으로 넘어와 호출) |
 | 7 | 일정 최근 검색어 조회 | `GET /api/task/search/histories` | `GetTaskSearchHistoriesUseCase` | ✅ | |
 | 8 | 일정 최근 검색어 삭제 | `DELETE /api/task/search/histories` | `DeleteTaskSearchHistoriesUseCase` | ✅ | |
 | 9 | 새 정령 후보 받기 (수정) | `POST /api/spirits/meet` | `MeetSpiritUseCase` | ✅ | |
