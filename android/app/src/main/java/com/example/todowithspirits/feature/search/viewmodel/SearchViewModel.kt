@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
 import com.example.domain.model.TaskSearchItem
-import com.example.domain.usecase.AddRecentSearchUseCase
 import com.example.domain.usecase.SearchTasksUseCase
 import com.example.todowithspirits.feature.calendar.model.PlanItemData
 import com.example.todowithspirits.feature.search.state.SearchEffect
@@ -32,7 +31,6 @@ private const val MAX_EMPTY_PAGES = 5
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val addRecentSearchUseCase: AddRecentSearchUseCase,
     private val searchTasksUseCase: SearchTasksUseCase
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(SearchUiState())
@@ -44,10 +42,9 @@ class SearchViewModel @Inject constructor(
     private var searchJob: Job? = null
 
     init {
-        // 캘린더 화면에서 넘어온 검색어는 이미 최근 검색에 들어가 있다.
         val query = savedStateHandle.get<String>(SEARCH_QUERY_ARG).orEmpty()
         _uiState.update { it.copy(input = query) }
-        search(query, addToRecent = false)
+        search(query)
     }
 
     fun onEvent(event: SearchEvent) {
@@ -55,16 +52,16 @@ class SearchViewModel @Inject constructor(
             SearchEvent.BackClicked,
             SearchEvent.CloseClicked -> viewModelScope.launch { _effect.send(SearchEffect.NavigateBack) }
             is SearchEvent.InputChanged -> _uiState.update { it.copy(input = event.input) }
-            SearchEvent.Submitted -> search(_uiState.value.input, addToRecent = true)
+            SearchEvent.Submitted -> search(_uiState.value.input)
             SearchEvent.LoadMore -> loadMore()
             is SearchEvent.ItemClicked -> viewModelScope.launch { _effect.send(SearchEffect.NavigateToEditTask(event.taskId)) }
         }
     }
 
-    private fun search(input: String, addToRecent: Boolean) {
+    // 첫 페이지를 요청하면 서버가 최근 검색어에 저장한다.
+    private fun search(input: String) {
         val query = input.trim()
         if (query.isEmpty()) return
-        if (addToRecent) addRecentSearchUseCase(query)
 
         searchJob?.cancel()
         searchJob = viewModelScope.launchWithLoading {

@@ -3,15 +3,13 @@ package com.example.todowithspirits.feature.calendar.viewmodel
 import androidx.lifecycle.viewModelScope
 import com.example.core.viewmodel.BaseViewModel
 import com.example.domain.model.PlanSortOption
-import com.example.domain.usecase.AddRecentSearchUseCase
 import com.example.domain.usecase.CancelTaskCompletionUseCase
-import com.example.domain.usecase.ClearRecentSearchesUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
+import com.example.domain.usecase.DeleteTaskSearchHistoriesUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
 import com.example.domain.usecase.GetDisplaySettingUseCase
-import com.example.domain.usecase.GetRecentSearchesUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
-import com.example.domain.usecase.RemoveRecentSearchUseCase
+import com.example.domain.usecase.GetTaskSearchHistoriesUseCase
 import com.example.todowithspirits.feature.calendar.model.toPlanItemData
 import com.example.todowithspirits.feature.calendar.state.CalendarEffect
 import com.example.todowithspirits.feature.calendar.state.CalendarEvent
@@ -39,10 +37,8 @@ class CalendarViewModel @Inject constructor(
     private val completeTaskUseCase: CompleteTaskUseCase,
     private val cancelTaskCompletionUseCase: CancelTaskCompletionUseCase,
     private val taskRefreshBus: TaskRefreshBus,
-    private val getRecentSearchesUseCase: GetRecentSearchesUseCase,
-    private val addRecentSearchUseCase: AddRecentSearchUseCase,
-    private val removeRecentSearchUseCase: RemoveRecentSearchUseCase,
-    private val clearRecentSearchesUseCase: ClearRecentSearchesUseCase,
+    private val getTaskSearchHistoriesUseCase: GetTaskSearchHistoriesUseCase,
+    private val deleteTaskSearchHistoriesUseCase: DeleteTaskSearchHistoriesUseCase,
     private val getDisplaySettingUseCase: GetDisplaySettingUseCase
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(CalendarUiState())
@@ -61,10 +57,6 @@ class CalendarViewModel @Inject constructor(
                 loadPlans()
                 loadCalendarEvents()
             }
-            .launchIn(viewModelScope)
-
-        getRecentSearchesUseCase()
-            .onEach { searches -> _uiState.update { it.copy(recentSearches = searches) } }
             .launchIn(viewModelScope)
     }
 
@@ -88,24 +80,50 @@ class CalendarViewModel @Inject constructor(
             is CalendarEvent.TaskCompletionToggled -> toggleTaskCompletion(event.taskId.toLong(), event.isDone, event.date)
             is CalendarEvent.TaskDeleteClicked -> deleteTask(event.taskId.toLong())
             is CalendarEvent.TaskEditClicked -> sendEffect(CalendarEffect.NavigateToEditTask(event.taskId.toLong()))
-            CalendarEvent.SearchClicked -> _uiState.update { it.copy(isSearchOpen = true) }
+            CalendarEvent.SearchClicked -> {
+                _uiState.update { it.copy(isSearchOpen = true) }
+                loadRecentSearches()
+            }
             CalendarEvent.SearchClosed -> _uiState.update { it.copy(isSearchOpen = false, searchInput = "") }
             is CalendarEvent.SearchInputChanged -> _uiState.update { it.copy(searchInput = event.input) }
             CalendarEvent.SearchSubmitted -> search(_uiState.value.searchInput)
             is CalendarEvent.RecentSearchClicked -> search(event.query)
-            is CalendarEvent.RecentSearchRemoved -> removeRecentSearchUseCase(event.query)
-            CalendarEvent.RecentSearchesCleared -> clearRecentSearchesUseCase()
+            is CalendarEvent.RecentSearchRemoved -> deleteRecentSearches(listOf(event.historyId))
+            CalendarEvent.RecentSearchesCleared -> deleteRecentSearches(_uiState.value.recentSearches.map { it.historyId })
         }
     }
 
-    // 검색어를 최근 검색에 남기고 패널을 닫은 뒤 일정 검색 화면으로 이동한다.
+    // 패널을 닫고 일정 검색 화면으로 이동한다. 최근 검색어는 검색 API를 부를 때 서버가 저장한다.
     private fun search(input: String) {
         val query = input.trim()
         if (query.isEmpty()) return
 
-        addRecentSearchUseCase(query)
         _uiState.update { it.copy(isSearchOpen = false, searchInput = "") }
         sendEffect(CalendarEffect.NavigateToSearch(query))
+    }
+
+    // 검색 패널이 열릴 때 서버의 최근 검색어를 받아 온다. 실패하면 목록 없이 검색창만 보인다.
+    private fun loadRecentSearches() {
+        viewModelScope.launch {
+            getTaskSearchHistoriesUseCase()
+                .onSuccess { histories -> _uiState.update { it.copy(recentSearches = histories) } }
+                .onFailure {
+                    emitErrorMsg(it.localizedMessage ?: "최근 검색어를 불러오지 못했습니다")
+                }
+        }
+    }
+
+    // 서버가 삭제 후 남은 목록을 돌려주므로 그대로 반영한다.
+    private fun deleteRecentSearches(historyIds: List<Long>) {
+        if (historyIds.isEmpty()) return
+
+        viewModelScope.launch {
+            deleteTaskSearchHistoriesUseCase(historyIds)
+                .onSuccess { histories -> _uiState.update { it.copy(recentSearches = histories) } }
+                .onFailure {
+                    emitErrorMsg(it.localizedMessage ?: "최근 검색어를 삭제하지 못했습니다")
+                }
+        }
     }
 
     private fun selectDate(date: LocalDate) {

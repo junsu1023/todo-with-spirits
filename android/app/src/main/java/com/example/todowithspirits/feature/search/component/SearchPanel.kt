@@ -38,7 +38,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.domain.model.Spirit
+import com.example.domain.model.TaskSearchHistory
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.theme.Pretendard
@@ -48,11 +48,11 @@ import com.example.todowithspirits.theme.SpiritTodoTheme
 @Composable
 fun SearchPanel(
     input: String,
-    recentSearches: List<String>,
+    recentSearches: List<TaskSearchHistory>,
     onInputChange: (String) -> Unit,
     onSubmit: () -> Unit,
     onRecentClick: (String) -> Unit,
-    onRecentRemove: (String) -> Unit,
+    onRecentRemove: (Long) -> Unit,
     onRecentClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -95,11 +95,11 @@ fun SearchPanel(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                recentSearches.forEach { query ->
+                recentSearches.forEach { history ->
                     RecentSearchChip(
-                        text = query,
-                        onClick = { onRecentClick(query) },
-                        onRemove = { onRecentRemove(query) }
+                        text = history.keyword,
+                        onClick = { onRecentClick(history.keyword) },
+                        onRemove = { onRecentRemove(history.historyId) }
                     )
                 }
             }

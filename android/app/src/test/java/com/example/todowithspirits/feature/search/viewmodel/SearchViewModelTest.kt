@@ -3,11 +3,9 @@ package com.example.todowithspirits.feature.search.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import com.example.domain.model.TaskSearchItem
 import com.example.domain.model.TaskSearchPage
-import com.example.domain.usecase.AddRecentSearchUseCase
 import com.example.domain.usecase.SearchTasksUseCase
 import com.example.todowithspirits.feature.search.state.SearchEffect
 import com.example.todowithspirits.feature.search.state.SearchEvent
-import com.example.todowithspirits.testutil.FakeRecentSearchRepository
 import com.example.todowithspirits.testutil.FakeTaskSearchRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,7 +30,6 @@ import java.time.LocalTime
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val recentSearchRepository = FakeRecentSearchRepository()
 
     @Before
     fun setUp() {
@@ -58,7 +55,6 @@ class SearchViewModelTest {
 
     private fun buildViewModel(query: String, repository: FakeTaskSearchRepository) = SearchViewModel(
         savedStateHandle = SavedStateHandle(mapOf(SEARCH_QUERY_ARG to query)),
-        addRecentSearchUseCase = AddRecentSearchUseCase(recentSearchRepository),
         searchTasksUseCase = SearchTasksUseCase(repository)
     )
 
@@ -85,11 +81,9 @@ class SearchViewModelTest {
         assertEquals(listOf(LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 12)), state.dateGroups.map { it.date })
         assertEquals(listOf(1, 2), state.dateGroups.first().items.map { it.id })
         assertTrue(state.hasSearched)
-        // 캘린더에서 넘어온 검색어는 최근 검색에 다시 넣지 않는다.
-        assertTrue(recentSearchRepository.recentSearches.value.isEmpty())
     }
 
-    @Test fun submittingNewQueryRecordsRecentSearchAndSearchesAgain() = runTest(testDispatcher) {
+    @Test fun submittingNewQuerySearchesAgain() = runTest(testDispatcher) {
         val repository = FakeTaskSearchRepository()
         val viewModel = buildViewModel("미팅", repository)
         advanceUntilIdle()
@@ -99,7 +93,6 @@ class SearchViewModelTest {
         advanceUntilIdle()
 
         assertEquals("마감", viewModel.uiState.value.query)
-        assertEquals(listOf("마감"), recentSearchRepository.recentSearches.value)
         assertEquals(listOf("미팅" to null, "마감" to null), repository.requests)
     }
 

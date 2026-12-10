@@ -20,8 +20,8 @@ Confluence API database(`7340080`)의 [Archive] 제외 항목 중 코드에 없�
 | 4 | 비밀번호 변경 | `PATCH /api/user/me/password` | `ChangePasswordUseCase` | ✅ | 보류 (GUI 미완) |
 | 5 | 회원탈퇴 전 조회 | `GET /api/user/me/withdrawal` | `GetWithdrawalInfoUseCase` | ✅ | 탈퇴 화면 - 탈퇴 확인 시 먼저 호출, 성공하면 탈퇴(`DELETE /api/user/me`) 요청 |
 | 6 | 일정 검색 | `GET /api/task/search` | `SearchTasksUseCase` | ✅ | 일정 검색 화면 (캘린더 검색 패널에서 검색하면 이 화면으로 넘어와 호출) |
-| 7 | 일정 최근 검색어 조회 | `GET /api/task/search/histories` | `GetTaskSearchHistoriesUseCase` | ✅ | |
-| 8 | 일정 최근 검색어 삭제 | `DELETE /api/task/search/histories` | `DeleteTaskSearchHistoriesUseCase` | ✅ | |
+| 7 | 일정 최근 검색어 조회 | `GET /api/task/search/histories` | `GetTaskSearchHistoriesUseCase` | ✅ | 캘린더 검색 패널 (열 때마다 조회) |
+| 8 | 일정 최근 검색어 삭제 | `DELETE /api/task/search/histories` | `DeleteTaskSearchHistoriesUseCase` | ✅ | 캘린더 검색 패널 (개별 삭제 / 전체 삭제는 모든 id) |
 | 9 | 새 정령 후보 받기 (수정) | `POST /api/spirits/meet` | `MeetSpiritUseCase` | ✅ | |
 | 10 | 새 정령 후보 조회 | `GET /api/spirits/meet` | `GetPendingSpiritMeetUseCase` | ✅ | |
 | 11 | 새 정령 후보 선택 | `POST /api/spirits/meet/{meetId}/select` | `SelectSpiritCandidateUseCase` | ✅ | |
@@ -53,4 +53,4 @@ Confluence API database(`7340080`)의 [Archive] 제외 항목 중 코드에 없�
 - **20** 문서는 `/api/spirit/current`(단수)지만 백엔드는 `/api/spirits/current`(복수), Body `{ "id" }`다. 기존 코드가 이미 같아 수정하지 않았다.
 - **21~25** 백엔드에 아직 구현되지 않은 API라 제외한다.
 - **대표 정령 조회** (`GET /api/spirits/current`) 응답을 백엔드 `RepresentativeSpiritResponse`(`id, spiritName, exp, image, trait`)에 맞췄다. 예전 필드(`stage`, `focusExp` 등 속성별 성장값, `imageUrl`)는 백엔드에 없어 지웠다.
-- 기존 로컬 최근 검색어(`RecentSearchRepository`, SharedPreferences)는 그대로 두었다. 서버 최근 검색어(7, 8)로 바꿀지는 2단계에서 정한다.
+- 최근 검색어는 서버(7, 8)로 바꾸고 로컬 저장(`RecentSearchRepository`, SharedPreferences)은 지웠다. 서버가 계정별로 저장하므로 로그아웃·탈퇴 때 따로 지울 필요가 없다.

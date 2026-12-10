@@ -5,10 +5,6 @@ import com.example.domain.model.DisplaySetting
 import com.example.domain.model.PlanSortOption
 import com.example.domain.model.TaskCalendar
 import com.example.domain.model.TaskSummary
-import com.example.domain.usecase.AddRecentSearchUseCase
-import com.example.domain.usecase.ClearRecentSearchesUseCase
-import com.example.domain.usecase.GetRecentSearchesUseCase
-import com.example.domain.usecase.RemoveRecentSearchUseCase
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
@@ -16,7 +12,10 @@ import com.example.domain.usecase.GetDisplaySettingUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
 import com.example.todowithspirits.feature.calendar.model.ddayLabel
 import com.example.todowithspirits.testutil.FakeDisplaySettingRepository
-import com.example.todowithspirits.testutil.FakeRecentSearchRepository
+import com.example.todowithspirits.testutil.FakeTaskSearchRepository
+import com.example.domain.model.TaskSearchHistory
+import com.example.domain.usecase.DeleteTaskSearchHistoriesUseCase
+import com.example.domain.usecase.GetTaskSearchHistoriesUseCase
 import com.example.todowithspirits.feature.calendar.state.CalendarEffect
 import com.example.todowithspirits.feature.calendar.state.CalendarEvent
 import com.example.todowithspirits.testutil.FakeTaskRepository
@@ -43,7 +42,10 @@ import java.time.LocalDate
 class CalendarViewModelEventTest {
     private val testDispatcher = StandardTestDispatcher()
     private val today = LocalDate.of(2026, 10, 13)
-    private val recentSearchRepository = FakeRecentSearchRepository()
+    private fun history(id: Long, keyword: String) = TaskSearchHistory(id, keyword, today.atStartOfDay())
+    private val searchRepository = FakeTaskSearchRepository(
+        histories = listOf(history(3, "미팅"), history(2, "마감"), history(1, "운동"))
+    )
 
     @Before
     fun setUp() {
@@ -78,10 +80,8 @@ class CalendarViewModelEventTest {
             completeTaskUseCase = CompleteTaskUseCase(repository),
             cancelTaskCompletionUseCase = CancelTaskCompletionUseCase(repository),
             taskRefreshBus = TaskRefreshBus(),
-            getRecentSearchesUseCase = GetRecentSearchesUseCase(recentSearchRepository),
-            addRecentSearchUseCase = AddRecentSearchUseCase(recentSearchRepository),
-            removeRecentSearchUseCase = RemoveRecentSearchUseCase(recentSearchRepository),
-            clearRecentSearchesUseCase = ClearRecentSearchesUseCase(recentSearchRepository),
+            getTaskSearchHistoriesUseCase = GetTaskSearchHistoriesUseCase(searchRepository),
+            deleteTaskSearchHistoriesUseCase = DeleteTaskSearchHistoriesUseCase(searchRepository),
             getDisplaySettingUseCase = GetDisplaySettingUseCase(
                 FakeDisplaySettingRepository(DisplaySetting(darkMode = false, ddayDisplayEnabled = ddayEnabled, language = AppLanguage.KOREAN))
             )
@@ -149,7 +149,7 @@ class CalendarViewModelEventTest {
         assertNull(viewModel.uiState.value.expandedTaskId)
     }
 
-    @Test fun searchSubmittedRecordsRecentSearchAndNavigatesToSearch() = runTest(testDispatcher) {
+    @Test fun searchSubmittedClosesPanelAndNavigatesToSearch() = runTest(testDispatcher) {
         val viewModel = buildViewModel()
         advanceUntilIdle()
 
@@ -159,7 +159,6 @@ class CalendarViewModelEventTest {
         advanceUntilIdle()
 
         assertFalse(viewModel.uiState.value.isSearchOpen)
-        assertEquals(listOf("미팅"), viewModel.uiState.value.recentSearches)
         assertEquals(CalendarEffect.NavigateToSearch("미팅"), viewModel.effect.first())
     }
 
@@ -167,32 +166,44 @@ class CalendarViewModelEventTest {
         val viewModel = buildViewModel()
         advanceUntilIdle()
 
+        viewModel.onEvent(CalendarEvent.SearchClicked)
         viewModel.onEvent(CalendarEvent.SearchInputChanged("   "))
         viewModel.onEvent(CalendarEvent.SearchSubmitted)
         advanceUntilIdle()
 
-        assertTrue(viewModel.uiState.value.recentSearches.isEmpty())
+        assertTrue(viewModel.uiState.value.isSearchOpen)
     }
 
-    @Test fun recentSearchesMoveToFrontWithoutDuplicatesAndCanBeRemoved() = runTest(testDispatcher) {
+    @Test fun openingSearchLoadsServerRecentSearchesWhichCanBeRemovedAndCleared() = runTest(testDispatcher) {
         val viewModel = buildViewModel()
         advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.recentSearches.isEmpty())
 
-        listOf("마감", "미팅").forEach {
-            viewModel.onEvent(CalendarEvent.SearchInputChanged(it))
-            viewModel.onEvent(CalendarEvent.SearchSubmitted)
-        }
-        viewModel.onEvent(CalendarEvent.RecentSearchClicked("마감"))
+        viewModel.onEvent(CalendarEvent.SearchClicked)
         advanceUntilIdle()
-        assertEquals(listOf("마감", "미팅"), viewModel.uiState.value.recentSearches)
+        assertEquals(listOf("미팅", "마감", "운동"), viewModel.uiState.value.recentSearches.map { it.keyword })
 
-        viewModel.onEvent(CalendarEvent.RecentSearchRemoved("마감"))
+        viewModel.onEvent(CalendarEvent.RecentSearchRemoved(2))
         advanceUntilIdle()
-        assertEquals(listOf("미팅"), viewModel.uiState.value.recentSearches)
+        assertEquals(listOf("미팅", "운동"), viewModel.uiState.value.recentSearches.map { it.keyword })
 
+        // 전체 삭제는 남은 id를 모두 보낸다.
         viewModel.onEvent(CalendarEvent.RecentSearchesCleared)
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value.recentSearches.isEmpty())
+        assertEquals(listOf(listOf(2L), listOf(3L, 1L)), searchRepository.deletedIds)
+    }
+
+    @Test fun recentSearchClickedNavigatesToSearch() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(CalendarEvent.SearchClicked)
+        viewModel.onEvent(CalendarEvent.RecentSearchClicked("마감"))
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.isSearchOpen)
+        assertEquals(CalendarEffect.NavigateToSearch("마감"), viewModel.effect.first())
     }
 
     @Test
