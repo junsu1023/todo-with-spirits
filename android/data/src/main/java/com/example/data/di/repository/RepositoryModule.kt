@@ -7,6 +7,7 @@ import com.example.data.datasource.NotificationRemoteDataSource
 import com.example.data.datasource.RecentSearchLocalDataSource
 import com.example.data.datasource.SettingRemoteDataSource
 import com.example.data.datasource.SpiritRemoteDataSource
+import com.example.data.datasource.SupportRemoteDataSource
 import com.example.data.datasource.TaskRemoteDataSource
 import com.example.data.repository.AuthRepositoryImpl
 import com.example.data.repository.CheckSystemHealthRepositoryImpl
@@ -17,7 +18,9 @@ import com.example.data.repository.NotificationRepositoryImpl
 import com.example.data.repository.NotificationSettingRepositoryImpl
 import com.example.data.repository.RecentSearchRepositoryImpl
 import com.example.data.repository.SpiritRepositoryImpl
+import com.example.data.repository.SupportRepositoryImpl
 import com.example.data.repository.TaskRepositoryImpl
+import com.example.data.repository.TaskSearchRepositoryImpl
 import com.example.domain.repository.AuthRepository
 import com.example.domain.repository.CheckSystemHealthRepository
 import com.example.domain.repository.CurrencyRepository
@@ -27,7 +30,9 @@ import com.example.domain.repository.NotificationRepository
 import com.example.domain.repository.NotificationSettingRepository
 import com.example.domain.repository.RecentSearchRepository
 import com.example.domain.repository.SpiritRepository
+import com.example.domain.repository.SupportRepository
 import com.example.domain.repository.TaskRepository
+import com.example.domain.repository.TaskSearchRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -97,4 +102,16 @@ object RepositoryModule {
     fun provideCurrencyRepository(
         spiritRemoteDataSource: SpiritRemoteDataSource
     ): CurrencyRepository = CurrencyRepositoryImpl(spiritRemoteDataSource)
+
+    @Provides
+    @Singleton
+    fun provideTaskSearchRepository(
+        taskRemoteDataSource: TaskRemoteDataSource
+    ): TaskSearchRepository = TaskSearchRepositoryImpl(taskRemoteDataSource)
+
+    @Provides
+    @Singleton
+    fun provideSupportRepository(
+        supportRemoteDataSource: SupportRemoteDataSource
+    ): SupportRepository = SupportRepositoryImpl(supportRemoteDataSource)
 }

@@ -1,7 +1,11 @@
 package com.example.data.api
 
 import com.example.data.constant.URLConstant
+import com.example.data.request.ChangePasswordRequest
 import com.example.data.request.LoginRequest
+import com.example.data.request.PasswordResetCodeRequest
+import com.example.data.request.PasswordResetMailRequest
+import com.example.data.request.PasswordResetRequest
 import com.example.data.request.SendEmailVerificationRequest
 import com.example.data.request.SignUpRequest
 import com.example.data.request.SocialLoginRequest
@@ -14,6 +18,7 @@ import com.example.data.response.SignUpResponse
 import com.example.data.response.SocialLoginResponse
 import com.example.data.response.SubscriptionResponse
 import com.example.data.response.UserProfileResponse
+import com.example.data.response.WithdrawalInfoResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -62,4 +67,19 @@ interface AuthApi {
 
     @POST(URLConstant.USER.EMAIL_VERIFY)
     suspend fun verifyEmailCode(@Body request: VerifyEmailCodeRequest): Response<ApiResponse<Unit?>>
+
+    @POST(URLConstant.LOGIN.PASSWORD_RESET_SEND)
+    suspend fun sendPasswordResetMail(@Body request: PasswordResetMailRequest): Response<ApiResponse<Unit?>>
+
+    @POST(URLConstant.LOGIN.PASSWORD_RESET_VERIFY)
+    suspend fun verifyPasswordResetCode(@Body request: PasswordResetCodeRequest): Response<ApiResponse<Unit?>>
+
+    @POST(URLConstant.LOGIN.PASSWORD_RESET)
+    suspend fun resetPassword(@Body request: PasswordResetRequest): Response<ApiResponse<Unit?>>
+
+    @PATCH(URLConstant.USER.PASSWORD)
+    suspend fun changePassword(@Body request: ChangePasswordRequest): Response<ApiResponse<Unit?>>
+
+    @GET(URLConstant.USER.WITHDRAWAL)
+    suspend fun getWithdrawalInfo(): Response<ApiResponse<WithdrawalInfoResponse>>
 }

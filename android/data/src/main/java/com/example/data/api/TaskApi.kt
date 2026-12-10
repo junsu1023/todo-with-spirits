@@ -9,8 +9,11 @@ import com.example.data.response.DeleteTaskResponse
 import com.example.data.response.TaskCalendarResponse
 import com.example.data.response.TaskCompletionResponse
 import com.example.data.response.TaskDetailResponse
+import com.example.data.response.TaskSearchHistoryResponse
+import com.example.data.response.TaskSearchResponse
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.HTTP
 import retrofit2.http.PATCH
@@ -57,4 +60,22 @@ interface TaskApi {
         @Path("taskId") taskId: Long,
         @Body request: PostponeTaskRequest
     ): Response<ApiResponse<Unit?>>
+
+    @GET(URLConstant.TASK.TASK_SEARCH)
+    suspend fun searchTasks(
+        @Query("keyword") keyword: String,
+        @Query("direction") direction: String?,
+        @Query("from") from: String?,
+        @Query("cursor") cursor: String?,
+        @Query("size") size: Int?
+    ): Response<ApiResponse<TaskSearchResponse>>
+
+    @GET(URLConstant.TASK.TASK_SEARCH_HISTORIES)
+    suspend fun getSearchHistories(): Response<ApiResponse<List<TaskSearchHistoryResponse>>>
+
+    // 삭제 후 남은 최근 검색어 목록을 돌려준다. (historyIds=1&historyIds=2 형식)
+    @DELETE(URLConstant.TASK.TASK_SEARCH_HISTORIES)
+    suspend fun deleteSearchHistories(
+        @Query("historyIds") historyIds: List<Long>
+    ): Response<ApiResponse<List<TaskSearchHistoryResponse>>>
 }

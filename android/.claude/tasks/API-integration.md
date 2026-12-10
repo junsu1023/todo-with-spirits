@@ -1,0 +1,55 @@
+# API 구현 / 연동 작업 목록
+
+Confluence API database(`7340080`)의 [Archive] 제외 항목 중 코드에 없거나 문서와 다른 API.
+번호 순서대로 진행한다.
+
+- **1단계**: `:data`(API·DTO·DataSource·Repository 구현·Hilt), `:domain`(모델·Repository 인터페이스·UseCase)만 작업한다.
+- **2단계**: 사용자가 각 API를 연동할 화면을 알려주면 `:app`에 연결한다. 연동이 끝나면 "2단계" 칸에 화면을 적는다.
+
+상태: ✅ 완료 / ⏸ 보류(사유 참고) / ⬜ 미착수
+
+경로·필드는 Confluence 문서가 아니라 백엔드 코드(`origin/develop`의 `back/`) 기준으로 맞춘다. 문서와 다르면 백엔드를 따른다.
+
+## 목록
+
+| # | API | Method / Endpoint | UseCase | 1단계 | 2단계 (연동 화면) |
+|---|-----|-------------------|---------|------|------------------|
+| 1 | 비밀번호 찾기 메일 발송 | `POST /api/auth/password-reset/send` | `SendPasswordResetMailUseCase` | ✅ | |
+| 2 | 비밀번호 찾기 인증번호 확인 | `POST /api/auth/password-reset/verify` | `VerifyPasswordResetCodeUseCase` | ✅ | |
+| 3 | 비밀번호 재설정 | `POST /api/auth/password-reset` | `ResetPasswordUseCase` | ✅ | |
+| 4 | 비밀번호 변경 | `PATCH /api/user/me/password` | `ChangePasswordUseCase` | ✅ | |
+| 5 | 회원탈퇴 전 조회 | `GET /api/user/me/withdrawal` | `GetWithdrawalInfoUseCase` | ✅ | |
+| 6 | 일정 검색 | `GET /api/task/search` | `SearchTasksUseCase` | ✅ | |
+| 7 | 일정 최근 검색어 조회 | `GET /api/task/search/histories` | `GetTaskSearchHistoriesUseCase` | ✅ | |
+| 8 | 일정 최근 검색어 삭제 | `DELETE /api/task/search/histories` | `DeleteTaskSearchHistoriesUseCase` | ✅ | |
+| 9 | 새 정령 후보 받기 (수정) | `POST /api/spirits/meet` | `MeetSpiritUseCase` | ✅ | |
+| 10 | 새 정령 후보 조회 | `GET /api/spirits/meet` | `GetPendingSpiritMeetUseCase` | ✅ | |
+| 11 | 새 정령 후보 선택 | `POST /api/spirits/meet/{meetId}/select` | `SelectSpiritCandidateUseCase` | ✅ | |
+| 12 | 정령 중요 설정/해제 | `PATCH /api/spirits/{spiritId}/important` | `SetSpiritImportantUseCase` | ✅ | |
+| 13 | 고객지원 - 공지사항 목록 | `GET /api/support/notices` | `GetNoticesUseCase` | ✅ | |
+| 14 | 고객지원 - 공지사항 상세 | `GET /api/support/notices/{noticeId}` | `GetNoticeUseCase` | ✅ | |
+| 15 | 고객지원 - 이용안내 목록 | `GET /api/support/guides` | `GetGuidesUseCase` | ✅ | |
+| 16 | 고객지원 - 이용안내 상세 | `GET /api/support/guides/{guideId}` | `GetGuideUseCase` | ✅ | |
+| 17 | 고객지원 - QnA 조회 | `GET /api/support/faqs` | `GetFaqsUseCase` | ✅ | |
+| 18 | 고객지원 - 약관 및 정책 목록 | `GET /api/support/policies` | `GetPoliciesUseCase` | ✅ | |
+| 19 | 고객지원 - 약관 및 정책 상세 | `GET /api/support/policies/{type}` | `GetPolicyUseCase` | ✅ | |
+| 20 | 대표 정령 변경 (경로 확인) | `PATCH /api/spirits/current` | `ChangeCurrentSpiritUseCase` (기존) | ✅ | |
+| ~~21~~ | (추가기능) 정령 상호작용 | `POST /api/spirits/current/interactions` | - | ⏸ | |
+| ~~22~~ | 내 업적 목록 조회 | `GET /api/achievements` | - | ⏸ | |
+| ~~23~~ | 업적 별 진행률 조회 | `GET /api/achievements/progress` | - | ⏸ | |
+| ~~24~~ | 공유 카드 생성 | `POST /api/share-cards` | - | ⏸ | |
+| ~~25~~ | 공유 카드 다운로드 URL 생성 | `GET /api/share-cards/download` | - | ⏸ | |
+
+## 메모
+
+- **1** 문서의 Request Body는 `-`이지만 백엔드(`PasswordResetSendRequest`)는 `{ "email" }`을 받는다.
+- **2** 문서 경로는 `/api/user/me/password-reset/verify`이지만 백엔드는 `AuthController`의 `/api/auth/password-reset/verify`다.
+- **7** 문서는 `detail.items`로 감싸져 있지만 백엔드는 `detail`이 목록 그대로다.
+- **8** `historyIds`는 1~50개 필수다(빈 값이면 400). 전체 삭제도 id를 모두 넘겨야 한다.
+- **9** 예전 응답(정령 1마리: `id, name, variant, balance`)을 후보 알 목록(`meetId, candidates, balance`)으로 바꿨다. `MetSpirit` 모델은 후보 선택(11) 결과로 옮겼다.
+- **10** 대기 중인 후보가 없으면 `detail`이 null이라 `Result.success(null)`로 돌려준다.
+- **11** 문서는 `slot`을 Query Parameter로 적었지만 백엔드는 Request Body(`{ "slot" }`)로 받는다.
+- **13~19** 로그인 없이 쓰는 API라 토큰 없는 Retrofit(`@NoAuth`)으로 호출한다. 약관 `type`, FAQ `category`는 서버가 문자열로 내려준다.
+- **20** 문서는 `/api/spirit/current`(단수)지만 백엔드는 `/api/spirits/current`(복수), Body `{ "id" }`다. 기존 코드가 이미 같아 수정하지 않았다.
+- **21~25** 백엔드에 아직 구현되지 않은 API라 제외한다.
+- 기존 로컬 최근 검색어(`RecentSearchRepository`, SharedPreferences)는 그대로 두었다. 서버 최근 검색어(7, 8)로 바꿀지는 2단계에서 정한다.

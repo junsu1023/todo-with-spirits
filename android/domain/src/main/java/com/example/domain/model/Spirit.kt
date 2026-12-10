@@ -25,10 +25,25 @@ data class SpiritCollectionItem(
     val isRepresentative: Boolean
 )
 
-// 새 정령 만나기 결과. 새로 만난 정령은 자동으로 대표 정령이 된다.
+// 새 정령 후보. 재화를 소비해 받은 알(최대 3개) 중 하나를 골라 정령을 만난다.
+data class SpiritMeet(
+    val meetId: Long,
+    val candidates: List<SpiritEgg>,
+    val balance: Long // 차감 후 남은 재화
+)
+
+// 후보 알. 알 이름·모양은 안에 든 정령과 무관하다.
+data class SpiritEgg(
+    val slot: Int,
+    val eggName: String,
+    val imageUrl: String?
+)
+
+// 후보를 골라 새로 만난 정령. 새로 만난 정령은 자동으로 대표 정령이 된다.
 data class MetSpirit(
-    val id: Long,
-    val name: String,
-    val variant: String,
-    val balance: Int // 소비 후 잔액
+    val spiritId: Long,
+    val spiritName: String, // 기본값 "아기 정령"
+    val speciesId: Long,
+    val speciesName: String,
+    val imageUrl: String?
 )

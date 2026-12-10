@@ -28,9 +28,24 @@ data class SpiritCollectionResponse(
     val isRepresentative: Boolean?
 )
 
+// 새 정령 후보 받기 / 조회 응답. 후보는 알 모양만 보여주고 정령 정보는 없다.
 data class MeetSpiritResponse(
-    val id: Long,
-    val name: String,
-    val variant: String,
-    val balance: Int
+    val meetId: Long,
+    val candidates: List<SpiritEggResponse>,
+    val balance: Long
+)
+
+data class SpiritEggResponse(
+    val slot: Int,
+    val eggName: String,
+    val image: AssetResponse?
+)
+
+// 후보를 골라 새로 만난 정령. 새 정령은 대표 정령이 된다.
+data class SelectSpiritCandidateResponse(
+    val spiritId: Long,
+    val spiritName: String,
+    val speciesId: Long,
+    val speciesName: String,
+    val image: AssetResponse?
 )
