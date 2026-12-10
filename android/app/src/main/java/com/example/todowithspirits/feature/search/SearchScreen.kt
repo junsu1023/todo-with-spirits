@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.LoadingOverlay
 import com.example.todowithspirits.component.TopNaviBar
+import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.search.component.SearchField
 import com.example.todowithspirits.feature.calendar.model.PlanItemData
 import com.example.todowithspirits.feature.search.state.SearchEffect
@@ -57,6 +58,7 @@ private val DateColumnWidth = 31.dp
 @Composable
 fun SearchRoute(
     navigateBack: () -> Unit,
+    navigateToEditTask: (Long) -> Unit,
     viewModel: SearchViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -65,6 +67,7 @@ fun SearchRoute(
     ObserveAsEffect(viewModel.effect) { effect ->
         when (effect) {
             SearchEffect.NavigateBack -> navigateBack()
+            is SearchEffect.NavigateToEditTask -> navigateToEditTask(effect.taskId)
         }
     }
 
@@ -180,7 +183,10 @@ fun SearchScreen(
                                     Spacer(Modifier.height(16.dp))
                                 }
 
-                                SearchDateGroupRow(group = group)
+                                SearchDateGroupRow(
+                                    group = group,
+                                    onItemClick = { onEvent(SearchEvent.ItemClicked(it)) }
+                                )
                             }
                         }
 
@@ -195,7 +201,10 @@ fun SearchScreen(
 }
 
 @Composable
-private fun SearchDateGroupRow(group: SearchDateGroup) {
+private fun SearchDateGroupRow(
+    group: SearchDateGroup,
+    onItemClick: (Long) -> Unit
+) {
     Row(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.width(DateColumnWidth)
@@ -219,17 +228,27 @@ private fun SearchDateGroupRow(group: SearchDateGroup) {
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            group.items.forEach { item -> SearchResultCard(item = item) }
+            group.items.forEach { item ->
+                // 공휴일(id -1)은 할 일이 아니라 수정 화면으로 보내지 않는다.
+                SearchResultCard(
+                    item = item,
+                    onClick = if (item.id >= 0) ({ onItemClick(item.id.toLong()) }) else null
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun SearchResultCard(item: PlanItemData) {
+private fun SearchResultCard(
+    item: PlanItemData,
+    onClick: (() -> Unit)?
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(34.dp)
+            .then(if (onClick != null) Modifier.noRippleClickable(onClick = onClick) else Modifier)
             .background(SpiritTodoTheme.color.white, RoundedCornerShape(6.dp))
             .border(1.dp, SpiritTodoTheme.color.stroke01, RoundedCornerShape(6.dp))
             .padding(horizontal = 13.dp, vertical = 8.dp),

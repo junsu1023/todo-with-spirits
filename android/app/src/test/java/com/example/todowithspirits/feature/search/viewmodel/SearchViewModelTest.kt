@@ -5,11 +5,13 @@ import com.example.domain.model.TaskSearchItem
 import com.example.domain.model.TaskSearchPage
 import com.example.domain.usecase.AddRecentSearchUseCase
 import com.example.domain.usecase.SearchTasksUseCase
+import com.example.todowithspirits.feature.search.state.SearchEffect
 import com.example.todowithspirits.feature.search.state.SearchEvent
 import com.example.todowithspirits.testutil.FakeRecentSearchRepository
 import com.example.todowithspirits.testutil.FakeTaskSearchRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -133,6 +135,14 @@ class SearchViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf("검색 실패"), messages)
+    }
+
+    @Test fun clickingItemNavigatesToEditTask() = runTest(testDispatcher) {
+        val viewModel = buildViewModel("미팅", FakeTaskSearchRepository())
+
+        viewModel.onEvent(SearchEvent.ItemClicked(7L))
+
+        assertEquals(SearchEffect.NavigateToEditTask(7L), viewModel.effect.first())
     }
 
     @Test fun blankInitialQueryDoesNotSearch() = runTest(testDispatcher) {

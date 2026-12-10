@@ -168,7 +168,7 @@ fun SpiritsTodoNavigation(
             route = "${Screen.Search.route}?$SEARCH_QUERY_ARG={$SEARCH_QUERY_ARG}",
             arguments = listOf(navArgument(SEARCH_QUERY_ARG) { type = NavType.StringType; defaultValue = "" })
         ) {
-            SearchRoute(navigateBack = onBack)
+            SearchRoute(navigateBack = onBack, navigateToEditTask = navigateToEditTask)
         }
 
         composable(Screen.Bestiary.route) {

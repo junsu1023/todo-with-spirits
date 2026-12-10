@@ -57,6 +57,7 @@ class SearchViewModel @Inject constructor(
             is SearchEvent.InputChanged -> _uiState.update { it.copy(input = event.input) }
             SearchEvent.Submitted -> search(_uiState.value.input, addToRecent = true)
             SearchEvent.LoadMore -> loadMore()
+            is SearchEvent.ItemClicked -> viewModelScope.launch { _effect.send(SearchEffect.NavigateToEditTask(event.taskId)) }
         }
     }
 
