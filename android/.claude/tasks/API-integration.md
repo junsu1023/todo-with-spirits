@@ -52,4 +52,5 @@ Confluence API database(`7340080`)의 [Archive] 제외 항목 중 코드에 없�
 - **13~19** 로그인 없이 쓰는 API라 토큰 없는 Retrofit(`@NoAuth`)으로 호출한다. 약관 `type`, FAQ `category`는 서버가 문자열로 내려준다.
 - **20** 문서는 `/api/spirit/current`(단수)지만 백엔드는 `/api/spirits/current`(복수), Body `{ "id" }`다. 기존 코드가 이미 같아 수정하지 않았다.
 - **21~25** 백엔드에 아직 구현되지 않은 API라 제외한다.
+- **대표 정령 조회** (`GET /api/spirits/current`) 응답을 백엔드 `RepresentativeSpiritResponse`(`id, spiritName, exp, image, trait`)에 맞췄다. 예전 필드(`stage`, `focusExp` 등 속성별 성장값, `imageUrl`)는 백엔드에 없어 지웠다.
 - 기존 로컬 최근 검색어(`RecentSearchRepository`, SharedPreferences)는 그대로 두었다. 서버 최근 검색어(7, 8)로 바꿀지는 2단계에서 정한다.

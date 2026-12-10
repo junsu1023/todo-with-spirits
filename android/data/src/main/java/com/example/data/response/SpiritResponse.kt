@@ -4,13 +4,9 @@ package com.example.data.response
 data class SpiritResponse(
     val id: Long,
     val spiritName: String,
-    val stage: Int,
     val exp: Int,
-    val focusExp: Int?,
-    val vitalityExp: Int?,
-    val consistencyExp: Int?,
-    val creativityExp: Int?,
-    val imageUrl: String?
+    val image: AssetResponse?,
+    val trait: List<String>?
 )
 
 // 정령도감의 한 칸 (정령 종류 1개). 미보유 종류는 정령 개체 관련 값이 모두 null이다.

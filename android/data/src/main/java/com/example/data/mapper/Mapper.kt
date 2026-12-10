@@ -72,6 +72,7 @@ import com.example.domain.model.Spirit
 import com.example.domain.model.SpiritCollectionItem
 import com.example.domain.model.SpiritEgg
 import com.example.domain.model.SpiritMeet
+import com.example.domain.model.SpiritTrait
 import com.example.domain.model.Subscription
 import com.example.domain.model.Task
 import com.example.domain.model.TaskCalendar
@@ -235,13 +236,10 @@ fun NotificationSettingResponse.toDomain(): NotificationSetting = NotificationSe
 fun SpiritResponse.toDomain(): Spirit = Spirit(
     id = id,
     spiritName = spiritName,
-    stage = stage,
     exp = exp,
-    focusExp = focusExp ?: 0,
-    energyExp = vitalityExp ?: 0,
-    consistencyExp = consistencyExp ?: 0,
-    creativityExp = creativityExp ?: 0,
-    imageUrl = imageUrl.orEmpty()
+    imageKey = image?.key,
+    imageUrl = image?.url,
+    traits = trait.orEmpty().map(SpiritTrait::fromApiValue)
 )
 
 fun SpiritCollectionResponse.toDomain(): SpiritCollectionItem = SpiritCollectionItem(
