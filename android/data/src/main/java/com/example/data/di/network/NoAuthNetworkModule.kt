@@ -3,16 +3,17 @@ package com.example.data.di.network
 import com.example.core.qualifier.NoAuth
 import com.example.data.api.HealthApi
 import com.example.data.api.ReissueApi
+import com.example.data.api.SupportApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import java.util.concurrent.TimeUnit
+import javax.inject.Singleton
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
-import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -54,4 +55,10 @@ object NoAuthNetworkModule {
     fun provideReissueApi(
         @NoAuth retrofit: Retrofit
     ): ReissueApi = retrofit.create(ReissueApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideSupportApi(
+        @NoAuth retrofit: Retrofit
+    ): SupportApi = retrofit.create(SupportApi::class.java)
 }

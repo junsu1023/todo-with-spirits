@@ -12,6 +12,8 @@ import com.example.data.response.DeleteTaskResponse
 import com.example.data.response.TaskCalendarResponse
 import com.example.data.response.TaskCompletionResponse
 import com.example.data.response.TaskDetailResponse
+import com.example.data.response.TaskSearchHistoryResponse
+import com.example.data.response.TaskSearchResponse
 import com.example.domain.exception.FieldValidationException
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType.Companion.toMediaType
@@ -44,6 +46,9 @@ class TaskRepositoryImplTest {
         override suspend fun cancelTaskCompletion(taskId: Long, date: String): Response<ApiResponse<Unit?>> = error("not used")
         override suspend fun deleteTasks(request: DeleteTaskRequest): Response<ApiResponse<DeleteTaskResponse>> = error("not used")
         override suspend fun updateTodo(taskId: Long, request: CreateTodoRequest): Response<ApiResponse<TaskDetailResponse>> = error("not used")
+        override suspend fun searchTasks(keyword: String, direction: String?, from: String?, cursor: String?, size: Int?): Response<ApiResponse<TaskSearchResponse>> = error("not used")
+        override suspend fun getSearchHistories(): Response<ApiResponse<List<TaskSearchHistoryResponse>>> = error("not used")
+        override suspend fun deleteSearchHistories(historyIds: List<Long>): Response<ApiResponse<List<TaskSearchHistoryResponse>>> = error("not used")
 
         override suspend fun postponeTask(taskId: Long, request: PostponeTaskRequest): Response<ApiResponse<Unit?>> {
             lastTaskId = taskId

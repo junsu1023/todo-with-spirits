@@ -14,6 +14,7 @@ import com.example.domain.model.SocialLoginSession
 import com.example.domain.model.SocialProvider
 import com.example.domain.model.Subscription
 import com.example.domain.model.UserProfile
+import com.example.domain.model.WithdrawalInfo
 import com.example.domain.repository.AuthRepository
 import javax.inject.Inject
 
@@ -94,6 +95,31 @@ class AuthRepositoryImpl @Inject constructor(
         return authRemoteDataSource.signUp(email, password, nickname)
             .mapCatching { it.toDomain() }
             .recoverFieldValidationErrors()
+    }
+
+    override suspend fun sendPasswordResetMail(email: String): Result<Unit> {
+        return authRemoteDataSource.sendPasswordResetMail(email)
+            .recoverFieldValidationErrors()
+    }
+
+    override suspend fun verifyPasswordResetCode(email: String, code: String): Result<Unit> {
+        return authRemoteDataSource.verifyPasswordResetCode(email, code)
+            .recoverFieldValidationErrors()
+    }
+
+    override suspend fun resetPassword(email: String, code: String, newPassword: String): Result<Unit> {
+        return authRemoteDataSource.resetPassword(email, code, newPassword)
+            .recoverFieldValidationErrors()
+    }
+
+    override suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> {
+        return authRemoteDataSource.changePassword(currentPassword, newPassword)
+            .recoverFieldValidationErrors()
+    }
+
+    override suspend fun getWithdrawalInfo(): Result<WithdrawalInfo> {
+        return authRemoteDataSource.getWithdrawalInfo()
+            .mapCatching { it.toDomain() }
     }
 
     override suspend fun restoreSession(): Boolean {

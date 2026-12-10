@@ -7,21 +7,36 @@ import com.example.data.response.DecorationPurchaseResponse
 import com.example.data.response.DecorationResponse
 import com.example.data.response.DisplaySettingResponse
 import com.example.data.response.EmailAvailabilityResponse
+import com.example.data.response.FaqResponse
+import com.example.data.response.GuideResponse
+import com.example.data.response.GuideSummaryResponse
 import com.example.data.response.LoginResponse
 import com.example.data.response.MeetSpiritResponse
+import com.example.data.response.NoticePageResponse
+import com.example.data.response.NoticeResponse
+import com.example.data.response.NoticeSummaryResponse
 import com.example.data.response.NotificationItemResponse
 import com.example.data.response.NotificationPageResponse
 import com.example.data.response.NotificationSettingResponse
+import com.example.data.response.PolicyResponse
+import com.example.data.response.PolicySummaryResponse
+import com.example.data.response.PolicyVersionResponse
+import com.example.data.response.SelectSpiritCandidateResponse
 import com.example.data.response.SignUpResponse
 import com.example.data.response.SocialLoginResponse
 import com.example.data.response.SpiritCollectionResponse
+import com.example.data.response.SpiritEggResponse
 import com.example.data.response.SpiritResponse
 import com.example.data.response.SubscriptionResponse
 import com.example.data.response.TaskCalendarResponse
 import com.example.data.response.TaskCompletionResponse
 import com.example.data.response.TaskDetailResponse
 import com.example.data.response.TaskListItemResponse
+import com.example.data.response.TaskSearchHistoryResponse
+import com.example.data.response.TaskSearchItemResponse
+import com.example.data.response.TaskSearchResponse
 import com.example.data.response.UserProfileResponse
+import com.example.data.response.WithdrawalInfoResponse
 import com.example.domain.model.AlarmOption
 import com.example.domain.model.AppLanguage
 import com.example.domain.model.CurrencyHistory
@@ -31,27 +46,44 @@ import com.example.domain.model.Decoration
 import com.example.domain.model.DecorationPurchase
 import com.example.domain.model.DisplaySetting
 import com.example.domain.model.EmailAvailability
+import com.example.domain.model.Faq
+import com.example.domain.model.Guide
+import com.example.domain.model.GuideSummary
 import com.example.domain.model.LoginSession
 import com.example.domain.model.LoginType
 import com.example.domain.model.MetSpirit
 import com.example.domain.model.NewTodo
+import com.example.domain.model.Notice
+import com.example.domain.model.NoticePage
+import com.example.domain.model.NoticeSummary
 import com.example.domain.model.NotificationCategory
 import com.example.domain.model.NotificationItem
 import com.example.domain.model.NotificationPage
 import com.example.domain.model.NotificationSetting
 import com.example.domain.model.PlanType
+import com.example.domain.model.Policy
+import com.example.domain.model.PolicySummary
+import com.example.domain.model.PolicyVersion
+import com.example.domain.model.PolicyVersionStatus
 import com.example.domain.model.SignUpResult
 import com.example.domain.model.SocialLoginSession
 import com.example.domain.model.SocialProvider
 import com.example.domain.model.Spirit
 import com.example.domain.model.SpiritCollectionItem
+import com.example.domain.model.SpiritEgg
+import com.example.domain.model.SpiritMeet
+import com.example.domain.model.SpiritTrait
 import com.example.domain.model.Subscription
 import com.example.domain.model.Task
 import com.example.domain.model.TaskCalendar
 import com.example.domain.model.TaskCompletionReward
+import com.example.domain.model.TaskSearchHistory
+import com.example.domain.model.TaskSearchItem
+import com.example.domain.model.TaskSearchPage
 import com.example.domain.model.TaskSummary
 import com.example.domain.model.UserProfile
 import com.example.domain.model.UserRole
+import com.example.domain.model.WithdrawalInfo
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -204,13 +236,10 @@ fun NotificationSettingResponse.toDomain(): NotificationSetting = NotificationSe
 fun SpiritResponse.toDomain(): Spirit = Spirit(
     id = id,
     spiritName = spiritName,
-    stage = stage,
     exp = exp,
-    focusExp = focusExp ?: 0,
-    energyExp = vitalityExp ?: 0,
-    consistencyExp = consistencyExp ?: 0,
-    creativityExp = creativityExp ?: 0,
-    imageUrl = imageUrl.orEmpty()
+    imageKey = image?.key,
+    imageUrl = image?.url,
+    traits = trait.orEmpty().map(SpiritTrait::fromApiValue)
 )
 
 fun SpiritCollectionResponse.toDomain(): SpiritCollectionItem = SpiritCollectionItem(
@@ -224,11 +253,120 @@ fun SpiritCollectionResponse.toDomain(): SpiritCollectionItem = SpiritCollection
     isRepresentative = isRepresentative ?: false
 )
 
-fun MeetSpiritResponse.toDomain(): MetSpirit = MetSpirit(
-    id = id,
-    name = name,
-    variant = variant,
+fun MeetSpiritResponse.toDomain(): SpiritMeet = SpiritMeet(
+    meetId = meetId,
+    candidates = candidates.map { it.toDomain() },
     balance = balance
+)
+
+fun SpiritEggResponse.toDomain(): SpiritEgg = SpiritEgg(
+    slot = slot,
+    eggName = eggName,
+    imageUrl = image?.url
+)
+
+fun SelectSpiritCandidateResponse.toDomain(): MetSpirit = MetSpirit(
+    spiritId = spiritId,
+    spiritName = spiritName,
+    speciesId = speciesId,
+    speciesName = speciesName,
+    imageUrl = image?.url
+)
+
+fun WithdrawalInfoResponse.toDomain(): WithdrawalInfo = WithdrawalInfo(
+    nickname = nickname,
+    spiritId = spiritId,
+    spiritName = spiritName,
+    imageUrl = image?.url
+)
+
+fun TaskSearchResponse.toDomain(): TaskSearchPage = TaskSearchPage(
+    items = items.map { it.toDomain() },
+    nextCursor = nextCursor,
+    hasNext = hasNext
+)
+
+fun TaskSearchItemResponse.toDomain(): TaskSearchItem = TaskSearchItem(
+    date = LocalDate.parse(date),
+    taskId = taskId,
+    title = title,
+    endTime = LocalTime.parse(endTime),
+    isAllDay = isAllDay,
+    isImportant = isImportant,
+    isRepeating = isRepeating,
+    isCompleted = isCompleted,
+    isHoliday = isHoliday
+)
+
+fun TaskSearchHistoryResponse.toDomain(): TaskSearchHistory = TaskSearchHistory(
+    historyId = historyId,
+    keyword = keyword,
+    searchedAt = LocalDateTime.parse(searchedAt)
+)
+
+fun NoticePageResponse.toDomain(): NoticePage = NoticePage(
+    items = items.map { it.toDomain() },
+    nextCursor = nextCursor,
+    hasNext = hasNext
+)
+
+fun NoticeSummaryResponse.toDomain(): NoticeSummary = NoticeSummary(
+    noticeId = noticeId,
+    title = title,
+    isPinned = isPinned,
+    publishedAt = LocalDateTime.parse(publishedAt)
+)
+
+fun NoticeResponse.toDomain(): Notice = Notice(
+    noticeId = noticeId,
+    title = title,
+    content = content,
+    isPinned = isPinned,
+    publishedAt = LocalDateTime.parse(publishedAt),
+    updatedAt = LocalDateTime.parse(updatedAt)
+)
+
+fun GuideSummaryResponse.toDomain(): GuideSummary = GuideSummary(
+    guideId = guideId,
+    title = title
+)
+
+fun GuideResponse.toDomain(): Guide = Guide(
+    guideId = guideId,
+    title = title,
+    content = content,
+    updatedAt = LocalDateTime.parse(updatedAt)
+)
+
+fun FaqResponse.toDomain(): Faq = Faq(
+    faqId = faqId,
+    category = category,
+    question = question,
+    answer = answer
+)
+
+fun PolicySummaryResponse.toDomain(): PolicySummary = PolicySummary(
+    type = type,
+    title = title,
+    version = version,
+    effectiveDate = LocalDate.parse(effectiveDate)
+)
+
+fun PolicyResponse.toDomain(): Policy = Policy(
+    type = type,
+    title = title,
+    version = version,
+    effectiveDate = LocalDate.parse(effectiveDate),
+    isCurrent = isCurrent,
+    content = content,
+    versions = versions.map { it.toDomain() }
+)
+
+// 알 수 없는 상태값은 지난 버전으로 본다.
+fun PolicyVersionResponse.toDomain(): PolicyVersion = PolicyVersion(
+    version = version,
+    effectiveDate = LocalDate.parse(effectiveDate),
+    status = PolicyVersionStatus.entries.find { it.name == status } ?: PolicyVersionStatus.PAST
 )
 
 fun DecorationResponse.toDomain(): Decoration = Decoration(

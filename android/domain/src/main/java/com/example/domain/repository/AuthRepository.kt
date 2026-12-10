@@ -8,6 +8,7 @@ import com.example.domain.model.SocialLoginSession
 import com.example.domain.model.SocialProvider
 import com.example.domain.model.Subscription
 import com.example.domain.model.UserProfile
+import com.example.domain.model.WithdrawalInfo
 
 interface AuthRepository {
     suspend fun checkEmail(email: String): Result<EmailAvailability>
@@ -38,6 +39,17 @@ interface AuthRepository {
     suspend fun verifyEmailCode(email: String, code: String): Result<Unit>
 
     suspend fun signUp(email: String, password: String, nickname: String?): Result<SignUpResult>
+
+    // 비밀번호 찾기: 메일 발송 → 인증번호 확인 → 새 비밀번호로 재설정 (비로그인)
+    suspend fun sendPasswordResetMail(email: String): Result<Unit>
+
+    suspend fun verifyPasswordResetCode(email: String, code: String): Result<Unit>
+
+    suspend fun resetPassword(email: String, code: String, newPassword: String): Result<Unit>
+
+    suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit>
+
+    suspend fun getWithdrawalInfo(): Result<WithdrawalInfo>
 
     suspend fun restoreSession(): Boolean
 

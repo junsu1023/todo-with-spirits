@@ -10,6 +10,8 @@ import com.example.data.response.DeleteTaskResponse
 import com.example.data.response.TaskCalendarResponse
 import com.example.data.response.TaskCompletionResponse
 import com.example.data.response.TaskDetailResponse
+import com.example.data.response.TaskSearchHistoryResponse
+import com.example.data.response.TaskSearchResponse
 import javax.inject.Inject
 
 class TaskRemoteDataSource @Inject constructor(
@@ -37,4 +39,18 @@ class TaskRemoteDataSource @Inject constructor(
 
     suspend fun postponeTask(taskId: Long, request: PostponeTaskRequest): Result<Unit> =
         apiCallUnit { taskApi.postponeTask(taskId, request) }
+
+    suspend fun searchTasks(
+        keyword: String,
+        direction: String?,
+        from: String?,
+        cursor: String?,
+        size: Int?
+    ): Result<TaskSearchResponse> =
+        apiCall { taskApi.searchTasks(keyword, direction, from, cursor, size) }
+
+    suspend fun getSearchHistories(): Result<List<TaskSearchHistoryResponse>> = apiCall { taskApi.getSearchHistories() }
+
+    suspend fun deleteSearchHistories(historyIds: List<Long>): Result<List<TaskSearchHistoryResponse>> =
+        apiCall { taskApi.deleteSearchHistories(historyIds) }
 }

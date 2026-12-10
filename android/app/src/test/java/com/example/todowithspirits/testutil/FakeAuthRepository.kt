@@ -8,6 +8,7 @@ import com.example.domain.model.SocialLoginSession
 import com.example.domain.model.SocialProvider
 import com.example.domain.model.Subscription
 import com.example.domain.model.UserProfile
+import com.example.domain.model.WithdrawalInfo
 import com.example.domain.repository.AuthRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
@@ -96,4 +97,14 @@ class FakeAuthRepository : AuthRepository {
     override fun getLoginMethod(): LoginMethod? = savedLoginMethod
 
     private fun notUsed(): Nothing = error("이 테스트에서는 쓰지 않는다")
+
+    override suspend fun sendPasswordResetMail(email: String): Result<Unit> = Result.success(Unit)
+
+    override suspend fun verifyPasswordResetCode(email: String, code: String): Result<Unit> = Result.success(Unit)
+
+    override suspend fun resetPassword(email: String, code: String, newPassword: String): Result<Unit> = Result.success(Unit)
+
+    override suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> = Result.success(Unit)
+
+    override suspend fun getWithdrawalInfo(): Result<WithdrawalInfo> = Result.failure(UnsupportedOperationException())
 }

@@ -3,7 +3,11 @@ package com.example.data.datasource
 import com.example.data.api.AuthApi
 import com.example.data.network.apiCall
 import com.example.data.network.apiCallUnit
+import com.example.data.request.ChangePasswordRequest
 import com.example.data.request.LoginRequest
+import com.example.data.request.PasswordResetCodeRequest
+import com.example.data.request.PasswordResetMailRequest
+import com.example.data.request.PasswordResetRequest
 import com.example.data.request.SendEmailVerificationRequest
 import com.example.data.request.SignUpRequest
 import com.example.data.request.SocialLoginRequest
@@ -15,6 +19,7 @@ import com.example.data.response.SignUpResponse
 import com.example.data.response.SocialLoginResponse
 import com.example.data.response.SubscriptionResponse
 import com.example.data.response.UserProfileResponse
+import com.example.data.response.WithdrawalInfoResponse
 import javax.inject.Inject
 
 class AuthRemoteDataSource @Inject constructor(
@@ -61,4 +66,18 @@ class AuthRemoteDataSource @Inject constructor(
 
     suspend fun verifyEmailCode(email: String, code: String): Result<Unit> =
         apiCallUnit { authApi.verifyEmailCode(VerifyEmailCodeRequest(email, code)) }
+
+    suspend fun sendPasswordResetMail(email: String): Result<Unit> =
+        apiCallUnit { authApi.sendPasswordResetMail(PasswordResetMailRequest(email)) }
+
+    suspend fun verifyPasswordResetCode(email: String, code: String): Result<Unit> =
+        apiCallUnit { authApi.verifyPasswordResetCode(PasswordResetCodeRequest(email, code)) }
+
+    suspend fun resetPassword(email: String, code: String, newPassword: String): Result<Unit> =
+        apiCallUnit { authApi.resetPassword(PasswordResetRequest(email, code, newPassword)) }
+
+    suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> =
+        apiCallUnit { authApi.changePassword(ChangePasswordRequest(currentPassword, newPassword)) }
+
+    suspend fun getWithdrawalInfo(): Result<WithdrawalInfoResponse> = apiCall { authApi.getWithdrawalInfo() }
 }

@@ -44,6 +44,28 @@ suspend fun <T> apiCall(request: suspend () -> Response<ApiResponse<T>>): Result
     }
 }
 
+// detail이 null일 수도 있는 조회 API(예: 대기 중인 정령 후보)를 위한 변형. null이면 Result.success(null)이다.
+suspend fun <T> apiCallOptional(request: suspend () -> Response<ApiResponse<T?>>): Result<T?> {
+    return try {
+        val response = request()
+        val requestLine = response.raw().request.let { "${it.method} ${it.url.encodedPath}" }
+
+        if (response.isSuccessful) {
+            Log.d(TAG, "$requestLine 성공 (${response.code()})")
+            Result.success(response.body()?.detail)
+        } else {
+            val exception = response.toApiException()
+            Log.e(TAG, "$requestLine 실패 (${exception.httpStatus}): ${exception.errorCode.code} - ${exception.message}")
+            Result.failure(exception)
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.e(TAG, "API 호출 예외: ${e.javaClass.simpleName} - ${e.message}", e)
+        Result.failure(e)
+    }
+}
+
 // detail이 null인 것 자체가 정상 성공 응답인 API(예: 완료 처리)를 위한 변형
 suspend fun apiCallUnit(request: suspend () -> Response<ApiResponse<Unit?>>): Result<Unit> {
     return try {
