@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
  * "정령 만나기": 재화를 내고 후보 알(기본 3개, 남은 종류가 적으면 그 수만큼)을 받은 뒤, 그중 1개를 골라 만난다.
  * 알마다 들어 있는 정령은 서버가 미리 정해 저장하고, 고르기 전에는 알 모양만 알려준다.
  * 고르기 전에 다시 요청하면 재화를 더 받지 않고 같은 후보를 돌려준다 (다시 뽑기 방지).
+ * 처음 만나기(가입 후 첫 후보 받기)는 재화를 받지 않는다.
  * 가격·후보 수는 application.yml의 spirit.meet.* (환경변수 SPIRIT_MEET_COST, SPIRIT_MEET_CANDIDATE_COUNT)
  */
 @Service
@@ -67,7 +68,10 @@ public class SpiritMeetService {
 
         List<Long> eggOptionIds = eggOptionIdsForCandidates();
 
-        currencyService.debit(userId, meetCost, CurrencyReason.SPIRIT_MEET);
+        long cost = spiritMeetRepository.existsByUserId(userId) ? meetCost : 0;
+        if (cost > 0) {
+            currencyService.debit(userId, cost, CurrencyReason.SPIRIT_MEET);
+        }
 
         // 알 속 정령: 만나지 않은 종류 중 무작위 (서로 다르게). 알 모양: 정령과 무관하게 무작위
         Collections.shuffle(unmetSpeciesIds);
@@ -80,7 +84,7 @@ public class SpiritMeetService {
 
         SpiritMeet meet;
         try {
-            meet = spiritMeetRepository.saveAndFlush(SpiritMeet.start(userId, meetCost, candidates));
+            meet = spiritMeetRepository.saveAndFlush(SpiritMeet.start(userId, cost, candidates));
         } catch (DataIntegrityViolationException e) {
             // 동시에 들어온 다른 요청이 먼저 후보를 만듦. 이 요청의 재화 차감은 함께 롤백된다
             throw new ApiException(ErrorCode.MEET_IN_PROGRESS, "Spirit meet is already in progress");
