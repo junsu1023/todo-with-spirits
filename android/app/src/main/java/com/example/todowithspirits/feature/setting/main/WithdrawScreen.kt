@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -34,7 +32,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.todowithspirits.R
-import com.example.todowithspirits.component.DimPopup
+import com.example.todowithspirits.component.ConfirmActionButton
+import com.example.todowithspirits.component.ConfirmDialog
 import com.example.todowithspirits.component.LoadingOverlay
 import com.example.todowithspirits.component.TopNaviBar
 import com.example.todowithspirits.component.noRippleClickable
@@ -115,7 +114,7 @@ fun WithdrawScreen(
                     .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                WithdrawActionButton(
+                ConfirmActionButton(
                     text = stringResource(R.string.withdraw_stay_button),
                     backgroundColor = SpiritTodoTheme.color.back02,
                     textColor = SpiritTodoTheme.color.font01,
@@ -123,7 +122,7 @@ fun WithdrawScreen(
                     modifier = Modifier.weight(1f)
                 )
 
-                WithdrawActionButton(
+                ConfirmActionButton(
                     text = stringResource(R.string.withdraw_leave_button),
                     backgroundColor = SpiritTodoTheme.color.font01,
                     textColor = SpiritTodoTheme.color.white,
@@ -136,7 +135,10 @@ fun WithdrawScreen(
         }
 
         if (showConfirmDialog) {
-            WithdrawConfirmDialog(
+            ConfirmDialog(
+                title = stringResource(R.string.withdraw_dialog_title),
+                message = stringResource(R.string.withdraw_dialog_message),
+                confirmText = stringResource(R.string.withdraw_dialog_confirm),
                 onCancel = { showConfirmDialog = false },
                 onConfirm = {
                     showConfirmDialog = false
@@ -151,81 +153,5 @@ fun WithdrawScreen(
         }
 
         LoadingOverlay(isLoading = isLoading)
-    }
-}
-
-@Composable
-private fun WithdrawActionButton(
-    text: String,
-    backgroundColor: Color,
-    textColor: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .height(44.dp)
-            .background(backgroundColor, RoundedCornerShape(6.dp))
-            .noRippleClickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            color = textColor
-        )
-    }
-}
-
-@Composable
-private fun WithdrawConfirmDialog(
-    onCancel: () -> Unit,
-    onConfirm: () -> Unit
-) {
-    DimPopup(onDismiss = onCancel) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(0.85f)
-                .background(SpiritTodoTheme.color.white, RoundedCornerShape(8.dp))
-                .padding(horizontal = 12.dp, vertical = 18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = stringResource(R.string.withdraw_dialog_title),
-                fontSize = 16.sp,
-                color = SpiritTodoTheme.color.font01,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(Modifier.height(10.dp))
-
-            Text(
-                text = stringResource(R.string.withdraw_dialog_message),
-                fontSize = 14.sp,
-                color = SpiritTodoTheme.color.font01,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(Modifier.height(18.dp))
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                WithdrawActionButton(
-                    text = stringResource(R.string.cancel),
-                    backgroundColor = SpiritTodoTheme.color.back02,
-                    textColor = SpiritTodoTheme.color.font01,
-                    onClick = onCancel,
-                    modifier = Modifier.weight(1f)
-                )
-
-                WithdrawActionButton(
-                    text = stringResource(R.string.withdraw_dialog_confirm),
-                    backgroundColor = SpiritTodoTheme.color.font01,
-                    textColor = SpiritTodoTheme.color.white,
-                    onClick = onConfirm,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
     }
 }

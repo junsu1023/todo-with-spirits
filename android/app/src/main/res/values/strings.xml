@@ -135,6 +135,9 @@
     <string name="widget_today_description">오늘 일정을 보고 바로 완료할 수 있어요</string>
     <string name="widget_weekly_label">주간 일정</string>
     <string name="widget_weekly_description">이번 주 일정과 오늘 할 일을 한눈에 볼 수 있어요</string>
+    <string name="exact_alarm_dialog_title">정확한 시간에 알림을 받으려면</string>
+    <string name="exact_alarm_dialog_message">알람 및 리마인더 권한을 허용해주세요.\n허용하지 않으면 알림이 조금 늦게 올 수 있어요.</string>
+    <string name="exact_alarm_dialog_confirm">설정으로 이동</string>
     <string name="task_alarm_channel_name">일정 알림</string>
     <string name="task_alarm_message">\'%1$s\' 마감 %2$s 전이에요.\n지금 시작해볼까요? 💪</string>
     <string name="task_alarm_message_all_day">오늘까지인 \'%1$s\'이(가) 아직 남아있어요.\n잊지 말고 마무리해볼까요? 💪</string>
