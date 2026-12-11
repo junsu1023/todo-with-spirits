@@ -7,6 +7,7 @@ import com.example.todowithspirits.feature.setting.alarm.state.AlarmSettingEffec
 import com.example.todowithspirits.feature.setting.alarm.state.AlarmSettingEvent
 import com.example.todowithspirits.feature.setting.alarm.state.AlarmSettingType
 import com.example.todowithspirits.testutil.FakeNotificationSettingRepository
+import com.example.todowithspirits.testutil.testTaskAlarmScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -47,7 +48,8 @@ class AlarmSettingViewModelEventTest {
 
     private fun buildViewModel(repository: FakeNotificationSettingRepository) = AlarmSettingViewModel(
         getNotificationSettingUseCase = GetNotificationSettingUseCase(repository),
-        updateNotificationSettingUseCase = UpdateNotificationSettingUseCase(repository)
+        updateNotificationSettingUseCase = UpdateNotificationSettingUseCase(repository),
+        taskAlarmScheduler = testTaskAlarmScheduler()
     )
 
     @Test fun savedSettingIsLoadedIntoUiState() = runTest(testDispatcher) {

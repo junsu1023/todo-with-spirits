@@ -8,6 +8,7 @@ import com.example.domain.model.LoginMethod
 import com.example.domain.usecase.GetLoginMethodUseCase
 import com.example.domain.usecase.GetUserProfileUseCase
 import com.example.domain.usecase.LogoutUseCase
+import com.example.todowithspirits.alarm.TaskAlarmScheduler
 import com.example.todowithspirits.feature.setting.main.state.MainSettingEffect
 import com.example.todowithspirits.feature.setting.main.state.MainSettingEvent
 import com.example.todowithspirits.feature.setting.main.state.MainSettingUiState
@@ -29,7 +30,8 @@ class MainSettingViewModel @Inject constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
     getLoginMethodUseCase: GetLoginMethodUseCase,
     private val logoutUseCase: LogoutUseCase,
-    private val todoWidgetRepository: TodoWidgetRepository
+    private val todoWidgetRepository: TodoWidgetRepository,
+    private val taskAlarmScheduler: TaskAlarmScheduler
 ) : BaseViewModel() {
     // 이메일 로그인일 때만 비밀번호 변경 노출 (소셜 로그인은 비밀번호가 없음)
     private val _uiState = MutableStateFlow(
@@ -95,6 +97,7 @@ class MainSettingViewModel @Inject constructor(
             logoutUseCase()
                 .onSuccess {
                     todoWidgetRepository.requestUpdate()
+                    taskAlarmScheduler.requestSync()
                     sendEffect(MainSettingEffect.NavigateToLogin)
                 }
                 .onFailure {

@@ -6,6 +6,7 @@ import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
 import com.example.domain.usecase.GetNotificationSettingUseCase
 import com.example.domain.usecase.UpdateNotificationSettingUseCase
+import com.example.todowithspirits.alarm.TaskAlarmScheduler
 import com.example.todowithspirits.feature.setting.alarm.state.AlarmSettingEffect
 import com.example.todowithspirits.feature.setting.alarm.state.AlarmSettingEvent
 import com.example.todowithspirits.feature.setting.alarm.state.AlarmSettingType
@@ -24,7 +25,8 @@ import javax.inject.Inject
 @HiltViewModel
 class AlarmSettingViewModel @Inject constructor(
     private val getNotificationSettingUseCase: GetNotificationSettingUseCase,
-    private val updateNotificationSettingUseCase: UpdateNotificationSettingUseCase
+    private val updateNotificationSettingUseCase: UpdateNotificationSettingUseCase,
+    private val taskAlarmScheduler: TaskAlarmScheduler
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(AlarmSettingUiState())
     val uiState: StateFlow<AlarmSettingUiState> get() = _uiState.asStateFlow()
@@ -71,6 +73,8 @@ class AlarmSettingViewModel @Inject constructor(
 
         viewModelScope.launch {
             updateNotificationSetting(type, isOn)
+                // 리마인드·루틴 알림을 켜고 끄면 예약된 일정 알림도 다시 맞춘다.
+                .onSuccess { taskAlarmScheduler.requestSync() }
                 .onFailure {
                     Log.e(TAG, "updateNotificationSetting failed! type = $type", it)
                     setAlarm(type, !isOn)

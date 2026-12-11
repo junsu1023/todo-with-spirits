@@ -22,6 +22,7 @@ import com.example.todowithspirits.feature.signup.SignUpStep
 import com.example.todowithspirits.feature.signup.state.SignUpEffect
 import com.example.todowithspirits.feature.signup.state.SignUpEvent
 import com.example.todowithspirits.testutil.FakeAuthRepository
+import com.example.todowithspirits.testutil.testTaskAlarmScheduler
 import com.example.todowithspirits.testutil.FakeTaskRepository
 import com.example.todowithspirits.util.TaskRefreshBus
 import com.example.todowithspirits.widget.TodoWidgetRepository
@@ -77,7 +78,8 @@ class SignUpViewModelEventTest {
             completeTaskUseCase = CompleteTaskUseCase(taskRepository),
             cancelTaskCompletionUseCase = CancelTaskCompletionUseCase(taskRepository),
             taskRefreshBus = TaskRefreshBus()
-        )
+        ),
+        taskAlarmScheduler = testTaskAlarmScheduler()
     )
 
     private val profile = UserProfile(

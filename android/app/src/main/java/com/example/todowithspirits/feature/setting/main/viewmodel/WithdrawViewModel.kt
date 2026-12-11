@@ -10,6 +10,7 @@ import com.example.domain.usecase.GetLoginMethodUseCase
 import com.example.domain.usecase.GetUserProfileUseCase
 import com.example.domain.usecase.GetWithdrawalInfoUseCase
 import com.example.domain.usecase.WithdrawUseCase
+import com.example.todowithspirits.alarm.TaskAlarmScheduler
 import com.example.todowithspirits.client.SocialAuthClient
 import com.example.todowithspirits.feature.setting.main.state.WithdrawUiState
 import com.example.todowithspirits.widget.TodoWidgetRepository
@@ -26,7 +27,8 @@ class WithdrawViewModel @Inject constructor(
     private val getLoginMethodUseCase: GetLoginMethodUseCase,
     private val getWithdrawalInfoUseCase: GetWithdrawalInfoUseCase,
     private val withdrawUseCase: WithdrawUseCase,
-    private val todoWidgetRepository: TodoWidgetRepository
+    private val todoWidgetRepository: TodoWidgetRepository,
+    private val taskAlarmScheduler: TaskAlarmScheduler
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(WithdrawUiState())
     val uiState: StateFlow<WithdrawUiState> get() = _uiState.asStateFlow()
@@ -66,6 +68,7 @@ class WithdrawViewModel @Inject constructor(
                 .onSuccess {
                     socialProvider?.let { unlinkSocialAccount(it) }
                     todoWidgetRepository.requestUpdate()
+                    taskAlarmScheduler.requestSync()
                     onSuccess()
                 }
                 .onFailure {

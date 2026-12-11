@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
 import com.example.domain.usecase.LoginUseCase
+import com.example.todowithspirits.alarm.TaskAlarmScheduler
 import com.example.todowithspirits.feature.login.state.EmailLoginEffect
 import com.example.todowithspirits.feature.login.state.EmailLoginEvent
 import com.example.todowithspirits.feature.login.state.EmailLoginUiState
@@ -23,7 +24,8 @@ import javax.inject.Inject
 @HiltViewModel
 class EmailLoginViewModel @Inject constructor(
     private val loginUseCase: LoginUseCase,
-    private val todoWidgetRepository: TodoWidgetRepository
+    private val todoWidgetRepository: TodoWidgetRepository,
+    private val taskAlarmScheduler: TaskAlarmScheduler
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(EmailLoginUiState())
     val uiState: StateFlow<EmailLoginUiState> get() = _uiState.asStateFlow()
@@ -54,6 +56,7 @@ class EmailLoginViewModel @Inject constructor(
             loginUseCase(_uiState.value.email, _uiState.value.password)
                 .onSuccess {
                     todoWidgetRepository.requestUpdate()
+                    taskAlarmScheduler.requestSync()
                     sendEffect(EmailLoginEffect.NavigateToHome)
                 }
                 .onFailure {

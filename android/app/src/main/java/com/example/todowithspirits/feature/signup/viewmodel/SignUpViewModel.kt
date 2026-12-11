@@ -11,6 +11,7 @@ import com.example.domain.usecase.SendEmailVerificationUseCase
 import com.example.domain.usecase.SignUpUseCase
 import com.example.domain.usecase.UpdateUserProfileUseCase
 import com.example.domain.usecase.VerifyEmailCodeUseCase
+import com.example.todowithspirits.alarm.TaskAlarmScheduler
 import com.example.todowithspirits.feature.signup.SignUpStep
 import com.example.todowithspirits.feature.signup.component.SignUpUiState
 import com.example.todowithspirits.feature.signup.state.SignUpEffect
@@ -40,7 +41,8 @@ class SignUpViewModel @Inject constructor(
     private val signUpUseCase: SignUpUseCase,
     private val loginUseCase: LoginUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
-    private val todoWidgetRepository: TodoWidgetRepository
+    private val todoWidgetRepository: TodoWidgetRepository,
+    private val taskAlarmScheduler: TaskAlarmScheduler
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(SignUpUiState())
     val uiState: StateFlow<SignUpUiState> get() = _uiState.asStateFlow()
@@ -313,6 +315,7 @@ class SignUpViewModel @Inject constructor(
             loginUseCase(state.email, state.password)
                 .onSuccess {
                     todoWidgetRepository.requestUpdate()
+                    taskAlarmScheduler.requestSync()
                     onSuccess()
                 }
                 .onFailure { error ->

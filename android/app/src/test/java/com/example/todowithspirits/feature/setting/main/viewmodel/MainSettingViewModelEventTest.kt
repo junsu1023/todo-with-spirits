@@ -16,6 +16,7 @@ import com.example.todowithspirits.feature.setting.main.state.MainSettingEffect
 import com.example.todowithspirits.feature.setting.main.state.MainSettingEvent
 import com.example.todowithspirits.feature.setting.main.state.SettingMenu
 import com.example.todowithspirits.testutil.FakeAuthRepository
+import com.example.todowithspirits.testutil.testTaskAlarmScheduler
 import com.example.todowithspirits.testutil.FakeTaskRepository
 import com.example.todowithspirits.util.TaskRefreshBus
 import com.example.todowithspirits.widget.TodoWidgetRepository
@@ -75,7 +76,8 @@ class MainSettingViewModelEventTest {
             completeTaskUseCase = CompleteTaskUseCase(FakeTaskRepository()),
             cancelTaskCompletionUseCase = CancelTaskCompletionUseCase(FakeTaskRepository()),
             taskRefreshBus = TaskRefreshBus()
-        )
+        ),
+        taskAlarmScheduler = testTaskAlarmScheduler()
     )
 
     @Test fun profileIsLoadedIntoUiState() = runTest(testDispatcher) {

@@ -1,5 +1,11 @@
 package com.example.todowithspirits.feature.add
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.domain.model.AlarmOption
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.LoadingOverlay
 import com.example.todowithspirits.component.SpiritsTodoPrimaryButton
@@ -65,10 +72,24 @@ fun AddRoute(
         }
     }
 
+    // 알림을 고르면 알림 권한(Android 13+)을 요청한다. 거부해도 일정 저장은 그대로 진행된다.
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+
     AddScreen(
         uiState = uiState,
         isLoading = isLoading,
-        onEvent = addViewModel::onEvent
+        onEvent = { event ->
+            if (event is AddEvent.AlarmOptionChanged &&
+                event.option != AlarmOption.NONE &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            addViewModel.onEvent(event)
+        }
     )
 }
 

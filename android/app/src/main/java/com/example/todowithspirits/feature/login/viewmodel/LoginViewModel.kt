@@ -6,6 +6,7 @@ import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
 import com.example.domain.model.SocialProvider
 import com.example.domain.usecase.SocialLoginUseCase
+import com.example.todowithspirits.alarm.TaskAlarmScheduler
 import com.example.todowithspirits.client.SocialAuthUser
 import com.example.todowithspirits.feature.login.state.LoginEffect
 import com.example.todowithspirits.feature.login.state.LoginEvent
@@ -26,7 +27,8 @@ import javax.inject.Inject
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val socialLoginUseCase: SocialLoginUseCase,
-    private val todoWidgetRepository: TodoWidgetRepository
+    private val todoWidgetRepository: TodoWidgetRepository,
+    private val taskAlarmScheduler: TaskAlarmScheduler
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> get() = _uiState.asStateFlow()
@@ -69,6 +71,7 @@ class LoginViewModel @Inject constructor(
             socialLoginUseCase(provider, user.providerUserId, user.providerAccessToken, user.email)
                 .onSuccess {
                     todoWidgetRepository.requestUpdate()
+                    taskAlarmScheduler.requestSync()
                     sendEffect(LoginEffect.NavigateToHome)
                 }
                 .onFailure {
