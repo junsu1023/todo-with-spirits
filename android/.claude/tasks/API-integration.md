@@ -22,18 +22,18 @@ Confluence API database(`7340080`)의 [Archive] 제외 항목 중 코드에 없�
 | 6 | 일정 검색 | `GET /api/task/search` | `SearchTasksUseCase` | ✅ | 일정 검색 화면 (캘린더 검색 패널에서 검색하면 이 화면으로 넘어와 호출) |
 | 7 | 일정 최근 검색어 조회 | `GET /api/task/search/histories` | `GetTaskSearchHistoriesUseCase` | ✅ | 캘린더 검색 패널 (열 때마다 조회) |
 | 8 | 일정 최근 검색어 삭제 | `DELETE /api/task/search/histories` | `DeleteTaskSearchHistoriesUseCase` | ✅ | 캘린더 검색 패널 (개별 삭제 / 전체 삭제는 모든 id) |
-| 9 | 새 정령 후보 받기 (수정) | `POST /api/spirits/meet` | `MeetSpiritUseCase` | ✅ | |
-| 10 | 새 정령 후보 조회 | `GET /api/spirits/meet` | `GetPendingSpiritMeetUseCase` | ✅ | |
-| 11 | 새 정령 후보 선택 | `POST /api/spirits/meet/{meetId}/select` | `SelectSpiritCandidateUseCase` | ✅ | |
-| 12 | 정령 중요 설정/해제 | `PATCH /api/spirits/{spiritId}/important` | `SetSpiritImportantUseCase` | ✅ | |
-| 13 | 고객지원 - 공지사항 목록 | `GET /api/support/notices` | `GetNoticesUseCase` | ✅ | |
-| 14 | 고객지원 - 공지사항 상세 | `GET /api/support/notices/{noticeId}` | `GetNoticeUseCase` | ✅ | |
-| 15 | 고객지원 - 이용안내 목록 | `GET /api/support/guides` | `GetGuidesUseCase` | ✅ | |
-| 16 | 고객지원 - 이용안내 상세 | `GET /api/support/guides/{guideId}` | `GetGuideUseCase` | ✅ | |
-| 17 | 고객지원 - QnA 조회 | `GET /api/support/faqs` | `GetFaqsUseCase` | ✅ | |
-| 18 | 고객지원 - 약관 및 정책 목록 | `GET /api/support/policies` | `GetPoliciesUseCase` | ✅ | |
-| 19 | 고객지원 - 약관 및 정책 상세 | `GET /api/support/policies/{type}` | `GetPolicyUseCase` | ✅ | |
-| 20 | 대표 정령 변경 (경로 확인) | `PATCH /api/spirits/current` | `ChangeCurrentSpiritUseCase` (기존) | ✅ | 도감 대표 정령 버튼 |
+| 9 | 새 정령 후보 받기 (수정) | `POST /api/spirits/meet` | `MeetSpiritUseCase` | ✅ | 보류 |
+| 10 | 새 정령 후보 조회 | `GET /api/spirits/meet` | `GetPendingSpiritMeetUseCase` | ✅ | 보류 |
+| 11 | 새 정령 후보 선택 | `POST /api/spirits/meet/{meetId}/select` | `SelectSpiritCandidateUseCase` | ✅ | 보류 |
+| 12 | 정령 중요 설정/해제 | `PATCH /api/spirits/{spiritId}/important` | `SetSpiritImportantUseCase` | ✅ | 보류 |
+| 13 | 고객지원 - 공지사항 목록 | `GET /api/support/notices` | `GetNoticesUseCase` | ✅ | 보류 |
+| 14 | 고객지원 - 공지사항 상세 | `GET /api/support/notices/{noticeId}` | `GetNoticeUseCase` | ✅ | 보류 |
+| 15 | 고객지원 - 이용안내 목록 | `GET /api/support/guides` | `GetGuidesUseCase` | ✅ | 보류 |
+| 16 | 고객지원 - 이용안내 상세 | `GET /api/support/guides/{guideId}` | `GetGuideUseCase` | ✅ | 보류 |
+| 17 | 고객지원 - QnA 조회 | `GET /api/support/faqs` | `GetFaqsUseCase` | ✅ | 보류 |
+| 18 | 고객지원 - 약관 및 정책 목록 | `GET /api/support/policies` | `GetPoliciesUseCase` | ✅ | 보류 |
+| 19 | 고객지원 - 약관 및 정책 상세 | `GET /api/support/policies/{type}` | `GetPolicyUseCase` | ✅ | 보류 |
+| 20 | 대표 정령 변경 (경로 확인) | `PATCH /api/spirits/current` | `ChangeCurrentSpiritUseCase` (기존) | ✅ | 도감 정령 상세 카드 - `RepresentativeButton` 클릭 |
 | ~~21~~ | (추가기능) 정령 상호작용 | `POST /api/spirits/current/interactions` | - | ⏸ | |
 | ~~22~~ | 내 업적 목록 조회 | `GET /api/achievements` | - | ⏸ | |
 | ~~23~~ | 업적 별 진행률 조회 | `GET /api/achievements/progress` | - | ⏸ | |

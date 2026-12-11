@@ -17,6 +17,7 @@ import com.example.todowithspirits.feature.add.AddRoute
 import com.example.todowithspirits.feature.add.viewmodel.ADD_DATE_ARG
 import com.example.todowithspirits.feature.alarm.AlarmRoute
 import com.example.todowithspirits.feature.bestiary.BestiaryRoute
+import com.example.todowithspirits.feature.findpw.FindPasswordRoute
 import com.example.todowithspirits.feature.forest.ForestScreen
 import com.example.todowithspirits.feature.setting.main.WithdrawScreen
 import com.example.todowithspirits.feature.setting.data.DataSettingRoute
@@ -125,8 +126,13 @@ fun SpiritsTodoNavigation(
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
-                }
+                },
+                navigateToFindPassword = { navController.navigate(Screen.FindPassword.route) }
             )
+        }
+
+        composable(Screen.FindPassword.route) {
+            FindPasswordRoute(navigateBack = onBack)
         }
 
         composable(Screen.SignUp.route) {

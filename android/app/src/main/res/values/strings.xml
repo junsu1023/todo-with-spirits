@@ -36,6 +36,10 @@
     <string name="no_account_question">아직 계정이 없으신가요?</string>
     <string name="sign_up_with_email">이메일로 회원가입</string>
     <string name="find_password">비밀번호 찾기</string>
+    <string name="find_password_description">가입 시 등록하신 이메일 주소를 입력해주세요.</string>
+    <string name="send_verification_code">인증번호 발송</string>
+    <string name="reset_password">비밀번호 재설정</string>
+    <string name="reset_password_success">비밀번호가 재설정되었습니다</string>
     <string name="email">이메일</string>
     <string name="email_placeholder">example@email.com</string>
     <string name="password">비밀번호</string>
