@@ -69,10 +69,10 @@ class LoginViewModel @Inject constructor(
     private fun socialLogin(provider: SocialProvider, user: SocialAuthUser) {
         viewModelScope.launchWithLoading {
             socialLoginUseCase(provider, user.providerUserId, user.providerAccessToken, user.email)
-                .onSuccess {
+                .onSuccess { session ->
                     todoWidgetRepository.requestUpdate()
                     taskAlarmScheduler.requestSync()
-                    sendEffect(LoginEffect.NavigateToHome)
+                    sendEffect(if (session.isNewUser) LoginEffect.NavigateToStarterSpirit else LoginEffect.NavigateToHome)
                 }
                 .onFailure {
                     Log.e(TAG, "socialLogin failed!", it)

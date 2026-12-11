@@ -60,6 +60,15 @@
     <string name="verification_email_resend_success">인증 메일을 다시 보냈습니다</string>
     <string name="signup_welcome_title">가입을 환영합니다!</string>
     <string name="signup_welcome_subtitle">정령들에게 알려줄 이름을 설정해주세요.\n입력하지 않으면 랜덤으로 지어드려요.</string>
+    <string name="starter_spirit_title">누구와 함께 시작할까요?</string>
+    <string name="starter_spirit_subtitle">이곳에서 처음 함께할 정령을 골라보세요.\n지금 고르지 않은 정령들도 숲을 가꾸다 보면\n자연스레 찾아올 거예요.</string>
+    <string name="starter_spirit_wind_name">시로</string>
+    <string name="starter_spirit_wind_description">봄날의 햇살과 산들바람이 만나 탄생한\n엉뚱발랄 바람의 정령</string>
+    <string name="starter_spirit_water_name">아쿠</string>
+    <string name="starter_spirit_water_description">달빛이 잠든 샘의 작은 물결 속에서\n탄생한 호기심 가득한 작은 물의 정령</string>
+    <string name="starter_spirit_fire_name">파이</string>
+    <string name="starter_spirit_fire_description">타닥타닥 모닥불 위로 튀어 오른 불꽃 속에서\n탄생한 열정 가득한 불의 정령</string>
+    <string name="starter_spirit_retry">다시 불러오기</string>
     <string name="nickname_optional_placeholder">닉네임을 입력해주세요</string>
     <string name="empty_alarm">알림이 없습니다</string>
     <string name="new_alarm">새로운 알림</string>

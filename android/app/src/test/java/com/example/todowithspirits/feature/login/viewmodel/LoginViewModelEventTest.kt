@@ -78,7 +78,7 @@ class LoginViewModelEventTest {
         SocialProvider.KAKAO,
         Result.success(SocialAuthUser("id", "token", "a@b.com"))
     )
-    private val session = SocialLoginSession(1, "a@b.com", "정령", "access", "refresh", "Bearer")
+    private val session = SocialLoginSession(1, "a@b.com", "정령", "access", "refresh", "Bearer", isNewUser = false)
 
     @Test fun kakaoLoginClickedStartsKakaoAuth() = runTest(testDispatcher) {
         val viewModel = buildViewModel()
@@ -149,6 +149,19 @@ class LoginViewModelEventTest {
         assertFalse(viewModel.uiState.value.isAuthenticating)
         assertEquals(LoginEffect.NavigateToHome, effects.last())
         authRepository.restoreSessionRequested.await()
+    }
+
+    @Test fun newUserNavigatesToStarterSpirit() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        val effects = collectEffects(viewModel)
+
+        viewModel.onEvent(LoginEvent.KakaoLoginClicked)
+        viewModel.onEvent(authSucceeded)
+        authRepository.socialLoginResponse.complete(Result.success(session.copy(isNewUser = true)))
+        runCurrent()
+
+        assertEquals(LoginEffect.NavigateToStarterSpirit, effects.last())
+        assertFalse(LoginEffect.NavigateToHome in effects)
     }
 
     @Test fun serverFailureShowsErrorAndStaysOnLogin() = runTest(testDispatcher) {

@@ -111,7 +111,8 @@ fun SocialLoginResponse.toDomain(): SocialLoginSession = SocialLoginSession(
     nickname = nickname,
     accessToken = accessToken,
     refreshToken = refreshToken,
-    tokenType = tokenType
+    tokenType = tokenType,
+    isNewUser = isNewUser
 )
 
 fun TaskDetailResponse.toDomain(): Task = Task(

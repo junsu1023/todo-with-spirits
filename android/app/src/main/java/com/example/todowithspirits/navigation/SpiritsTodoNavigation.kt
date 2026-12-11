@@ -32,6 +32,7 @@ import com.example.todowithspirits.feature.login.EmailLoginRoute
 import com.example.todowithspirits.feature.login.LoginRoute
 import com.example.todowithspirits.feature.signup.SignUpScreen
 import com.example.todowithspirits.feature.splash.SplashScreen
+import com.example.todowithspirits.feature.starter.StarterSpiritRoute
 import com.example.todowithspirits.feature.home.HomeRoute
 import com.example.todowithspirits.feature.wardrobe.WardrobeRoute
 import com.example.todowithspirits.feature.setting.main.MainSettingRoute
@@ -77,6 +78,12 @@ fun SpiritsTodoNavigation(
         }
     }
     val onBack: () -> Unit = { navController.popBackStack() }
+    // 가입 직후: 로그인/회원가입 화면을 백스택에서 지우고 첫 정령 선택으로 간다.
+    val navigateToStarterSpirit: () -> Unit = {
+        navController.navigate(Screen.StarterSpirit.route) {
+            popUpTo(Screen.Login.route) { inclusive = true }
+        }
+    }
 
     val context = LocalContext.current
 
@@ -114,6 +121,7 @@ fun SpiritsTodoNavigation(
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
                 },
+                navigateToStarterSpirit = navigateToStarterSpirit,
                 navigateToEmailLogin = { navController.navigate(Screen.EmailLogin.route) },
                 navigateToSignUp = { navController.navigate(Screen.SignUp.route) }
             )
@@ -138,9 +146,15 @@ fun SpiritsTodoNavigation(
         composable(Screen.SignUp.route) {
             SignUpScreen(
                 onBack = onBack,
-                onSignUpSuccess = {
+                onSignUpSuccess = navigateToStarterSpirit
+            )
+        }
+
+        composable(Screen.StarterSpirit.route) {
+            StarterSpiritRoute(
+                navigateToHome = {
                     navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
+                        popUpTo(Screen.StarterSpirit.route) { inclusive = true }
                     }
                 }
             )
