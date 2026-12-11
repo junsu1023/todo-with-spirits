@@ -1,11 +1,14 @@
 package com.example.todowithspirits.feature.home.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.viewModelScope
+import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
 import com.example.domain.model.TaskSummary
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
+import com.example.domain.usecase.GetCurrentSpiritUseCase
 import com.example.domain.usecase.GetNotificationsUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
 import com.example.todowithspirits.feature.home.state.HomeEffect
@@ -35,9 +38,10 @@ class HomeViewModel @Inject constructor(
     private val cancelTaskCompletionUseCase: CancelTaskCompletionUseCase,
     private val deleteTasksUseCase: DeleteTasksUseCase,
     private val getNotificationsUseCase: GetNotificationsUseCase,
+    private val getCurrentSpiritUseCase: GetCurrentSpiritUseCase,
     private val taskRefreshBus: TaskRefreshBus
 ) : BaseViewModel() {
-    private val _uiState = MutableStateFlow(HomeUiState(spiritInfo = SpiritInfo(name = "루미")))
+    private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> get() = _uiState.asStateFlow()
 
     private val _effect = Channel<HomeEffect>(Channel.BUFFERED)
@@ -53,7 +57,10 @@ class HomeViewModel @Inject constructor(
 
     fun onEvent(event: HomeEvent) {
         when (event) {
-            HomeEvent.ScreenResumed -> loadUnreadNotificationCount()
+            HomeEvent.ScreenResumed -> {
+                loadUnreadNotificationCount()
+                loadRepresentativeSpirit()
+            }
             HomeEvent.SettingClicked -> sendEffect(HomeEffect.NavigateToMyPage)
             HomeEvent.AlarmClicked -> sendEffect(HomeEffect.NavigateToAlarm)
             HomeEvent.BestiaryButtonClicked -> sendEffect(HomeEffect.NavigateToBestiary)
@@ -99,6 +106,18 @@ class HomeViewModel @Inject constructor(
                 .onFailure {
                     emitErrorMsg(it.localizedMessage ?: "오늘 일정을 불러오지 못했습니다")
                 }
+        }
+    }
+
+    // 정령 선택·도감에서 대표 정령을 바꾸고 돌아올 수 있어 화면에 돌아올 때마다 다시 받는다.
+    // 실패하면 이전 정령을 그대로 보여준다.
+    private fun loadRepresentativeSpirit() {
+        viewModelScope.launch {
+            getCurrentSpiritUseCase()
+                .onSuccess { spirit ->
+                    _uiState.update { it.copy(spiritInfo = SpiritInfo(name = spirit.spiritName, imageUrl = spirit.imageUrl)) }
+                }
+                .onFailure { Log.e(TAG, "getCurrentSpirit failed!", it) }
         }
     }
 

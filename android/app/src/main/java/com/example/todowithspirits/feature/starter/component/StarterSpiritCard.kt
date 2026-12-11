@@ -30,7 +30,6 @@ import com.example.todowithspirits.feature.starter.model.StarterSpirit
 import com.example.todowithspirits.theme.SpiritTodoTheme
 
 private val CardShape = RoundedCornerShape(4.dp)
-private val BadgeShape = RoundedCornerShape(4.dp)
 
 // 정령 선택 카드. 고르면 정령 속성 색으로 테두리와 배경을 칠한다.
 @Composable
@@ -66,18 +65,10 @@ fun StarterSpiritCard(
 
         Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(18.dp)
-                        .background(SpiritTodoTheme.color.font01, BadgeShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.widgetly_lotus_28),
-                        contentDescription = null,
-                        modifier = Modifier.size(12.dp)
-                    )
-                }
+                Image(
+                    painter = painterResource(R.drawable.widgetly_lotus_20),
+                    contentDescription = null,
+                )
 
                 Spacer(Modifier.width(4.dp))
 

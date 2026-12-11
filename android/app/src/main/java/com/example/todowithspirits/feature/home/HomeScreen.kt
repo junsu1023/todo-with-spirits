@@ -144,6 +144,7 @@ fun HomeScreen(
 
                     SpiritStage(
                         spiritName = uiState.spiritInfo.name,
+                        spiritImageUrl = uiState.spiritInfo.imageUrl,
                         message = "얼마 안남았어요!",
                         isMenuVisible = uiState.isSpiritMenuVisible,
                         onSpiritClick = { onEvent(HomeEvent.SpiritClicked) },

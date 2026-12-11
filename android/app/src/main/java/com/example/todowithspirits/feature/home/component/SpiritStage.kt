@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.SpeechBubble
@@ -68,6 +69,7 @@ private data class SpiritMenuIcon(
 @Composable
 fun SpiritStage(
     spiritName: String,
+    spiritImageUrl: String?,
     message: String,
     isMenuVisible: Boolean,
     onSpiritClick: () -> Unit,
@@ -202,9 +204,13 @@ fun SpiritStage(
                     }
                 }
         ) {
-            Image(
-                painter = painterResource(R.drawable.widgetly_wind_spirit),
+            val defaultSpiritPainter = painterResource(R.drawable.widgetly_wind_spirit)
+            AsyncImage(
+                model = spiritImageUrl,
                 contentDescription = spiritName,
+                placeholder = defaultSpiritPainter,
+                error = defaultSpiritPainter,
+                fallback = defaultSpiritPainter,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 18.dp, vertical = 9.dp)

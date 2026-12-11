@@ -13,10 +13,11 @@ class FakeSpiritRepository(
     val meetResponses = ArrayDeque<Result<SpiritMeet>>()
     var selectResponse: Result<MetSpirit> = Result.failure(UnsupportedOperationException())
     val selectRequests = mutableListOf<Pair<Long, Int>>()
+    var currentSpiritResponse: Result<Spirit> = Result.failure(UnsupportedOperationException())
 
     override suspend fun getSpiritCollection(): Result<List<SpiritCollectionItem>> = Result.success(collection)
 
-    override suspend fun getCurrentSpirit(): Result<Spirit> = Result.failure(UnsupportedOperationException())
+    override suspend fun getCurrentSpirit(): Result<Spirit> = currentSpiritResponse
 
     override suspend fun changeCurrentSpirit(spiritId: Long): Result<Unit> = Result.success(Unit)
 
