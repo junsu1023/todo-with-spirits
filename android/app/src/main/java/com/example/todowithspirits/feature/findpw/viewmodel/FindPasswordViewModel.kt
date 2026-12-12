@@ -13,7 +13,7 @@ import com.example.todowithspirits.feature.findpw.state.FindPasswordEvent
 import com.example.todowithspirits.feature.findpw.state.FindPasswordStep
 import com.example.todowithspirits.feature.findpw.state.FindPasswordUiState
 import com.example.todowithspirits.util.isValidEmail
-import com.example.todowithspirits.util.isValidPasswordFormat
+import com.example.todowithspirits.util.passwordFormatError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -180,9 +180,7 @@ class FindPasswordViewModel @Inject constructor(
         val state = _uiState.value
         val errors = mutableMapOf<String, String>()
 
-        if (!isValidPasswordFormat(state.newPassword)) {
-            errors["newPassword"] = "영문/숫자/특수문자 중 2가지 포함 20자 내"
-        }
+        passwordFormatError(state.newPassword)?.let { errors["newPassword"] = it }
 
         if (state.confirmPassword.isEmpty() || state.confirmPassword != state.newPassword) {
             errors["confirmPassword"] = "비밀번호가 일치하지 않습니다."

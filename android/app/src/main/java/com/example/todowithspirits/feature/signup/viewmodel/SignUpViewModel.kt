@@ -17,7 +17,7 @@ import com.example.todowithspirits.feature.signup.component.SignUpUiState
 import com.example.todowithspirits.feature.signup.state.SignUpEffect
 import com.example.todowithspirits.feature.signup.state.SignUpEvent
 import com.example.todowithspirits.util.isValidEmail
-import com.example.todowithspirits.util.isValidPasswordFormat
+import com.example.todowithspirits.util.passwordFormatError
 import com.example.todowithspirits.widget.TodoWidgetRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -130,9 +130,7 @@ class SignUpViewModel @Inject constructor(
             errors["email"] = "유효한 이메일을 입력해주세요."
         }
 
-        if (!isValidPasswordFormat(state.password)) {
-            errors["password"] = "영문/숫자/특수문자 중 2가지 포함 20자 내"
-        }
+        passwordFormatError(state.password)?.let { errors["password"] = it }
 
         if (state.confirmPassword.isEmpty() || state.confirmPassword != state.password) {
             errors["confirmPassword"] = "비밀번호가 일치하지 않습니다."
