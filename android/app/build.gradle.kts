@@ -52,11 +52,6 @@ android {
         // Google Cloud Console에 등록한 "웹 애플리케이션" 타입 OAuth 클라이언트 ID (Android 타입 아님).
         // Credential Manager가 발급하는 idToken의 aud 클레임이 되고, 서버가 그 값으로 우리 백엔드용 토큰인지 검증한다.
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
-
-        // Unity as a Library (Forest) AAR은 arm64-v8a만 패키징되어 있다.
-        ndk {
-            abiFilters += "arm64-v8a"
-        }
     }
 
     buildTypes {
@@ -79,15 +74,6 @@ android {
         buildConfig = true
     }
 
-    // Unity as a Library (Forest)가 요구하는 패키징 설정.
-    androidResources {
-        noCompress += listOf("unity3d", "ress", "resource", "obb", "bundle", "unityexp", "json")
-    }
-    packaging {
-        jniLibs {
-            useLegacyPackaging = true
-        }
-    }
 
     // 유닛 테스트에서 ViewModel이 찍는 android.util.Log 호출이
     // "not mocked"로 죽지 않도록 기본값(0/null/false)을 반환하게 한다.
@@ -142,8 +128,6 @@ dependencies {
     implementation(libs.google.id)
     implementation(libs.play.services.auth) // 서버 검증용 access token (AuthorizationClient)
 
-    // Unity as a Library (Forest) — 사전 빌드된 AAR. unity-classes.jar도 AAR에 포함되어 있다.
-    implementation("com.todospirits:forest-unity:0.4.0-a04")
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

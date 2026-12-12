@@ -10,7 +10,6 @@ sealed class Screen(val route: String) {
     data object Home: Screen("home")
     data object Calendar: Screen("calendar")
     data object Search: Screen("search")
-    data object Forest: Screen("forest")
     data object Bestiary: Screen("bestiary")
     data object Wardrobe: Screen("wardrobe")
     data object Add: Screen("add")

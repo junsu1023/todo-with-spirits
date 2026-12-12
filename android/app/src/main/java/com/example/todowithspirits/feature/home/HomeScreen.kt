@@ -62,7 +62,6 @@ fun HomeRoute(
     navigateToAlarm: () -> Unit,
     navigateToMyPage: () -> Unit,
     navigateToBestiary: () -> Unit,
-    navigateToForest: () -> Unit,
     navigateToCalendar: () -> Unit,
     navigateToAdd: () -> Unit,
     navigateToWardrobe: () -> Unit,
@@ -83,7 +82,6 @@ fun HomeRoute(
             HomeEffect.NavigateToMyPage -> navigateToMyPage()
             HomeEffect.NavigateToAlarm -> navigateToAlarm()
             HomeEffect.NavigateToBestiary -> navigateToBestiary()
-            HomeEffect.NavigateToForest -> navigateToForest()
             HomeEffect.NavigateToCalendar -> navigateToCalendar()
             HomeEffect.NavigateToAdd -> navigateToAdd()
             HomeEffect.NavigateToWardrobe -> navigateToWardrobe()
@@ -176,7 +174,6 @@ fun HomeScreen(
 
         HomeBottomButtons(
             onBestiaryClick = { onEvent(HomeEvent.BestiaryButtonClicked) },
-            onForestClick = { onEvent(HomeEvent.ForestButtonClicked) },
             onCalendarClick = { onEvent(HomeEvent.CalendarButtonClicked) },
             modifier = Modifier.align(Alignment.BottomCenter)
         )

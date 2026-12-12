@@ -207,10 +207,6 @@ class HomeViewModelEventTest {
         val viewModel = buildViewModel()
         advanceUntilIdle()
 
-        viewModel.onEvent(HomeEvent.ForestButtonClicked)
-        advanceUntilIdle()
-        assertEquals(HomeEffect.NavigateToForest, viewModel.effect.first())
-
         viewModel.onEvent(HomeEvent.CalendarButtonClicked)
         advanceUntilIdle()
         assertEquals(HomeEffect.NavigateToCalendar, viewModel.effect.first())

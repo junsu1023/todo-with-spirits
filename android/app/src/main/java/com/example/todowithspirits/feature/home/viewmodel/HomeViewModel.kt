@@ -65,7 +65,6 @@ class HomeViewModel @Inject constructor(
             HomeEvent.SettingClicked -> sendEffect(HomeEffect.NavigateToMyPage)
             HomeEvent.AlarmClicked -> sendEffect(HomeEffect.NavigateToAlarm)
             HomeEvent.BestiaryButtonClicked -> sendEffect(HomeEffect.NavigateToBestiary)
-            HomeEvent.ForestButtonClicked -> sendEffect(HomeEffect.NavigateToForest)
             HomeEvent.CalendarButtonClicked -> sendEffect(HomeEffect.NavigateToCalendar)
             HomeEvent.TodayTasksToggled -> toggleTodayTasks()
             is HomeEvent.TodayTaskCompletionChanged -> changeTodayTaskCompletion(event.id, event.isCompleted)

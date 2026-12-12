@@ -18,7 +18,6 @@ import com.example.todowithspirits.feature.add.viewmodel.ADD_DATE_ARG
 import com.example.todowithspirits.feature.alarm.AlarmRoute
 import com.example.todowithspirits.feature.bestiary.BestiaryRoute
 import com.example.todowithspirits.feature.findpw.FindPasswordRoute
-import com.example.todowithspirits.feature.forest.ForestScreen
 import com.example.todowithspirits.feature.setting.main.WithdrawScreen
 import com.example.todowithspirits.feature.setting.data.DataSettingRoute
 import com.example.todowithspirits.feature.setting.display.DisplaySettingRoute
@@ -165,7 +164,6 @@ fun SpiritsTodoNavigation(
                 navigateToAlarm = navigateToAlarm,
                 navigateToMyPage = { navigateFromHome(Screen.MainSetting.route) },
                 navigateToBestiary = { navigateFromHome(Screen.Bestiary.route) },
-                navigateToForest = { navigateFromHome(Screen.Forest.route) },
                 navigateToCalendar = { navigateFromHome(Screen.Calendar.route) },
                 navigateToAdd = { navigateFromHome(Screen.Add.route) },
                 navigateToWardrobe = { navigateFromHome(Screen.Wardrobe.route) },
@@ -197,10 +195,6 @@ fun SpiritsTodoNavigation(
 
         composable(Screen.Wardrobe.route) {
             WardrobeRoute(navigateBack = onBack)
-        }
-
-        composable(Screen.Forest.route) {
-            ForestScreen(onReturnToHome = navigateToHome)
         }
 
         composable(
