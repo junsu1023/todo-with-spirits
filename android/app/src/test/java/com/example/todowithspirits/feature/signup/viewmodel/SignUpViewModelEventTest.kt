@@ -254,13 +254,13 @@ class SignUpViewModelEventTest {
         viewModel.onEvent(SignUpEvent.BackClicked)
     }
 
-    @Test fun verifySucceededSignsUpAndMovesToNickname() = runTest(testDispatcher) {
+    @Test fun verifySucceededSignsUpAndMovesToNicknameWithServerNickname() = runTest(testDispatcher) {
         val viewModel = buildViewModelAtVerification()
 
         viewModel.onEvent(SignUpEvent.VerificationCodeChanged("654321"))
         viewModel.onEvent(SignUpEvent.VerifyClicked)
         authRepository.verifyCodeResponse.complete(Result.success(Unit))
-        authRepository.signUpResponse.complete(Result.success(SignUpResult("a@b.com", "정령", 1)))
+        authRepository.signUpResponse.complete(Result.success(SignUpResult("a@b.com", "용감한여우42", 1)))
         authRepository.loginResponse.complete(
             Result.success(LoginSession(1, "a@b.com", "정령", "access", "refresh", "Bearer"))
         )
@@ -268,6 +268,7 @@ class SignUpViewModelEventTest {
 
         assertEquals(listOf("a@b.com" to "654321"), authRepository.verifyCodeRequests)
         assertEquals(SignUpStep.NICKNAME, viewModel.uiState.value.step)
+        assertEquals("용감한여우42", viewModel.uiState.value.nickname)
         authRepository.restoreSessionRequested.await()
     }
 

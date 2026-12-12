@@ -309,8 +309,10 @@ class SignUpViewModel @Inject constructor(
     private suspend fun performSignUp(onSuccess: () -> Unit) {
         val state = _uiState.value
 
-        signUpUseCase(state.email, state.password, null).onSuccess {
-            Log.d(TAG, "signUp success = $it")
+        // 닉네임 없이 가입하면 서버가 임시 닉네임을 만들어 준다. 닉네임 단계 입력란의 기본값으로 쓴다.
+        signUpUseCase(state.email, state.password, null).onSuccess { result ->
+            Log.d(TAG, "signUp success = $result")
+            _uiState.update { it.copy(nickname = result.nickname) }
 
             loginUseCase(state.email, state.password)
                 .onSuccess {
