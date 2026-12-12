@@ -27,7 +27,6 @@ public class SpiritService {
 
     private final SpiritRepository spiritRepository;
     private final UserRepository userRepository; // 유저의 대표 정령 ID를 가져오기 위함
-    private final SpiritEggOptionRepository spiritEggOptionRepository;
     private final SpiritTraitTagRepository spiritTraitTagRepository;
     private final SpiritSpeciesRepository spiritSpeciesRepository;
 
@@ -44,6 +43,7 @@ public class SpiritService {
         Map<Long, Spirit> ownedBySpecies = ownedSpiritsBySpecies(userId, repSpiritId);
 
         return spiritSpeciesRepository.findAllByOrderBySortOrderAsc().stream()
+                .filter(species -> !species.isBasic())
                 .map(species -> {
                     Spirit spirit = ownedBySpecies.get(species.getId());
                     return spirit == null
@@ -162,18 +162,18 @@ public class SpiritService {
 
     /**
      * 대표 정령 조회.
-     * 대표 정령이 없거나 지워졌으면 가장 먼저 만난 정령을 대표로 지정하고,
-     * 보유한 정령이 하나도 없으면(과거 계정) 기본 정령을 생성해 대표로 지정한다.
+     * 대표 정령이 없거나 지워졌으면 가장 먼저 만난 정령을 대표로 지정한다.
+     * 가입 후 첫 정령을 아직 고르지 않아 정령이 하나도 없으면 비어 있다.
      */
     @Transactional
-    public Spirit getOrCreateRepresentativeSpirit(Long userId) {
+    public Optional<Spirit> findRepresentativeSpirit(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "User not found"));
 
         if (user.getRepresentativeSpiritId() != null) {
             Optional<Spirit> representative = spiritRepository.findById(user.getRepresentativeSpiritId());
             if (representative.isPresent()) {
-                return representative.get();
+                return representative;
             }
         }
 
@@ -181,32 +181,11 @@ public class SpiritService {
                 .map(firstMet -> {
                     user.setRepresentativeSpiritId(firstMet.getId());
                     return firstMet;
-                })
-                .orElseGet(() -> createDefaultSpirit(user));
+                });
     }
 
-    /**
-     * 기본 정령 생성 헬퍼 로직.
-     * 최초 가입 시 알 선택 없이 튜토리얼 알(is_tutorial=true)로 자동 배정한다.
-     */
-    @Transactional
-    public Spirit createDefaultSpirit(User user) {
-        Spirit defaultSpirit = spiritEggOptionRepository.findFirstByIsTutorialTrueAndIsActiveTrue()
-                .map(egg -> new Spirit(user, egg.getId()))
-                .orElseGet(() -> new Spirit(user));
-
-        // 첫 정령은 기본 종류(정렬 순서상 첫 번째)로 지정
-        spiritSpeciesRepository.findFirstByOrderBySortOrderAscIdAsc()
-                .ifPresent(species -> defaultSpirit.assignSpecies(species.getId()));
-
-        spiritRepository.save(defaultSpirit);
-        assignRandomTraits(defaultSpirit.getId());
-        user.setRepresentativeSpiritId(defaultSpirit.getId());
-
-        return defaultSpirit;
-    }
-
-    private void assignRandomTraits(Long spiritId) {
+    // 새로 만난 정령에 성격을 무작위로 2~3개 붙인다
+    public void assignRandomTraits(Long spiritId) {
         List<SpiritTrait> pool = new ArrayList<>(List.of(SpiritTrait.values()));
         Collections.shuffle(pool);
         int count = ThreadLocalRandom.current().nextInt(MIN_TRAITS, MAX_TRAITS + 1);

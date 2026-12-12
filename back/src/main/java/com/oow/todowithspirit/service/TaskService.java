@@ -346,9 +346,9 @@ public class TaskService {
             task.completeTask();
         }
 
-        // 대표 정령 (없으면 자동 생성)
-        Spirit spirit = spiritService.getOrCreateRepresentativeSpirit(userId);
-        spiritActivityService.recordActivity(spirit, completionDate);
+        // 대표 정령. 가입 후 첫 정령을 아직 고르지 않았으면 없다
+        Optional<Spirit> spirit = spiritService.findRepresentativeSpirit(userId);
+        spirit.ifPresent(it -> spiritActivityService.recordActivity(it, completionDate));
 
         // 재화 지급 (taskId+completionDate 단위로 멱등. 중복 요청이면 0 반환)
         long earned = currencyService.creditForTaskComplete(userId, task.getGrowthValue(), taskId, originalDate);
@@ -356,10 +356,11 @@ public class TaskService {
 
         // 대표 정령 경험치 및 호감도 증가. 완료 취소로 줄지 않으므로, 완료 -> 취소 -> 재완료로 반복해서 오르지 않게
         // 같은 할 일(반복은 같은 날짜)로 이미 오른 적이 있으면 올리지 않음
-        if (!hasGrowthGranted(task, originalDate)) {
+        // 정령이 없을 때 완료한 할 일은 기록하지 않아, 나중에 다시 완료하면 정령이 성장할 수 있게 둔다
+        if (spirit.isPresent() && !hasGrowthGranted(task, originalDate)) {
             taskAffectionGrantRepository.save(TaskAffectionGrant.of(taskId, originalDate));
-            spirit.addExp(task.getGrowthValue());
-            spirit.increaseAffection(AFFECTION_PER_COMPLETION);
+            spirit.get().addExp(task.getGrowthValue());
+            spirit.get().increaseAffection(AFFECTION_PER_COMPLETION);
         }
 
         return new TaskCompleteResponse(earned, balance);

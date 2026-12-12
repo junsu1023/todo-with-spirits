@@ -16,6 +16,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class SpiritSpecies {
 
+    // 예전 가입 시 자동으로 주던 기본 정령. 기존 데이터 보존을 위해 마스터에 남겨 두지만 도감·정령 만나기에는 노출하지 않는다
+    public static final String BASIC_CODE = "BASIC";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -50,4 +53,8 @@ public class SpiritSpecies {
 
     @Column(name = "sad_image_file_name", nullable = false, length = 150)
     private String sadImageFileName;
+
+    public boolean isBasic() {
+        return BASIC_CODE.equals(code);
+    }
 }

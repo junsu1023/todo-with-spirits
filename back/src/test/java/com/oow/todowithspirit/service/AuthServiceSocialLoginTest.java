@@ -8,6 +8,7 @@ import com.oow.todowithspirit.dto.auth.SocialLoginRequest;
 import com.oow.todowithspirit.util.JwtProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -25,7 +26,6 @@ class AuthServiceSocialLoginTest {
     private final UserRepository userRepository = mock(UserRepository.class);
     private final UserSocialAccountRepository userSocialAccountRepository = mock(UserSocialAccountRepository.class);
     private final RefreshTokenRepository refreshTokenRepository = mock(RefreshTokenRepository.class);
-    private final SpiritService spiritService = mock(SpiritService.class);
     private final EmailVerificationService emailVerificationService = mock(EmailVerificationService.class);
     private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
     private final JwtProvider jwtProvider = mock(JwtProvider.class);
@@ -35,14 +35,14 @@ class AuthServiceSocialLoginTest {
     @BeforeEach
     void setUp() {
         service = new AuthService(userRepository, userSocialAccountRepository, refreshTokenRepository,
-                spiritService, emailVerificationService, passwordEncoder, jwtProvider);
+                emailVerificationService, passwordEncoder, jwtProvider);
         when(jwtProvider.generateAccessToken(any(), any())).thenReturn("access");
         when(jwtProvider.generateRefreshToken()).thenReturn("refresh");
         when(jwtProvider.getRefreshTokenExpirationMs()).thenReturn(60_000L);
     }
 
     @Test
-    void socialLogin_firstLogin_createsUserAndMarksNewUser() {
+    void socialLogin_firstLogin_createsUserWithoutSpiritAndMarksNewUser() {
         when(userSocialAccountRepository.findByProviderAndProviderUserId(OAuthProvider.KAKAO, PROVIDER_USER_ID))
                 .thenReturn(Optional.empty());
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
@@ -51,7 +51,8 @@ class AuthServiceSocialLoginTest {
 
         assertThat(response.isNewUser()).isTrue();
         verify(userRepository).save(any(User.class));
-        verify(spiritService).createDefaultSpirit(any(User.class));
+        // 첫 정령은 가입 후 정령 선택 화면에서 고른다
+        assertThat(savedUser().getRepresentativeSpiritId()).isNull();
     }
 
     @Test
@@ -65,7 +66,6 @@ class AuthServiceSocialLoginTest {
 
         assertThat(response.isNewUser()).isFalse();
         verify(userRepository, never()).save(any());
-        verify(spiritService, never()).createDefaultSpirit(any());
     }
 
     @Test
@@ -76,6 +76,12 @@ class AuthServiceSocialLoginTest {
         String json = JsonMapper.builder().build().writeValueAsString(response);
 
         assertThat(json).contains("\"isNewUser\":true").doesNotContain("\"newUser\"");
+    }
+
+    private User savedUser() {
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(captor.capture());
+        return captor.getValue();
     }
 
     private SocialLoginRequest request() {

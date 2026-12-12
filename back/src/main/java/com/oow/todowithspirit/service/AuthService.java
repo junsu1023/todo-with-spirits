@@ -27,7 +27,6 @@ public class AuthService {
     private final UserRepository userRepository;
     private final UserSocialAccountRepository userSocialAccountRepository;
     private final RefreshTokenRepository refreshTokenRepository;
-    private final SpiritService spiritService;
     private final EmailVerificationService emailVerificationService;
     private final PasswordEncoder passwordEncoder;
     private final JwtProvider jwtProvider;
@@ -51,7 +50,6 @@ public class AuthService {
         User user = User.ofLocalSignup(request.getEmail(), encodedPassword, nickname);
         userRepository.save(user);
 
-        spiritService.createDefaultSpirit(user);
         emailVerificationService.consumeVerification(request.getEmail());
 
         return SignupResponse.from(user);
@@ -162,7 +160,6 @@ public class AuthService {
         User user = User.ofSocialSignup(request.getEmail(), nickname, isVerified);
         userRepository.save(user);
         userSocialAccountRepository.save(new UserSocialAccount(user, provider, request.getProviderUserId()));
-        spiritService.createDefaultSpirit(user);
         return user;
     }
 
