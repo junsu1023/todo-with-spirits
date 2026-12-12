@@ -56,6 +56,15 @@ class ChangePasswordViewModelEventTest {
         assertNotNull(viewModel.uiState.value.fieldErrors["newPassword"])
     }
 
+    @Test fun shortNewPasswordShowsLengthError() = runTest(testDispatcher) {
+        val viewModel = ChangePasswordViewModel()
+        viewModel.fill("old1234a", "abc123", "abc123")
+
+        viewModel.onEvent(ChangePasswordEvent.NextClicked)
+
+        assertEquals("비밀번호는 8자 이상이어야 합니다.", viewModel.uiState.value.fieldErrors["newPassword"])
+    }
+
     @Test fun mismatchedConfirmShowsErrorAndEditingClearsIt() = runTest(testDispatcher) {
         val viewModel = ChangePasswordViewModel()
         viewModel.fill("old1234a", "new1234a", "new1234b")

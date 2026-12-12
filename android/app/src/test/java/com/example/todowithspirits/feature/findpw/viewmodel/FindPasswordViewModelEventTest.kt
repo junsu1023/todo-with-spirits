@@ -148,7 +148,7 @@ class FindPasswordViewModelEventTest {
         runCurrent()
 
         val errors = viewModel.uiState.value.fieldErrors
-        assertTrue(errors.containsKey("newPassword"))
+        assertEquals("영문/숫자/특수문자 중 2가지 포함 20자 내", errors["newPassword"])
         assertTrue(errors.containsKey("confirmPassword"))
         assertTrue(authRepository.resetPasswordRequests.isEmpty())
     }

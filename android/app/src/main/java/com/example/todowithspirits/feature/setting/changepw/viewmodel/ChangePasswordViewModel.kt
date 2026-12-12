@@ -5,7 +5,7 @@ import com.example.core.viewmodel.BaseViewModel
 import com.example.todowithspirits.feature.setting.changepw.state.ChangePasswordEffect
 import com.example.todowithspirits.feature.setting.changepw.state.ChangePasswordEvent
 import com.example.todowithspirits.feature.setting.changepw.state.ChangePasswordUiState
-import com.example.todowithspirits.util.isValidPasswordFormat
+import com.example.todowithspirits.util.passwordFormatError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -57,9 +57,7 @@ class ChangePasswordViewModel @Inject constructor() : BaseViewModel() {
         val state = _uiState.value
         val errors = mutableMapOf<String, String>()
 
-        if (!isValidPasswordFormat(state.newPassword)) {
-            errors["newPassword"] = "영문/숫자/특수문자 중 2가지 포함 20자 내"
-        }
+        passwordFormatError(state.newPassword)?.let { errors["newPassword"] = it }
 
         if (state.confirmPassword.isEmpty() || state.confirmPassword != state.newPassword) {
             errors["confirmPassword"] = "비밀번호가 일치하지 않습니다."

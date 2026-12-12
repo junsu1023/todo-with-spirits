@@ -142,6 +142,7 @@ class SignUpViewModelEventTest {
         runCurrent()
 
         assertEquals(setOf("email", "password", "confirmPassword"), viewModel.uiState.value.fieldErrors.keys)
+        assertEquals("비밀번호는 8자 이상이어야 합니다.", viewModel.uiState.value.fieldErrors["password"])
         assertFalse(viewModel.uiState.value.canProceedCredentials)
         assertTrue(authRepository.checkEmailRequests.isEmpty())
     }
