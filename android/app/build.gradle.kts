@@ -139,6 +139,7 @@ dependencies {
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.google.id)
+    implementation(libs.play.services.auth) // 서버 검증용 access token (AuthorizationClient)
 
     // Unity as a Library (Forest) — 사전 빌드된 AAR. unity-classes.jar도 AAR에 포함되어 있다.
     implementation("com.todospirits:forest-unity:0.4.0-a04")

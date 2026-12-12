@@ -18,7 +18,7 @@ object SocialAuthClient {
             SocialAuthUser(user.kakaoUserId, user.accessToken, user.email)
         }
         SocialProvider.GOOGLE -> GoogleLoginClient.login(context, BuildConfig.GOOGLE_WEB_CLIENT_ID).let { user ->
-            SocialAuthUser(user.googleUserId, user.idToken, user.email)
+            SocialAuthUser(user.googleUserId, user.accessToken, user.email)
         }
     }
 
