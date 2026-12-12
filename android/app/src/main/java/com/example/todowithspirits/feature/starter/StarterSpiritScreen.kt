@@ -30,6 +30,7 @@ import com.example.todowithspirits.component.LoadingOverlay
 import com.example.todowithspirits.component.SpiritsTodoPrimaryButton
 import com.example.todowithspirits.feature.starter.component.StarterSpiritCard
 import com.example.todowithspirits.feature.starter.model.StarterSpirit
+import com.example.todowithspirits.feature.starter.model.StarterSpiritOption
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEffect
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEvent
 import com.example.todowithspirits.feature.starter.state.StarterSpiritUiState
@@ -106,11 +107,11 @@ fun StarterSpiritScreen(
             Spacer(Modifier.height(40.dp))
 
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                uiState.spirits.forEachIndexed { slot, spirit ->
+                uiState.options.forEach { option ->
                     StarterSpiritCard(
-                        spirit = spirit,
-                        isSelected = uiState.selectedSlot == slot,
-                        onClick = { onEvent(StarterSpiritEvent.SpiritSelected(slot)) }
+                        spirit = option.spirit,
+                        isSelected = uiState.selectedSlot == option.slot,
+                        onClick = { onEvent(StarterSpiritEvent.SpiritSelected(option.slot)) }
                     )
                 }
             }
@@ -144,7 +145,11 @@ fun StarterSpiritScreen(
 private fun StarterSpiritScreenPreview() {
     SpiritTodoTheme {
         StarterSpiritScreen(
-            uiState = StarterSpiritUiState(meetId = 1, spirits = StarterSpirit.entries, selectedSlot = 1),
+            uiState = StarterSpiritUiState(
+                meetId = 1,
+                options = StarterSpirit.entries.mapIndexed { slot, spirit -> StarterSpiritOption(slot, spirit) },
+                selectedSlot = 1
+            ),
             isLoading = false,
             onEvent = {}
         )

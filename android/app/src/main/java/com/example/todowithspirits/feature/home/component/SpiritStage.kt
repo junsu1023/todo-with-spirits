@@ -204,13 +204,10 @@ fun SpiritStage(
                     }
                 }
         ) {
-            val defaultSpiritPainter = painterResource(R.drawable.widgetly_wind_spirit)
+            // 대표 정령을 받아 이미지를 불러오기 전에는 비워 둔다. (다른 정령이 잠깐 보이지 않게 기본 이미지를 두지 않음)
             AsyncImage(
                 model = spiritImageUrl,
                 contentDescription = spiritName,
-                placeholder = defaultSpiritPainter,
-                error = defaultSpiritPainter,
-                fallback = defaultSpiritPainter,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 18.dp, vertical = 9.dp)

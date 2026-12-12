@@ -41,10 +41,6 @@ import com.example.todowithspirits.feature.setting.main.viewmodel.WithdrawViewMo
 import com.example.todowithspirits.theme.SpiritTodoTheme
 import com.example.todowithspirits.util.ToastUtil
 
-// TODO: 대표 정령 정보(정령 종류)를 받을 수 있게 되면 대표 정령에 맞는 widgetly_*_sad 이미지로 바꾼다.
-//  (fire / flower / star / water / wind 가 있다) 지금은 대표 정령이 화면에 연동되어 있지 않아 바람 정령으로 고정.
-private val SadSpiritRes = R.drawable.widgetly_wind_sad
-
 @Composable
 fun WithdrawScreen(
     withdrawViewModel: WithdrawViewModel = hiltViewModel(),
@@ -73,13 +69,19 @@ fun WithdrawScreen(
             Spacer(Modifier.height(64.dp))
 
             // 배경 원과 그림자까지 포함된 일러스트다.
-            Image(
-                painter = painterResource(SadSpiritRes),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(250.dp)
-                    .align(Alignment.CenterHorizontally)
-            )
+            // 대표 정령을 받기 전에는 다른 정령이 잠깐 보이지 않게 자리만 비워 둔다.
+            val sadSpiritImageRes = uiState.sadSpiritImageRes
+            if (sadSpiritImageRes != null) {
+                Image(
+                    painter = painterResource(sadSpiritImageRes),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(250.dp)
+                        .align(Alignment.CenterHorizontally)
+                )
+            } else {
+                Spacer(Modifier.size(250.dp))
+            }
 
             Spacer(Modifier.height(32.dp))
 

@@ -11,7 +11,9 @@ import com.example.domain.usecase.GetUserProfileUseCase
 import com.example.domain.usecase.GetWithdrawalInfoUseCase
 import com.example.domain.usecase.WithdrawUseCase
 import com.example.todowithspirits.alarm.TaskAlarmScheduler
+import com.example.todowithspirits.R
 import com.example.todowithspirits.client.SocialAuthClient
+import com.example.todowithspirits.feature.bestiary.model.SpiritElement
 import com.example.todowithspirits.feature.setting.main.state.WithdrawUiState
 import com.example.todowithspirits.widget.TodoWidgetRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -35,6 +38,7 @@ class WithdrawViewModel @Inject constructor(
 
     init {
         loadUserProfile()
+        loadRepresentativeSpirit()
     }
 
     fun loadUserProfile() {
@@ -48,6 +52,17 @@ class WithdrawViewModel @Inject constructor(
                     Log.e(TAG, "getUserProfile failed!", it)
                     emitErrorMsg(it.localizedMessage ?: "내 정보를 불러오지 못했습니다")
                 }
+        }
+    }
+
+    // 대표 정령에 맞는 슬픈 표정을 보여준다. 정령을 찾지 못하면 바람 정령으로 보여준다.
+    private fun loadRepresentativeSpirit() {
+        viewModelScope.launch {
+            val element = getWithdrawalInfoUseCase()
+                .onFailure { Log.e(TAG, "getWithdrawalInfo failed!", it) }
+                .getOrNull()
+                ?.let { SpiritElement.fromAssetKey(it.imageKey) }
+            _uiState.update { it.copy(sadSpiritImageRes = element?.sadImageRes ?: R.drawable.widgetly_wind_sad) }
         }
     }
 

@@ -2,10 +2,12 @@ package com.example.todowithspirits.feature.starter.viewmodel
 
 import com.example.domain.model.MetSpirit
 import com.example.domain.model.SpiritEgg
+import com.example.domain.model.SpiritEggSpecies
 import com.example.domain.model.SpiritMeet
 import com.example.domain.usecase.MeetSpiritUseCase
 import com.example.domain.usecase.SelectSpiritCandidateUseCase
 import com.example.todowithspirits.feature.starter.model.StarterSpirit
+import com.example.todowithspirits.feature.starter.model.StarterSpiritOption
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEffect
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEvent
 import com.example.todowithspirits.testutil.FakeSpiritRepository
@@ -34,11 +36,18 @@ class StarterSpiritViewModelEventTest {
     private val testDispatcher = StandardTestDispatcher()
     private val spiritRepository = FakeSpiritRepository()
 
+    // 서버는 처음 만나기 후보를 마스터 데이터 순서(파이스트롱 → 운디 → 시로)로 주고 알 속 정령을 공개한다
     private val meet = SpiritMeet(
         meetId = 7,
-        candidates = listOf(SpiritEgg(0, "알", null), SpiritEgg(1, "알", null), SpiritEgg(2, "알", null)),
+        candidates = listOf(
+            egg(0, SpiritEggSpecies(2, "파이스트롱", "spirit_species_fire_main", null)),
+            egg(1, SpiritEggSpecies(3, "운디", "spirit_species_drop_main", null)),
+            egg(2, SpiritEggSpecies(6, "시로", "spirit_species_wind_main", null))
+        ),
         balance = 0
     )
+
+    private fun egg(slot: Int, species: SpiritEggSpecies?) = SpiritEgg(slot, "알", null, species)
     private val metSpirit = MetSpirit(10, "아기 정령", 2, "아쿠", null)
 
     @Before
@@ -56,7 +65,7 @@ class StarterSpiritViewModelEventTest {
         selectSpiritCandidateUseCase = SelectSpiritCandidateUseCase(spiritRepository)
     )
 
-    @Test fun enteringLoadsCandidatesAsCards() = runTest(testDispatcher) {
+    @Test fun enteringShowsCardsInDesignOrderMatchedToRevealedSpecies() = runTest(testDispatcher) {
         spiritRepository.meetResponses += Result.success(meet)
 
         val viewModel = buildViewModel()
@@ -64,18 +73,38 @@ class StarterSpiritViewModelEventTest {
 
         val state = viewModel.uiState.value
         assertEquals(7L, state.meetId)
-        assertEquals(StarterSpirit.entries, state.spirits)
+        assertEquals(
+            listOf(
+                StarterSpiritOption(2, StarterSpirit.WIND),
+                StarterSpiritOption(1, StarterSpirit.WATER),
+                StarterSpiritOption(0, StarterSpirit.FIRE)
+            ),
+            state.options
+        )
         assertNull(state.selectedSlot)
         assertFalse(state.canConfirm)
     }
 
-    @Test fun fewerCandidatesShowFewerCards() = runTest(testDispatcher) {
-        spiritRepository.meetResponses += Result.success(meet.copy(candidates = meet.candidates.take(2)))
+    @Test fun speciesWithoutCardIsHidden() = runTest(testDispatcher) {
+        val tree = egg(1, SpiritEggSpecies(7, "나무", "spirit_species_tree_main", null))
+        spiritRepository.meetResponses += Result.success(meet.copy(candidates = listOf(meet.candidates[0], tree)))
 
         val viewModel = buildViewModel()
         advanceUntilIdle()
 
-        assertEquals(listOf(StarterSpirit.WIND, StarterSpirit.WATER), viewModel.uiState.value.spirits)
+        assertEquals(listOf(StarterSpiritOption(0, StarterSpirit.FIRE)), viewModel.uiState.value.options)
+    }
+
+    @Test fun unrevealedCandidatesFallBackToCardOrder() = runTest(testDispatcher) {
+        spiritRepository.meetResponses += Result.success(meet.copy(candidates = listOf(egg(0, null), egg(1, null))))
+
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(StarterSpiritOption(0, StarterSpirit.WIND), StarterSpiritOption(1, StarterSpirit.WATER)),
+            viewModel.uiState.value.options
+        )
     }
 
     @Test fun selectingSpiritEnablesConfirm() = runTest(testDispatcher) {
@@ -128,12 +157,12 @@ class StarterSpiritViewModelEventTest {
 
         assertEquals("잔액이 부족합니다", error.await())
         assertTrue(viewModel.uiState.value.isLoadFailed)
-        assertTrue(viewModel.uiState.value.spirits.isEmpty())
+        assertTrue(viewModel.uiState.value.options.isEmpty())
 
         viewModel.onEvent(StarterSpiritEvent.RetryClicked)
         advanceUntilIdle()
 
         assertFalse(viewModel.uiState.value.isLoadFailed)
-        assertEquals(StarterSpirit.entries, viewModel.uiState.value.spirits)
+        assertEquals(3, viewModel.uiState.value.options.size)
     }
 }

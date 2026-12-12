@@ -4,9 +4,11 @@ import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
+import com.example.domain.model.SpiritEgg
 import com.example.domain.usecase.MeetSpiritUseCase
 import com.example.domain.usecase.SelectSpiritCandidateUseCase
 import com.example.todowithspirits.feature.starter.model.StarterSpirit
+import com.example.todowithspirits.feature.starter.model.StarterSpiritOption
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEffect
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEvent
 import com.example.todowithspirits.feature.starter.state.StarterSpiritUiState
@@ -56,7 +58,7 @@ class StarterSpiritViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             meetId = meet.meetId,
-                            spirits = StarterSpirit.entries.take(meet.candidates.size),
+                            options = meet.candidates.toOptions(),
                             selectedSlot = null
                         )
                     }
@@ -81,6 +83,23 @@ class StarterSpiritViewModel @Inject constructor(
                     emitErrorMsg(error.localizedMessage ?: "정령을 선택하지 못했습니다")
                 }
         }
+    }
+
+    // 알 속 정령이 공개된 후보는 같은 정령의 카드에 붙인다.
+    // 공개되지 않은 후보(예전에 받아 둔 후보)나 카드를 찾지 못한 경우는
+    // 고른 카드와 만나는 정령이 다를 수 있지만 카드 순서대로 붙인다.
+    private fun List<SpiritEgg>.toOptions(): List<StarterSpiritOption> {
+        val matched = if (any { it.species == null }) {
+            emptyList()
+        } else {
+            mapNotNull { egg ->
+                StarterSpirit.fromAssetKey(egg.species?.imageKey)?.let { StarterSpiritOption(egg.slot, it) }
+            }.sortedBy { it.spirit.ordinal }
+        }
+        if (matched.isNotEmpty()) return matched
+
+        Log.w(TAG, "starter candidates not matched to cards: ${map { it.species?.imageKey }}")
+        return zip(StarterSpirit.entries) { egg, spirit -> StarterSpiritOption(egg.slot, spirit) }
     }
 
     private fun sendEffect(effect: StarterSpiritEffect) {
