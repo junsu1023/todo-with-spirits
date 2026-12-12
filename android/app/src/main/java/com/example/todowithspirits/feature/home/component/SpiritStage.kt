@@ -70,6 +70,7 @@ private data class SpiritMenuIcon(
 fun SpiritStage(
     spiritName: String,
     spiritImageUrl: String?,
+    isSpiritImageFacingRight: Boolean,
     message: String,
     isMenuVisible: Boolean,
     onSpiritClick: () -> Unit,
@@ -187,7 +188,8 @@ fun SpiritStage(
                 .size(SpiritSize)
                 .graphicsLayer {
                     translationY = bounceY.value
-                    scaleX = if(isMovingRight) -1f else 1f
+                    // 이미지가 보는 방향과 움직이는 방향이 다를 때만 좌우를 뒤집는다.
+                    scaleX = if (isMovingRight == isSpiritImageFacingRight) 1f else -1f
                 }
                 .noRippleClickable {
                     onSpiritClick()

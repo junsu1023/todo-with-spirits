@@ -15,6 +15,7 @@ import com.example.todowithspirits.feature.home.state.HomeEffect
 import com.example.todowithspirits.feature.home.state.HomeEvent
 import com.example.todowithspirits.feature.home.state.HomeTodayTask
 import com.example.todowithspirits.feature.home.state.HomeUiState
+import com.example.todowithspirits.feature.bestiary.model.SpiritElement
 import com.example.todowithspirits.feature.home.state.SpiritInfo
 import com.example.todowithspirits.util.TaskRefreshBus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -115,7 +116,12 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             getCurrentSpiritUseCase()
                 .onSuccess { spirit ->
-                    _uiState.update { it.copy(spiritInfo = SpiritInfo(name = spirit.spiritName, imageUrl = spirit.imageUrl)) }
+                    val spiritInfo = SpiritInfo(
+                        name = spirit.spiritName,
+                        imageUrl = spirit.imageUrl,
+                        isImageFacingRight = SpiritElement.fromAssetKey(spirit.imageKey)?.isImageFacingRight ?: false
+                    )
+                    _uiState.update { it.copy(spiritInfo = spiritInfo) }
                 }
                 .onFailure { Log.e(TAG, "getCurrentSpirit failed!", it) }
         }

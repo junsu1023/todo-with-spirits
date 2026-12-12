@@ -4,6 +4,9 @@ import android.app.ActivityManager
 import android.app.Application
 import android.os.Build
 import android.os.Process
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import coil.decode.SvgDecoder
 import com.example.todowithspirits.alarm.TaskAlarmScheduler
 import com.example.todowithspirits.util.TaskRefreshBus
 import com.example.todowithspirits.widget.TodoWidgetRepository
@@ -16,7 +19,7 @@ import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 
 @HiltAndroidApp
-class SpiritsTodoApplication : Application() {
+class SpiritsTodoApplication : Application(), ImageLoaderFactory {
     @Inject
     lateinit var taskRefreshBus: TaskRefreshBus
 
@@ -46,6 +49,11 @@ class SpiritsTodoApplication : Application() {
                 .launchIn(applicationScope)
         }
     }
+
+    // AsyncImage가 쓰는 기본 ImageLoader. 서버 정령 이미지가 SVG라 SVG 디코더를 붙인다. (PNG 등은 그대로 처리)
+    override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
+        .components { add(SvgDecoder.Factory()) }
+        .build()
 
     private fun isMainProcess(): Boolean {
         val processName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

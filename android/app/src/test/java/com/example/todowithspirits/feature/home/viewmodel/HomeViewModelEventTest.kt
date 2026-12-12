@@ -89,8 +89,22 @@ class HomeViewModelEventTest {
 
     private val spiritRepository = FakeSpiritRepository()
 
-    private fun spirit(name: String, imageUrl: String?) =
-        Spirit(id = 50, spiritName = name, exp = 0, imageKey = null, imageUrl = imageUrl, traits = emptyList())
+    private fun spirit(name: String, imageUrl: String?, imageKey: String? = null) =
+        Spirit(id = 50, spiritName = name, exp = 0, imageKey = imageKey, imageUrl = imageUrl, traits = emptyList())
+
+    @Test fun spiritImageFacingFollowsSpecies() = runTest(testDispatcher) {
+        spiritRepository.currentSpiritResponse = Result.success(spirit("파이", null, "spirit_species_fire_main"))
+        val viewModel = buildViewModel()
+
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.spiritInfo.isImageFacingRight)
+
+        spiritRepository.currentSpiritResponse = Result.success(spirit("시로", null, "spirit_species_wind_main"))
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.spiritInfo.isImageFacingRight)
+    }
 
     @Test fun screenResumedShowsRepresentativeSpirit() = runTest(testDispatcher) {
         spiritRepository.currentSpiritResponse = Result.success(spirit("파이", "https://img/fire.png"))

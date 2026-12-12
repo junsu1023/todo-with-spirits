@@ -118,6 +118,7 @@ dependencies {
 
     // Image
     implementation(libs.coil.compose)
+    implementation(libs.coil.svg) // 서버 정령 이미지(SVG)
 
     // Splash
     implementation(libs.androidx.core.splashscreen)
