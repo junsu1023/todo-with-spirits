@@ -39,7 +39,6 @@ import com.example.todowithspirits.theme.SpiritTodoTheme
 @Composable
 fun HomeBottomButtons(
     onBestiaryClick: () -> Unit,
-    onForestClick: () -> Unit,
     onCalendarClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -57,10 +56,11 @@ fun HomeBottomButtons(
         )
 
         HomeBottomButton(
-            icon = R.drawable.widgetly_spirit_forest_disabled, // R.drawable.widgetly_spirit_forest,
+            // 정령의 숲(Unity)은 이후 업데이트에서 붙인다. 그 전까지는 잠금 버튼만 보여준다.
+            icon = R.drawable.widgetly_spirit_forest_disabled,
             label = R.string.forest,
-            isComingSoon = true, // TODO 정령의 숲 나오면 제거
-            onClick = { /* TODO 정령의 숲 나오면 주석 기 */ } // onForestClick
+            isComingSoon = true,
+            onClick = {}
         )
 
         HomeBottomButton(

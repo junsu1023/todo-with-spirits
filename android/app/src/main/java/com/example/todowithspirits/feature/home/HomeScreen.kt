@@ -14,6 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.core.content.ContextCompat
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.os.Build
+import android.content.pm.PackageManager
+import android.Manifest
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,7 +62,6 @@ fun HomeRoute(
     navigateToAlarm: () -> Unit,
     navigateToMyPage: () -> Unit,
     navigateToBestiary: () -> Unit,
-    navigateToForest: () -> Unit,
     navigateToCalendar: () -> Unit,
     navigateToAdd: () -> Unit,
     navigateToWardrobe: () -> Unit,
@@ -62,6 +70,8 @@ fun HomeRoute(
 ) {
     val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val isLoading by homeViewModel.isLoading.collectAsStateWithLifecycle()
+
+    RequestNotificationPermission()
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         homeViewModel.onEvent(HomeEvent.ScreenResumed)
@@ -72,7 +82,6 @@ fun HomeRoute(
             HomeEffect.NavigateToMyPage -> navigateToMyPage()
             HomeEffect.NavigateToAlarm -> navigateToAlarm()
             HomeEffect.NavigateToBestiary -> navigateToBestiary()
-            HomeEffect.NavigateToForest -> navigateToForest()
             HomeEffect.NavigateToCalendar -> navigateToCalendar()
             HomeEffect.NavigateToAdd -> navigateToAdd()
             HomeEffect.NavigateToWardrobe -> navigateToWardrobe()
@@ -133,6 +142,8 @@ fun HomeScreen(
 
                     SpiritStage(
                         spiritName = uiState.spiritInfo.name,
+                        spiritImageUrl = uiState.spiritInfo.imageUrl,
+                        isSpiritImageFacingRight = uiState.spiritInfo.isImageFacingRight,
                         message = "얼마 안남았어요!",
                         isMenuVisible = uiState.isSpiritMenuVisible,
                         onSpiritClick = { onEvent(HomeEvent.SpiritClicked) },
@@ -163,7 +174,6 @@ fun HomeScreen(
 
         HomeBottomButtons(
             onBestiaryClick = { onEvent(HomeEvent.BestiaryButtonClicked) },
-            onForestClick = { onEvent(HomeEvent.ForestButtonClicked) },
             onCalendarClick = { onEvent(HomeEvent.CalendarButtonClicked) },
             modifier = Modifier.align(Alignment.BottomCenter)
         )
@@ -218,4 +228,24 @@ private fun HomeHeader(
             }
         }
     )
+}
+
+// 로그인 후 홈에 처음 들어오면 일정 알림을 띄울 수 있도록 알림 권한(Android 13+)을 요청한다.
+// 다른 화면에서 돌아올 때 다시 묻지 않도록 요청 여부를 저장해 둔다. (거부가 반복되면 시스템이 더 묻지 않는다)
+@Composable
+private fun RequestNotificationPermission() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+
+    val context = LocalContext.current
+    var isRequested by rememberSaveable { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    LaunchedEffect(Unit) {
+        if (isRequested) return@LaunchedEffect
+        isRequested = true
+
+        val isGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!isGranted) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
 }

@@ -48,10 +48,20 @@ data class SpiritMeet(
 )
 
 // 후보 알. 알 이름·모양은 안에 든 정령과 무관하다.
+// 알 속 정령은 고른 뒤 공개되지만, 처음 만나기(가입 후 첫 정령 고르기)에만 species로 미리 알려준다.
 data class SpiritEgg(
     val slot: Int,
     val eggName: String,
-    val imageUrl: String?
+    val imageUrl: String?,
+    val species: SpiritEggSpecies? = null
+)
+
+// 알 속 정령 종류. 처음 만나기에만 내려온다.
+data class SpiritEggSpecies(
+    val speciesId: Long,
+    val speciesName: String,
+    val imageKey: String?, // Unity 에셋 키
+    val imageUrl: String? // 웹용 에셋이 아직 없으면 null
 )
 
 // 후보를 골라 새로 만난 정령. 새로 만난 정령은 자동으로 대표 정령이 된다.

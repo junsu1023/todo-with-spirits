@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.SpeechBubble
@@ -68,6 +69,8 @@ private data class SpiritMenuIcon(
 @Composable
 fun SpiritStage(
     spiritName: String,
+    spiritImageUrl: String?,
+    isSpiritImageFacingRight: Boolean,
     message: String,
     isMenuVisible: Boolean,
     onSpiritClick: () -> Unit,
@@ -185,7 +188,8 @@ fun SpiritStage(
                 .size(SpiritSize)
                 .graphicsLayer {
                     translationY = bounceY.value
-                    scaleX = if(isMovingRight) -1f else 1f
+                    // 이미지가 보는 방향과 움직이는 방향이 다를 때만 좌우를 뒤집는다.
+                    scaleX = if (isMovingRight == isSpiritImageFacingRight) 1f else -1f
                 }
                 .noRippleClickable {
                     onSpiritClick()
@@ -202,8 +206,9 @@ fun SpiritStage(
                     }
                 }
         ) {
-            Image(
-                painter = painterResource(R.drawable.widgetly_wind_spirit),
+            // 대표 정령을 받아 이미지를 불러오기 전에는 비워 둔다. (다른 정령이 잠깐 보이지 않게 기본 이미지를 두지 않음)
+            AsyncImage(
+                model = spiritImageUrl,
                 contentDescription = spiritName,
                 modifier = Modifier
                     .fillMaxSize()

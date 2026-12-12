@@ -26,6 +26,7 @@ import com.example.data.response.SignUpResponse
 import com.example.data.response.SocialLoginResponse
 import com.example.data.response.SpiritCollectionResponse
 import com.example.data.response.SpiritEggResponse
+import com.example.data.response.SpiritEggSpeciesResponse
 import com.example.data.response.SpiritResponse
 import com.example.data.response.SubscriptionResponse
 import com.example.data.response.TaskCalendarResponse
@@ -71,6 +72,7 @@ import com.example.domain.model.SocialProvider
 import com.example.domain.model.Spirit
 import com.example.domain.model.SpiritCollectionItem
 import com.example.domain.model.SpiritEgg
+import com.example.domain.model.SpiritEggSpecies
 import com.example.domain.model.SpiritMeet
 import com.example.domain.model.SpiritTrait
 import com.example.domain.model.Subscription
@@ -111,7 +113,8 @@ fun SocialLoginResponse.toDomain(): SocialLoginSession = SocialLoginSession(
     nickname = nickname,
     accessToken = accessToken,
     refreshToken = refreshToken,
-    tokenType = tokenType
+    tokenType = tokenType,
+    isNewUser = isNewUser
 )
 
 fun TaskDetailResponse.toDomain(): Task = Task(
@@ -262,6 +265,14 @@ fun MeetSpiritResponse.toDomain(): SpiritMeet = SpiritMeet(
 fun SpiritEggResponse.toDomain(): SpiritEgg = SpiritEgg(
     slot = slot,
     eggName = eggName,
+    imageUrl = image?.url,
+    species = species?.toDomain()
+)
+
+fun SpiritEggSpeciesResponse.toDomain(): SpiritEggSpecies = SpiritEggSpecies(
+    speciesId = speciesId,
+    speciesName = speciesName,
+    imageKey = image?.key,
     imageUrl = image?.url
 )
 
@@ -277,6 +288,7 @@ fun WithdrawalInfoResponse.toDomain(): WithdrawalInfo = WithdrawalInfo(
     nickname = nickname,
     spiritId = spiritId,
     spiritName = spiritName,
+    imageKey = image?.key,
     imageUrl = image?.url
 )
 

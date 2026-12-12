@@ -23,6 +23,6 @@ sealed interface CalendarEvent {
     data class SearchInputChanged(val input: String) : CalendarEvent
     data object SearchSubmitted : CalendarEvent
     data class RecentSearchClicked(val query: String) : CalendarEvent
-    data class RecentSearchRemoved(val query: String) : CalendarEvent
+    data class RecentSearchRemoved(val historyId: Long) : CalendarEvent
     data object RecentSearchesCleared : CalendarEvent
 }

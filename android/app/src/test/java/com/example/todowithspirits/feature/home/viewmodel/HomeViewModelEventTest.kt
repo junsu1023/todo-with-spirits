@@ -8,11 +8,14 @@ import com.example.domain.usecase.DeleteTasksUseCase
 import com.example.domain.model.NotificationCategory
 import com.example.domain.model.NotificationItem
 import com.example.domain.model.NotificationPage
+import com.example.domain.model.Spirit
+import com.example.domain.usecase.GetCurrentSpiritUseCase
 import com.example.domain.usecase.GetNotificationsUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
 import com.example.todowithspirits.feature.home.state.HomeEffect
 import com.example.todowithspirits.feature.home.state.HomeEvent
 import com.example.todowithspirits.testutil.FakeNotificationRepository
+import com.example.todowithspirits.testutil.FakeSpiritRepository
 import com.example.todowithspirits.testutil.FakeTaskRepository
 import com.example.todowithspirits.util.TaskRefreshBus
 import kotlinx.coroutines.Dispatchers
@@ -80,8 +83,66 @@ class HomeViewModelEventTest {
         cancelTaskCompletionUseCase = CancelTaskCompletionUseCase(repository),
         deleteTasksUseCase = DeleteTasksUseCase(repository),
         getNotificationsUseCase = GetNotificationsUseCase(notificationRepository),
+        getCurrentSpiritUseCase = GetCurrentSpiritUseCase(spiritRepository),
         taskRefreshBus = TaskRefreshBus()
     )
+
+    private val spiritRepository = FakeSpiritRepository()
+
+    private fun spirit(name: String, imageUrl: String?, imageKey: String? = null) =
+        Spirit(id = 50, spiritName = name, exp = 0, imageKey = imageKey, imageUrl = imageUrl, traits = emptyList())
+
+    @Test fun spiritImageFacingFollowsSpecies() = runTest(testDispatcher) {
+        spiritRepository.currentSpiritResponse = Result.success(spirit("파이", null, "spirit_species_fire_main"))
+        val viewModel = buildViewModel()
+
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.spiritInfo.isImageFacingRight)
+
+        spiritRepository.currentSpiritResponse = Result.success(spirit("시로", null, "spirit_species_wind_main"))
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.spiritInfo.isImageFacingRight)
+    }
+
+    @Test fun screenResumedShowsRepresentativeSpirit() = runTest(testDispatcher) {
+        spiritRepository.currentSpiritResponse = Result.success(spirit("파이", "https://img/fire.png"))
+        val viewModel = buildViewModel()
+
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+
+        assertEquals("파이", viewModel.uiState.value.spiritInfo.name)
+        assertEquals("https://img/fire.png", viewModel.uiState.value.spiritInfo.imageUrl)
+    }
+
+    @Test fun screenResumedAgainReflectsChangedRepresentativeSpirit() = runTest(testDispatcher) {
+        spiritRepository.currentSpiritResponse = Result.success(spirit("파이", "https://img/fire.png"))
+        val viewModel = buildViewModel()
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+
+        spiritRepository.currentSpiritResponse = Result.success(spirit("시로", "https://img/wind.png"))
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+
+        assertEquals("시로", viewModel.uiState.value.spiritInfo.name)
+        assertEquals("https://img/wind.png", viewModel.uiState.value.spiritInfo.imageUrl)
+    }
+
+    @Test fun representativeSpiritFailureKeepsPreviousSpirit() = runTest(testDispatcher) {
+        spiritRepository.currentSpiritResponse = Result.success(spirit("파이", "https://img/fire.png"))
+        val viewModel = buildViewModel()
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+
+        spiritRepository.currentSpiritResponse = Result.failure(IllegalStateException("네트워크 오류"))
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+
+        assertEquals("파이", viewModel.uiState.value.spiritInfo.name)
+    }
 
     @Test fun initLoadsTodayTasksFromCalendarApi() = runTest(testDispatcher) {
         val viewModel = buildViewModel()
@@ -145,10 +206,6 @@ class HomeViewModelEventTest {
     @Test fun bottomButtonsSendNavigateEffects() = runTest(testDispatcher) {
         val viewModel = buildViewModel()
         advanceUntilIdle()
-
-        viewModel.onEvent(HomeEvent.ForestButtonClicked)
-        advanceUntilIdle()
-        assertEquals(HomeEffect.NavigateToForest, viewModel.effect.first())
 
         viewModel.onEvent(HomeEvent.CalendarButtonClicked)
         advanceUntilIdle()

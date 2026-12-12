@@ -57,6 +57,7 @@ private const val SIGN_UP_BOTTOM_RATIO = 102f / 800f
 @Composable
 fun LoginRoute(
     navigateToHome: () -> Unit,
+    navigateToStarterSpirit: () -> Unit,
     navigateToEmailLogin: () -> Unit,
     navigateToSignUp: () -> Unit,
     loginViewModel: LoginViewModel = hiltViewModel()
@@ -78,6 +79,7 @@ fun LoginRoute(
                 loginViewModel.onEvent(LoginEvent.SocialAuthFinished(effect.provider, result))
             }
             LoginEffect.NavigateToHome -> navigateToHome()
+            LoginEffect.NavigateToStarterSpirit -> navigateToStarterSpirit()
             LoginEffect.NavigateToEmailLogin -> navigateToEmailLogin()
             LoginEffect.NavigateToSignUp -> navigateToSignUp()
         }

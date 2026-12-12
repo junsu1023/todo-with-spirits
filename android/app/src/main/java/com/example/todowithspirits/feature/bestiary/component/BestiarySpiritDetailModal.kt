@@ -190,7 +190,7 @@ private fun OwnedSpiritHeader(
                 contentAlignment = Alignment.Center
             ) {
                 Image(
-                    painter = painterResource(R.drawable.widgetly_lotus_28),
+                    painter = painterResource(R.drawable.widgetly_lotus_20),
                     contentDescription = null,
                     modifier = Modifier.size(28.dp)
                 )

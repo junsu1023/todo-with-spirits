@@ -6,5 +6,6 @@ data class SocialLoginResponse(
     val nickname: String,
     val accessToken: String,
     val refreshToken: String,
-    val tokenType: String
+    val tokenType: String,
+    val isNewUser: Boolean
 )

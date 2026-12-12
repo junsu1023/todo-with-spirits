@@ -17,7 +17,7 @@ import com.example.todowithspirits.feature.add.AddRoute
 import com.example.todowithspirits.feature.add.viewmodel.ADD_DATE_ARG
 import com.example.todowithspirits.feature.alarm.AlarmRoute
 import com.example.todowithspirits.feature.bestiary.BestiaryRoute
-import com.example.todowithspirits.feature.forest.ForestScreen
+import com.example.todowithspirits.feature.findpw.FindPasswordRoute
 import com.example.todowithspirits.feature.setting.main.WithdrawScreen
 import com.example.todowithspirits.feature.setting.data.DataSettingRoute
 import com.example.todowithspirits.feature.setting.display.DisplaySettingRoute
@@ -31,6 +31,7 @@ import com.example.todowithspirits.feature.login.EmailLoginRoute
 import com.example.todowithspirits.feature.login.LoginRoute
 import com.example.todowithspirits.feature.signup.SignUpScreen
 import com.example.todowithspirits.feature.splash.SplashScreen
+import com.example.todowithspirits.feature.starter.StarterSpiritRoute
 import com.example.todowithspirits.feature.home.HomeRoute
 import com.example.todowithspirits.feature.wardrobe.WardrobeRoute
 import com.example.todowithspirits.feature.setting.main.MainSettingRoute
@@ -76,6 +77,12 @@ fun SpiritsTodoNavigation(
         }
     }
     val onBack: () -> Unit = { navController.popBackStack() }
+    // 가입 직후: 로그인/회원가입 화면을 백스택에서 지우고 첫 정령 선택으로 간다.
+    val navigateToStarterSpirit: () -> Unit = {
+        navController.navigate(Screen.StarterSpirit.route) {
+            popUpTo(Screen.Login.route) { inclusive = true }
+        }
+    }
 
     val context = LocalContext.current
 
@@ -113,6 +120,7 @@ fun SpiritsTodoNavigation(
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
                 },
+                navigateToStarterSpirit = navigateToStarterSpirit,
                 navigateToEmailLogin = { navController.navigate(Screen.EmailLogin.route) },
                 navigateToSignUp = { navController.navigate(Screen.SignUp.route) }
             )
@@ -125,16 +133,27 @@ fun SpiritsTodoNavigation(
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
-                }
+                },
+                navigateToFindPassword = { navController.navigate(Screen.FindPassword.route) }
             )
+        }
+
+        composable(Screen.FindPassword.route) {
+            FindPasswordRoute(navigateBack = onBack)
         }
 
         composable(Screen.SignUp.route) {
             SignUpScreen(
                 onBack = onBack,
-                onSignUpSuccess = {
+                onSignUpSuccess = navigateToStarterSpirit
+            )
+        }
+
+        composable(Screen.StarterSpirit.route) {
+            StarterSpiritRoute(
+                navigateToHome = {
                     navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
+                        popUpTo(Screen.StarterSpirit.route) { inclusive = true }
                     }
                 }
             )
@@ -145,7 +164,6 @@ fun SpiritsTodoNavigation(
                 navigateToAlarm = navigateToAlarm,
                 navigateToMyPage = { navigateFromHome(Screen.MainSetting.route) },
                 navigateToBestiary = { navigateFromHome(Screen.Bestiary.route) },
-                navigateToForest = { navigateFromHome(Screen.Forest.route) },
                 navigateToCalendar = { navigateFromHome(Screen.Calendar.route) },
                 navigateToAdd = { navigateFromHome(Screen.Add.route) },
                 navigateToWardrobe = { navigateFromHome(Screen.Wardrobe.route) },
@@ -168,7 +186,7 @@ fun SpiritsTodoNavigation(
             route = "${Screen.Search.route}?$SEARCH_QUERY_ARG={$SEARCH_QUERY_ARG}",
             arguments = listOf(navArgument(SEARCH_QUERY_ARG) { type = NavType.StringType; defaultValue = "" })
         ) {
-            SearchRoute(navigateBack = onBack)
+            SearchRoute(navigateBack = onBack, navigateToEditTask = navigateToEditTask)
         }
 
         composable(Screen.Bestiary.route) {
@@ -177,10 +195,6 @@ fun SpiritsTodoNavigation(
 
         composable(Screen.Wardrobe.route) {
             WardrobeRoute(navigateBack = onBack)
-        }
-
-        composable(Screen.Forest.route) {
-            ForestScreen(onReturnToHome = navigateToHome)
         }
 
         composable(

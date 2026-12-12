@@ -3,6 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 일정 알림 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".SpiritsTodoApplication"
@@ -65,6 +69,23 @@
                 android:resource="@xml/widget_weekly_info" />
         </receiver>
 
+        <!-- 일정 알림 -->
+        <receiver
+            android:name=".alarm.TaskAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".alarm.TaskAlarmRescheduleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- 위젯 '+' 버튼으로 여는 일정 추가 화면. 앱과 다른 태스크로 떠서 저장하면 홈 화면으로 돌아간다. -->
         <activity
             android:name=".widget.WidgetAddTaskActivity"
@@ -88,28 +109,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Unity as a Library (Forest). unityLibrary가 선언하는 기본 launcher Activity는 제거하고
-             호스트의 숲 Activity를 exported=false로 등록한다. -->
-        <activity android:name="com.unity3d.player.UnityPlayerGameActivity" tools:node="remove" />
-        <activity android:name="com.unity3d.player.UnityPlayerActivity" tools:node="remove" />
-
-        <activity
-            android:name=".feature.forest.ForestUnityActivity"
-            android:exported="false"
-            android:launchMode="singleTask"
-            android:taskAffinity="${applicationId}.forest"
-            android:process=":forest"
-            android:excludeFromRecents="true"
-            android:screenOrientation="portrait"
-            android:hardwareAccelerated="false"
-            android:resizeableActivity="true"
-            android:enableOnBackInvokedCallback="false"
-            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
-            android:theme="@style/BaseUnityGameActivityTheme">
-            <meta-data android:name="unityplayer.UnityActivity" android:value="true" />
-            <meta-data android:name="android.app.lib_name" android:value="game" />
-            <meta-data android:name="notch_support" android:value="true" />
-        </activity>
     </application>
 
 </manifest>

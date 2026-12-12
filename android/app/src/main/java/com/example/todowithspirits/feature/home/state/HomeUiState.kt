@@ -24,7 +24,9 @@ data class HomeUiState(
 
 @Immutable
 data class SpiritInfo(
-    val name: String = ""
+    val name: String = "",
+    val imageUrl: String? = null, // 대표 정령 종류 이미지. 받기 전이거나 없으면 비워 둔다
+    val isImageFacingRight: Boolean = false // 이미지가 기본으로 오른쪽을 보는지 (정령마다 다르다)
 )
 
 // 홈 '오늘 일정' 카드에 펼쳐지는 항목

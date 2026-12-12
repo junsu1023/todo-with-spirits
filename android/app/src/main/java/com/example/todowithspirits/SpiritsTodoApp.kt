@@ -49,7 +49,7 @@ fun SpiritsTodoApp(mainViewModel: MainViewModel = hiltViewModel()) {
     BackHandler(enabled = currentRoute != null) {
         when (currentRoute) {
             Screen.Home.route -> confirmExit()
-            in setOf(Screen.Forest.route, Screen.Calendar.route) -> {
+            Screen.Calendar.route -> {
                 val movedToHome = navController.popBackStack(Screen.Home.route, inclusive = false)
                 if (!movedToHome) {
                     navController.navigate(Screen.Home.route) {

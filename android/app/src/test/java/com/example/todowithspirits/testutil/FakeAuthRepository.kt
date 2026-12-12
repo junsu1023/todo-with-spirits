@@ -98,11 +98,27 @@ class FakeAuthRepository : AuthRepository {
 
     private fun notUsed(): Nothing = error("이 테스트에서는 쓰지 않는다")
 
-    override suspend fun sendPasswordResetMail(email: String): Result<Unit> = Result.success(Unit)
+    var sendPasswordResetMailResponse: Result<Unit> = Result.success(Unit)
+    val sendPasswordResetMailRequests = mutableListOf<String>()
+    var verifyPasswordResetCodeResponse: Result<Unit> = Result.success(Unit)
+    val verifyPasswordResetCodeRequests = mutableListOf<Pair<String, String>>()
+    var resetPasswordResponse: Result<Unit> = Result.success(Unit)
+    val resetPasswordRequests = mutableListOf<Triple<String, String, String>>()
 
-    override suspend fun verifyPasswordResetCode(email: String, code: String): Result<Unit> = Result.success(Unit)
+    override suspend fun sendPasswordResetMail(email: String): Result<Unit> {
+        sendPasswordResetMailRequests += email
+        return sendPasswordResetMailResponse
+    }
 
-    override suspend fun resetPassword(email: String, code: String, newPassword: String): Result<Unit> = Result.success(Unit)
+    override suspend fun verifyPasswordResetCode(email: String, code: String): Result<Unit> {
+        verifyPasswordResetCodeRequests += email to code
+        return verifyPasswordResetCodeResponse
+    }
+
+    override suspend fun resetPassword(email: String, code: String, newPassword: String): Result<Unit> {
+        resetPasswordRequests += Triple(email, code, newPassword)
+        return resetPasswordResponse
+    }
 
     override suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> = Result.success(Unit)
 

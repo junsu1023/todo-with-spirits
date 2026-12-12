@@ -8,7 +8,7 @@ data class SignUpUiState(
     val confirmPassword: String = "",
     val verificationCode: String = "",
     val verificationRemainingSeconds: Int = 0,
-    val nickname: String = "행복한돼지123",
+    val nickname: String = "", // 가입 후 서버가 만든 임시 닉네임으로 채운다
     val fieldErrors: Map<String, String> = emptyMap(),
     val step: SignUpStep = SignUpStep.CREDENTIALS
 ) {

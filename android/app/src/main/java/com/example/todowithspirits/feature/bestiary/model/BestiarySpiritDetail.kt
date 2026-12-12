@@ -8,11 +8,30 @@ import com.example.todowithspirits.theme.SpiritElementColor
 import com.example.todowithspirits.theme.SpiritElementColors
 import java.time.LocalDate
 
-enum class SpiritElement(val color: SpiritElementColor, @DrawableRes val traitIconRes: Int) {
-    NATURE(SpiritElementColors.nature, R.drawable.widgetly_wind_spirit),
-    WIND(SpiritElementColors.wind, R.drawable.widgetly_wind_spirit),
-    WATER(SpiritElementColors.water, R.drawable.widgetly_wind_spirit),
-    FIRE(SpiritElementColors.fire, R.drawable.widgetly_wind_spirit)
+// assetKeyPrefixes: 서버 정령 종류 에셋 키(예: spirit_species_fire_main, spirit_species_fire_sad)에서
+// spirit_species_ 뒤에 오는 속성 이름
+// isImageFacingRight: 서버 정령 이미지(*_main)가 기본으로 오른쪽을 보고 있는지. 홈에서 움직이는 방향으로 돌려 세울 때 쓴다
+enum class SpiritElement(
+    val color: SpiritElementColor,
+    @DrawableRes val traitIconRes: Int,
+    @DrawableRes val sadImageRes: Int,
+    val isImageFacingRight: Boolean,
+    private val assetKeyPrefixes: List<String>
+) {
+    // TODO: 나무 정령 슬픈 표정이 어떤 리소스인지, 이미지가 어느 쪽을 보는지 확인 전이라 flower / 왼쪽으로 둔다.
+    NATURE(SpiritElementColors.nature, R.drawable.widgetly_wind_spirit, R.drawable.widgetly_flower_sad, false, listOf("tree", "nature")),
+    WIND(SpiritElementColors.wind, R.drawable.widgetly_wind_spirit, R.drawable.widgetly_wind_sad, false, listOf("wind")),
+    WATER(SpiritElementColors.water, R.drawable.widgetly_wind_spirit, R.drawable.widgetly_water_sad, true, listOf("drop", "water")),
+    FIRE(SpiritElementColors.fire, R.drawable.widgetly_wind_spirit, R.drawable.widgetly_fire_sad, true, listOf("fire"));
+
+    companion object {
+        private const val SPECIES_ASSET_KEY_PREFIX = "spirit_species_"
+
+        fun fromAssetKey(key: String?): SpiritElement? {
+            val speciesKey = key?.lowercase()?.removePrefix(SPECIES_ASSET_KEY_PREFIX) ?: return null
+            return entries.find { element -> element.assetKeyPrefixes.any(speciesKey::startsWith) }
+        }
+    }
 }
 
 // 도감에서 정령을 눌렀을 때 띄우는 모달 내용. 보유한 정령은 상세 카드, 미발견 정령은 힌트를 보여준다.

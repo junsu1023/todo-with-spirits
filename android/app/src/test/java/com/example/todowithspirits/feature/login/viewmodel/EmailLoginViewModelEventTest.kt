@@ -10,6 +10,7 @@ import com.example.domain.usecase.RestoreSessionUseCase
 import com.example.todowithspirits.feature.login.state.EmailLoginEffect
 import com.example.todowithspirits.feature.login.state.EmailLoginEvent
 import com.example.todowithspirits.testutil.FakeAuthRepository
+import com.example.todowithspirits.testutil.testTaskAlarmScheduler
 import com.example.todowithspirits.testutil.FakeTaskRepository
 import com.example.todowithspirits.util.TaskRefreshBus
 import com.example.todowithspirits.widget.TodoWidgetRepository
@@ -55,7 +56,8 @@ class EmailLoginViewModelEventTest {
             completeTaskUseCase = CompleteTaskUseCase(taskRepository),
             cancelTaskCompletionUseCase = CancelTaskCompletionUseCase(taskRepository),
             taskRefreshBus = TaskRefreshBus()
-        )
+        ),
+        taskAlarmScheduler = testTaskAlarmScheduler()
     )
 
     private fun EmailLoginViewModel.submit() {

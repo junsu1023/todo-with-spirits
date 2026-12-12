@@ -1,5 +1,11 @@
 package com.example.todowithspirits.feature.add
 
+import android.app.AlarmManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -21,7 +30,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.domain.model.AlarmOption
 import com.example.todowithspirits.R
+import com.example.todowithspirits.component.ConfirmDialog
 import com.example.todowithspirits.component.LoadingOverlay
 import com.example.todowithspirits.component.SpiritsTodoPrimaryButton
 import com.example.todowithspirits.component.TopNaviBar
@@ -65,12 +76,46 @@ fun AddRoute(
         }
     }
 
-    AddScreen(
-        uiState = uiState,
-        isLoading = isLoading,
-        onEvent = addViewModel::onEvent
-    )
+    // 정확한 시각 알람 권한이 없으면(Android 12+, 14부터는 기본 거부) 알림이 늦게 올 수 있어 설정 화면으로 안내한다.
+    var showExactAlarmDialog by remember { mutableStateOf(false) }
+    // 알림 권한은 홈에 처음 들어올 때 요청한다.
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        AddScreen(
+            uiState = uiState,
+            isLoading = isLoading,
+            onEvent = { event ->
+                if (event is AddEvent.AlarmOptionChanged &&
+                    event.option != AlarmOption.NONE &&
+                    !context.canScheduleExactAlarms()
+                ) {
+                    showExactAlarmDialog = true
+                }
+                addViewModel.onEvent(event)
+            }
+        )
+
+        if (showExactAlarmDialog) {
+            ConfirmDialog(
+                title = stringResource(R.string.exact_alarm_dialog_title),
+                message = stringResource(R.string.exact_alarm_dialog_message),
+                confirmText = stringResource(R.string.exact_alarm_dialog_confirm),
+                onCancel = { showExactAlarmDialog = false },
+                onConfirm = {
+                    showExactAlarmDialog = false
+                    // 허용하면 TaskAlarmRescheduleReceiver가 권한 변경을 받아 알림을 다시 예약한다.
+                    context.startActivity(
+                        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
+                    )
+                }
+            )
+        }
+    }
 }
+
+private fun Context.canScheduleExactAlarms(): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+        getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
 @Composable
 fun AddScreen(
