@@ -77,7 +77,7 @@ fun CredentialsStep(
 
             uiState.fieldErrors["email"]?.let { FieldHintText(text = it, isError = true) }
 
-            Spacer(Modifier.height(if(uiState.fieldErrors["email"] != null) 42.dp else 24.dp))
+            Spacer(Modifier.height(if(uiState.fieldErrors["email"] != null) 24.dp else 42.dp))
 
             Text(
                 text = stringResource(R.string.password),
