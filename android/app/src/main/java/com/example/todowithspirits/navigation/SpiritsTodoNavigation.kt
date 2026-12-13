@@ -31,6 +31,7 @@ import com.example.todowithspirits.feature.login.EmailLoginRoute
 import com.example.todowithspirits.feature.login.LoginRoute
 import com.example.todowithspirits.feature.signup.SignUpScreen
 import com.example.todowithspirits.feature.splash.SplashScreen
+import com.example.todowithspirits.feature.splash.viewmodel.SplashDestination
 import com.example.todowithspirits.feature.starter.StarterSpiritRoute
 import com.example.todowithspirits.feature.home.HomeRoute
 import com.example.todowithspirits.feature.wardrobe.WardrobeRoute
@@ -77,7 +78,7 @@ fun SpiritsTodoNavigation(
         }
     }
     val onBack: () -> Unit = { navController.popBackStack() }
-    // 가입 직후: 로그인/회원가입 화면을 백스택에서 지우고 첫 정령 선택으로 간다.
+    // 대표 정령이 없는 계정(가입 직후 등): 로그인/회원가입 화면을 백스택에서 지우고 첫 정령 선택으로 간다.
     val navigateToStarterSpirit: () -> Unit = {
         navController.navigate(Screen.StarterSpirit.route) {
             popUpTo(Screen.Login.route) { inclusive = true }
@@ -104,8 +105,12 @@ fun SpiritsTodoNavigation(
     ) {
         composable(Screen.Splash.route) {
             SplashScreen(
-                onSplashFinished = { isLoggedIn ->
-                    val destination = if (isLoggedIn) Screen.Home.route else Screen.Login.route
+                onSplashFinished = { splashDestination ->
+                    val destination = when (splashDestination) {
+                        SplashDestination.LOGIN -> Screen.Login.route
+                        SplashDestination.STARTER_SPIRIT -> Screen.StarterSpirit.route
+                        SplashDestination.HOME -> Screen.Home.route
+                    }
                     navController.navigate(destination) {
                         popUpTo(Screen.Splash.route) { inclusive = true }
                     }
@@ -134,6 +139,7 @@ fun SpiritsTodoNavigation(
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
                 },
+                navigateToStarterSpirit = navigateToStarterSpirit,
                 navigateToFindPassword = { navController.navigate(Screen.FindPassword.route) }
             )
         }

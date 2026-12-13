@@ -41,6 +41,7 @@ import com.example.todowithspirits.util.ObserveAsEffect
 fun EmailLoginRoute(
     navigateBack: () -> Unit,
     navigateToHome: () -> Unit,
+    navigateToStarterSpirit: () -> Unit,
     navigateToFindPassword: () -> Unit = {},
     emailLoginViewModel: EmailLoginViewModel = hiltViewModel()
 ) {
@@ -51,6 +52,7 @@ fun EmailLoginRoute(
         when (effect) {
             EmailLoginEffect.NavigateBack -> navigateBack()
             EmailLoginEffect.NavigateToHome -> navigateToHome()
+            EmailLoginEffect.NavigateToStarterSpirit -> navigateToStarterSpirit()
             EmailLoginEffect.NavigateToFindPassword -> navigateToFindPassword()
         }
     }

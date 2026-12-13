@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.todowithspirits.R
 import com.example.todowithspirits.feature.splash.viewmodel.SplashViewModel
 import com.example.todowithspirits.theme.Pretendard
+import com.example.todowithspirits.feature.splash.viewmodel.SplashDestination
 import com.example.todowithspirits.theme.SpiritTodoTheme
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -46,9 +47,9 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun SplashScreen(
     splashViewModel: SplashViewModel = hiltViewModel(),
-    onSplashFinished: (isLoggedIn: Boolean) -> Unit,
+    onSplashFinished: (SplashDestination) -> Unit,
 ) {
-    val isLoggedIn by splashViewModel.isLoggedIn.collectAsStateWithLifecycle()
+    val destination by splashViewModel.destination.collectAsStateWithLifecycle()
     var minDurationPassed by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -56,9 +57,9 @@ fun SplashScreen(
         minDurationPassed = true
     }
 
-    LaunchedEffect(isLoggedIn, minDurationPassed) {
+    LaunchedEffect(destination, minDurationPassed) {
         if (minDurationPassed) {
-            isLoggedIn?.let(onSplashFinished)
+            destination?.let(onSplashFinished)
         }
     }
 
