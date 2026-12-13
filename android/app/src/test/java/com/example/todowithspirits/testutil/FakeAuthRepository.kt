@@ -77,9 +77,12 @@ class FakeAuthRepository : AuthRepository {
     }
 
     // TodoWidgetRepository.requestUpdate()가 여기까지만 진행되고 실제 위젯(Glance)은 건드리지 않도록 멈춰 둔다.
+    // null이면 응답 없이 기다린다 (위젯 갱신 요청 여부만 확인하는 테스트용)
+    var restoreSessionResult: Boolean? = null
+
     override suspend fun restoreSession(): Boolean {
         restoreSessionRequested.complete(Unit)
-        awaitCancellation()
+        return restoreSessionResult ?: awaitCancellation()
     }
 
     var logoutResponse: Result<Unit> = Result.success(Unit)

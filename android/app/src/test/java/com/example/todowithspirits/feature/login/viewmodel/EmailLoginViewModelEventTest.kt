@@ -6,11 +6,13 @@ import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
 import com.example.domain.usecase.LoginUseCase
+import com.example.domain.usecase.NeedsStarterSpiritUseCase
 import com.example.domain.usecase.RestoreSessionUseCase
 import com.example.todowithspirits.feature.login.state.EmailLoginEffect
 import com.example.todowithspirits.feature.login.state.EmailLoginEvent
 import com.example.todowithspirits.testutil.FakeAuthRepository
 import com.example.todowithspirits.testutil.testTaskAlarmScheduler
+import com.example.todowithspirits.testutil.testUserProfile
 import com.example.todowithspirits.testutil.FakeTaskRepository
 import com.example.todowithspirits.util.TaskRefreshBus
 import com.example.todowithspirits.widget.TodoWidgetRepository
@@ -49,6 +51,7 @@ class EmailLoginViewModelEventTest {
 
     private fun buildViewModel() = EmailLoginViewModel(
         loginUseCase = LoginUseCase(authRepository),
+        needsStarterSpiritUseCase = NeedsStarterSpiritUseCase(authRepository),
         todoWidgetRepository = TodoWidgetRepository(
             context = ContextWrapper(null),
             restoreSessionUseCase = RestoreSessionUseCase(authRepository),
@@ -107,11 +110,24 @@ class EmailLoginViewModelEventTest {
         authRepository.loginResponse.complete(
             Result.success(LoginSession(1, "a@b.com", "정령", "access", "refresh", "Bearer"))
         )
+        authRepository.userProfileResponse.complete(Result.success(testUserProfile()))
 
         assertEquals(EmailLoginEffect.NavigateToHome, viewModel.effect.first())
         runCurrent()
         assertFalse(viewModel.isLoading.value)
         authRepository.restoreSessionRequested.await()
+    }
+
+    @Test fun accountWithoutRepresentativeSpiritNavigatesToStarterSpirit() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+
+        viewModel.submit()
+        authRepository.loginResponse.complete(
+            Result.success(LoginSession(1, "a@b.com", "정령", "access", "refresh", "Bearer"))
+        )
+        authRepository.userProfileResponse.complete(Result.success(testUserProfile(representativeSpiritId = null)))
+
+        assertEquals(EmailLoginEffect.NavigateToStarterSpirit, viewModel.effect.first())
     }
 
     @Test fun loginFailedShowsMessageUntilDismissed() = runTest(testDispatcher) {

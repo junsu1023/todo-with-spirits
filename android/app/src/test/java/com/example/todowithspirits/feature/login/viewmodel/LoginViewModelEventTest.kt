@@ -6,6 +6,7 @@ import com.example.domain.model.SocialProvider
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
+import com.example.domain.usecase.NeedsStarterSpiritUseCase
 import com.example.domain.usecase.RestoreSessionUseCase
 import com.example.domain.usecase.SocialLoginUseCase
 import com.example.todowithspirits.client.SocialAuthUser
@@ -13,6 +14,7 @@ import com.example.todowithspirits.feature.login.state.LoginEffect
 import com.example.todowithspirits.feature.login.state.LoginEvent
 import com.example.todowithspirits.testutil.FakeAuthRepository
 import com.example.todowithspirits.testutil.testTaskAlarmScheduler
+import com.example.todowithspirits.testutil.testUserProfile
 import com.example.todowithspirits.testutil.FakeTaskRepository
 import com.example.todowithspirits.util.TaskRefreshBus
 import com.example.todowithspirits.widget.TodoWidgetRepository
@@ -56,6 +58,7 @@ class LoginViewModelEventTest {
 
     private fun buildViewModel() = LoginViewModel(
         socialLoginUseCase = SocialLoginUseCase(authRepository),
+        needsStarterSpiritUseCase = NeedsStarterSpiritUseCase(authRepository),
         todoWidgetRepository = TodoWidgetRepository(
             context = ContextWrapper(null),
             restoreSessionUseCase = RestoreSessionUseCase(authRepository),
@@ -78,7 +81,7 @@ class LoginViewModelEventTest {
         SocialProvider.KAKAO,
         Result.success(SocialAuthUser("id", "token", "a@b.com"))
     )
-    private val session = SocialLoginSession(1, "a@b.com", "정령", "access", "refresh", "Bearer", isNewUser = false)
+    private val session = SocialLoginSession(1, "a@b.com", "정령", "access", "refresh", "Bearer")
 
     @Test fun kakaoLoginClickedStartsKakaoAuth() = runTest(testDispatcher) {
         val viewModel = buildViewModel()
@@ -144,6 +147,7 @@ class LoginViewModelEventTest {
         assertFalse(LoginEffect.NavigateToHome in effects)
 
         authRepository.socialLoginResponse.complete(Result.success(session))
+        authRepository.userProfileResponse.complete(Result.success(testUserProfile()))
         runCurrent()
 
         assertFalse(viewModel.uiState.value.isAuthenticating)
@@ -151,17 +155,31 @@ class LoginViewModelEventTest {
         authRepository.restoreSessionRequested.await()
     }
 
-    @Test fun newUserNavigatesToStarterSpirit() = runTest(testDispatcher) {
+    @Test fun accountWithoutRepresentativeSpiritNavigatesToStarterSpirit() = runTest(testDispatcher) {
         val viewModel = buildViewModel()
         val effects = collectEffects(viewModel)
 
         viewModel.onEvent(LoginEvent.KakaoLoginClicked)
         viewModel.onEvent(authSucceeded)
-        authRepository.socialLoginResponse.complete(Result.success(session.copy(isNewUser = true)))
+        authRepository.socialLoginResponse.complete(Result.success(session))
+        authRepository.userProfileResponse.complete(Result.success(testUserProfile(representativeSpiritId = null)))
         runCurrent()
 
         assertEquals(LoginEffect.NavigateToStarterSpirit, effects.last())
         assertFalse(LoginEffect.NavigateToHome in effects)
+    }
+
+    @Test fun profileFailureNavigatesHome() = runTest(testDispatcher) {
+        val viewModel = buildViewModel()
+        val effects = collectEffects(viewModel)
+
+        viewModel.onEvent(LoginEvent.KakaoLoginClicked)
+        viewModel.onEvent(authSucceeded)
+        authRepository.socialLoginResponse.complete(Result.success(session))
+        authRepository.userProfileResponse.complete(Result.failure(IllegalStateException("네트워크 오류")))
+        runCurrent()
+
+        assertEquals(LoginEffect.NavigateToHome, effects.last())
     }
 
     @Test fun serverFailureShowsErrorAndStaysOnLogin() = runTest(testDispatcher) {

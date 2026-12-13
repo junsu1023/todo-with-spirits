@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
 import com.example.domain.usecase.LoginUseCase
+import com.example.domain.usecase.NeedsStarterSpiritUseCase
 import com.example.todowithspirits.alarm.TaskAlarmScheduler
 import com.example.todowithspirits.feature.login.state.EmailLoginEffect
 import com.example.todowithspirits.feature.login.state.EmailLoginEvent
@@ -24,6 +25,7 @@ import javax.inject.Inject
 @HiltViewModel
 class EmailLoginViewModel @Inject constructor(
     private val loginUseCase: LoginUseCase,
+    private val needsStarterSpiritUseCase: NeedsStarterSpiritUseCase,
     private val todoWidgetRepository: TodoWidgetRepository,
     private val taskAlarmScheduler: TaskAlarmScheduler
 ) : BaseViewModel() {
@@ -57,7 +59,10 @@ class EmailLoginViewModel @Inject constructor(
                 .onSuccess {
                     todoWidgetRepository.requestUpdate()
                     taskAlarmScheduler.requestSync()
-                    sendEffect(EmailLoginEffect.NavigateToHome)
+                    sendEffect(
+                        if (needsStarterSpiritUseCase()) EmailLoginEffect.NavigateToStarterSpirit
+                        else EmailLoginEffect.NavigateToHome
+                    )
                 }
                 .onFailure {
                     Log.e(TAG, "login failed!", it)

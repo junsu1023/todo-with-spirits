@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
 import com.example.domain.model.SocialProvider
+import com.example.domain.usecase.NeedsStarterSpiritUseCase
 import com.example.domain.usecase.SocialLoginUseCase
 import com.example.todowithspirits.alarm.TaskAlarmScheduler
 import com.example.todowithspirits.client.SocialAuthUser
@@ -27,6 +28,7 @@ import javax.inject.Inject
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val socialLoginUseCase: SocialLoginUseCase,
+    private val needsStarterSpiritUseCase: NeedsStarterSpiritUseCase,
     private val todoWidgetRepository: TodoWidgetRepository,
     private val taskAlarmScheduler: TaskAlarmScheduler
 ) : BaseViewModel() {
@@ -69,10 +71,14 @@ class LoginViewModel @Inject constructor(
     private fun socialLogin(provider: SocialProvider, user: SocialAuthUser) {
         viewModelScope.launchWithLoading {
             socialLoginUseCase(provider, user.providerUserId, user.providerAccessToken, user.email)
-                .onSuccess { session ->
+                .onSuccess {
                     todoWidgetRepository.requestUpdate()
                     taskAlarmScheduler.requestSync()
-                    sendEffect(if (session.isNewUser) LoginEffect.NavigateToStarterSpirit else LoginEffect.NavigateToHome)
+                    // 가입 직후뿐 아니라 첫 정령을 고르기 전에 앱을 종료한 계정도 정령 고르기로 보낸다.
+                    sendEffect(
+                        if (needsStarterSpiritUseCase()) LoginEffect.NavigateToStarterSpirit
+                        else LoginEffect.NavigateToHome
+                    )
                 }
                 .onFailure {
                     Log.e(TAG, "socialLogin failed!", it)
