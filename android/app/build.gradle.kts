@@ -37,7 +37,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.todowithspirits"
+        applicationId = "com.oow.todowithspirits"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
