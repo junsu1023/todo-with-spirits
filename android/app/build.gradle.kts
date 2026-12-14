@@ -127,6 +127,7 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.google.id)
     implementation(libs.play.services.auth) // 서버 검증용 access token (AuthorizationClient)
+    implementation(libs.play.app.update) // 인앱 업데이트
 
 
     testImplementation(libs.junit)
