@@ -1,7 +1,10 @@
 package com.example.todowithspirits.feature.wardrobe.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.viewModelScope
+import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
+import com.example.domain.usecase.GetCurrentSpiritUseCase
 import com.example.todowithspirits.feature.wardrobe.model.WardrobeCategory
 import com.example.todowithspirits.feature.wardrobe.model.WardrobeItem
 import com.example.todowithspirits.feature.wardrobe.state.WardrobeEffect
@@ -19,7 +22,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class WardrobeViewModel @Inject constructor() : BaseViewModel() {
+class WardrobeViewModel @Inject constructor(
+    private val getCurrentSpiritUseCase: GetCurrentSpiritUseCase
+) : BaseViewModel() {
     // TODO: 옷장 API가 생기면 더미 데이터 대신 서버의 보유 아이템 / 착용 상태를 불러온다.
     private val _uiState = MutableStateFlow(
         // 아직 착용 중인 아이템이 없어 '없음'(첫 칸)이 선택된 상태로 시작한다.
@@ -29,6 +34,10 @@ class WardrobeViewModel @Inject constructor() : BaseViewModel() {
 
     private val _effect = Channel<WardrobeEffect>(Channel.BUFFERED)
     val effect: Flow<WardrobeEffect> = _effect.receiveAsFlow()
+
+    init {
+        loadRepresentativeSpirit()
+    }
 
     fun onEvent(event: WardrobeEvent) {
         when (event) {
@@ -41,6 +50,17 @@ class WardrobeViewModel @Inject constructor() : BaseViewModel() {
             WardrobeEvent.NoneClicked -> takeOff()
             is WardrobeEvent.ItemClicked -> putOn(event.itemId)
             is WardrobeEvent.FavoriteToggled -> toggleFavorite(event.itemId)
+        }
+    }
+
+    // 미리보기에 현재 대표 정령을 보여준다. 실패하면 비워 둔다.
+    private fun loadRepresentativeSpirit() {
+        viewModelScope.launch {
+            getCurrentSpiritUseCase()
+                .onSuccess { spirit ->
+                    _uiState.update { it.copy(spiritName = spirit.spiritName, spiritImageUrl = spirit.imageUrl) }
+                }
+                .onFailure { Log.e(TAG, "getCurrentSpirit failed!", it) }
         }
     }
 
