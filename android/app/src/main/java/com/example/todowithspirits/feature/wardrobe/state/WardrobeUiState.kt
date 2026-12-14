@@ -7,6 +7,8 @@ import com.example.todowithspirits.feature.wardrobe.model.WardrobeTab
 
 @Immutable
 data class WardrobeUiState(
+    val spiritName: String = "",
+    val spiritImageUrl: String? = null, // 대표 정령 이미지. 받기 전이거나 없으면 비워 둔다
     val tabs: List<WardrobeTab> = WardrobeTab.entries,
     val selectedTab: WardrobeTab = WardrobeTab.FAVORITE,
     val items: List<WardrobeItem> = emptyList(),

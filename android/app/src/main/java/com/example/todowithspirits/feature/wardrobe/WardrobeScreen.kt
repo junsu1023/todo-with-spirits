@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.TopNaviBar
 import com.example.todowithspirits.component.noRippleClickable
@@ -87,6 +88,8 @@ fun WardrobeScreen(
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 item {
                     WardrobePreview(
+                        spiritName = uiState.spiritName,
+                        spiritImageUrl = uiState.spiritImageUrl,
                         isConfirmEnabled = uiState.isConfirmEnabled,
                         onEvent = onEvent
                     )
@@ -115,6 +118,8 @@ fun WardrobeScreen(
 
 @Composable
 private fun WardrobePreview(
+    spiritName: String,
+    spiritImageUrl: String?,
     isConfirmEnabled: Boolean,
     onEvent: (WardrobeEvent) -> Unit
 ) {
@@ -124,10 +129,11 @@ private fun WardrobePreview(
             .padding(top = 34.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // TODO: 착용 아이템을 입힌 정령 이미지로 바꾼다. 지금은 홈과 같은 기본 정령 이미지다.
-        Image(
-            painter = painterResource(R.drawable.widgetly_wind_spirit),
-            contentDescription = null,
+        // TODO: 착용 아이템을 입힌 정령 이미지로 바꾼다. 지금은 홈과 같은 대표 정령 이미지다.
+        // 대표 정령을 받기 전에는 다른 정령이 잠깐 보이지 않도록 비워 둔다.
+        AsyncImage(
+            model = spiritImageUrl,
+            contentDescription = spiritName,
             modifier = Modifier
                 .size(180.dp)
                 .padding(horizontal = 19.dp, vertical = 10.dp)
