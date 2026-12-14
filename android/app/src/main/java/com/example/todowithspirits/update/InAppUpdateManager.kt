@@ -23,7 +23,8 @@ import com.google.android.play.core.install.model.UpdateAvailability
 // Play Console 배포 시 우선순위(inAppUpdatePriority)를 4 이상으로 준 버전은 끝나야 앱을 쓸 수 있는 즉시 업데이트를 띄운다.
 // 스토어에서 받은 앱에서만 동작하므로 로컬 디버그 빌드에서는 확인이 실패하고 아무것도 뜨지 않는다.
 class InAppUpdateManager(private val activity: ComponentActivity) : DefaultLifecycleObserver {
-    private val appUpdateManager = AppUpdateManagerFactory.create(activity)
+    // Activity 생성자 시점에는 Context가 붙기 전이라 처음 쓸 때(onCreate 이후) 만든다.
+    private val appUpdateManager by lazy { AppUpdateManagerFactory.create(activity) }
 
     // 유연한 업데이트를 다 받아 재시작만 남은 상태. 재시작 팝업 표시에 쓴다.
     var isUpdateDownloaded by mutableStateOf(false)
