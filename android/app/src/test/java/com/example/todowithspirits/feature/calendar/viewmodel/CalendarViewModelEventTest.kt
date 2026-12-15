@@ -1,6 +1,7 @@
 package com.example.todowithspirits.feature.calendar.viewmodel
 
 import com.example.domain.model.AppLanguage
+import com.example.domain.model.DeviceCalendarEvent
 import com.example.domain.model.DisplaySetting
 import com.example.domain.model.PlanSortOption
 import com.example.domain.model.TaskCalendar
@@ -8,9 +9,11 @@ import com.example.domain.model.TaskSummary
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
+import com.example.domain.usecase.GetDeviceCalendarEventsUseCase
 import com.example.domain.usecase.GetDisplaySettingUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
 import com.example.todowithspirits.feature.calendar.model.ddayLabel
+import com.example.todowithspirits.testutil.FakeDeviceCalendarRepository
 import com.example.todowithspirits.testutil.FakeDisplaySettingRepository
 import com.example.todowithspirits.testutil.FakeTaskSearchRepository
 import com.example.domain.model.TaskSearchHistory
@@ -36,6 +39,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.YearMonth
 
 // 캘린더 화면의 Event → UiState / Effect 흐름을 검증한다.
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -65,7 +71,11 @@ class CalendarViewModelEventTest {
         taskId = id, title = title, updatedAt = today.atStartOfDay()
     )
 
-    private fun buildViewModel(vararg tasks: TaskSummary, ddayEnabled: Boolean = false): CalendarViewModel {
+    private fun buildViewModel(
+        vararg tasks: TaskSummary,
+        ddayEnabled: Boolean = false,
+        deviceEvents: List<DeviceCalendarEvent> = emptyList()
+    ): CalendarViewModel {
         val repository = FakeTaskRepository().apply {
             taskCalendarResult = Result.success(
                 TaskCalendar(
@@ -84,9 +94,16 @@ class CalendarViewModelEventTest {
             deleteTaskSearchHistoriesUseCase = DeleteTaskSearchHistoriesUseCase(searchRepository),
             getDisplaySettingUseCase = GetDisplaySettingUseCase(
                 FakeDisplaySettingRepository(DisplaySetting(darkMode = false, ddayDisplayEnabled = ddayEnabled, language = AppLanguage.KOREAN))
+            ),
+            getDeviceCalendarEventsUseCase = GetDeviceCalendarEventsUseCase(
+                FakeDeviceCalendarRepository(savedSyncEnabled = true, events = deviceEvents)
             )
         )
     }
+
+    // 화면은 오늘 날짜로 열리므로 기기 캘린더 일정은 실제 오늘 기준으로 만든다.
+    private fun deviceEvent(id: Long, title: String, begin: LocalDateTime, end: LocalDateTime, allDay: Boolean = false) =
+        DeviceCalendarEvent(eventId = id, title = title, begin = begin, end = end, isAllDay = allDay, calendarName = "내 캘린더")
 
     @Test fun taskClickedExpandsOnlyOneCardAtATime() = runTest(testDispatcher) {
         val viewModel = buildViewModel(task(1, "회의"), task(2, "운동"))
@@ -250,5 +267,51 @@ class CalendarViewModelEventTest {
 
         assertFalse(viewModel.uiState.value.isDatePickerOpen)
         assertEquals(before, viewModel.uiState.value.selectedDate)
+    }
+
+    @Test fun deviceEventsOnSelectedDateAreShownWithTasks() = runTest(testDispatcher) {
+        val now = LocalDate.now()
+        val viewModel = buildViewModel(
+            task(1, "회의"),
+            deviceEvents = listOf(
+                deviceEvent(1, "치과", now.atTime(15, 0), now.atTime(16, 0)),
+                deviceEvent(2, "다음 주 출장", now.plusDays(7).atStartOfDay(), now.plusDays(9).atStartOfDay(), allDay = true)
+            )
+        )
+        advanceUntilIdle()
+
+        val devicePlan = viewModel.uiState.value.visiblePlans.single { it.isDeviceEvent }
+        assertEquals("치과", devicePlan.title)
+        assertEquals(LocalTime.of(15, 0), devicePlan.endTime)
+        assertFalse(devicePlan.isDone)
+        // 앱 일정과 기기 일정 id가 같아도 목록 key는 겹치지 않는다
+        assertEquals(2, viewModel.uiState.value.visiblePlans.map { it.key }.toSet().size)
+        assertEquals(
+            setOf(now, now.plusDays(7), now.plusDays(8)),
+            viewModel.uiState.value.deviceEventDates
+        )
+    }
+
+    @Test fun multiDayDeviceEventShowsAsAllDayOnFollowingDays() = runTest(testDispatcher) {
+        val now = LocalDate.now()
+        val viewModel = buildViewModel(
+            deviceEvents = listOf(deviceEvent(1, "워크숍", now.atTime(9, 0), now.plusDays(1).atTime(18, 0)))
+        )
+        advanceUntilIdle()
+
+        viewModel.onEvent(CalendarEvent.DateSelected(now.plusDays(1)))
+
+        val devicePlan = viewModel.uiState.value.devicePlans.single()
+        assertTrue(devicePlan.isAllDay)
+        assertNull(devicePlan.endTime)
+    }
+
+    @Test fun onlyDeviceEventsStillCountAsPlans() = runTest(testDispatcher) {
+        val now = LocalDate.now()
+        val viewModel = buildViewModel(deviceEvents = listOf(deviceEvent(1, "치과", now.atTime(15, 0), now.atTime(16, 0))))
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.hasPlans)
+        assertEquals(0, viewModel.uiState.value.calendarMarkers[now])
     }
 }

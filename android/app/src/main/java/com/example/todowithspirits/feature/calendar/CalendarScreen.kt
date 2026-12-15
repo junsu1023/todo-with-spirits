@@ -109,7 +109,7 @@ fun CalendarScreen(
 
                     CalendarSection(
                         selectedDate = uiState.selectedDate,
-                        calendarEvents = uiState.calendarEvents,
+                        calendarEvents = uiState.calendarMarkers,
                         onDateSelected = { date -> onEvent(CalendarEvent.DateSelected(date)) },
                         onMonthChanged = { month -> onEvent(CalendarEvent.MonthChanged(month)) },
                         onYearMonthClicked = { onEvent(CalendarEvent.YearMonthClicked) },
@@ -117,7 +117,7 @@ fun CalendarScreen(
                     )
                 }
 
-                if(uiState.plans.isNotEmpty()) {
+                if(uiState.hasPlans) {
                     item {
                         TaskFilterBar(
                             checkLabel = stringResource(R.string.hide_completion),
@@ -138,10 +138,10 @@ fun CalendarScreen(
                         EmptyTaskSection()
                     }
                 } else {
-                    items(uiState.visiblePlans, key = { it.id }) { item ->
+                    items(uiState.visiblePlans, key = { it.key }) { item ->
                         TaskCard(
                             item = item,
-                            isExpanded = uiState.expandedTaskId == item.id,
+                            isExpanded = !item.isDeviceEvent && uiState.expandedTaskId == item.id,
                             isDdayVisible = uiState.isDdayVisible,
                             onToggleExpanded = { onEvent(CalendarEvent.TaskClicked(item.id)) },
                             onToggleComplete = { onEvent(CalendarEvent.TaskCompletionToggled(item.id, item.isDone, item.endDate)) },

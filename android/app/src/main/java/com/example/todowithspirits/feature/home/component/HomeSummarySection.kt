@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.R
+import com.example.todowithspirits.component.DeviceCalendarIcon
 import com.example.todowithspirits.component.SpiritsTodoCheckbox
 import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.home.state.HomeTodayTask
@@ -111,7 +112,7 @@ fun HomeTodaySummaryCard(
                 contentPadding = PaddingValues(top = 16.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(items = tasks, key = { it.id }) { task ->
+                items(items = tasks, key = { it.key }) { task ->
                     HomeTodayTaskItem(
                         task = task,
                         onCompletionChange = { onTaskCompletionChange(task.id, it) },
@@ -191,12 +192,16 @@ private fun HomeTodayTaskItem(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SpiritsTodoCheckbox(
-            checked = task.isCompleted,
-            onCheckedChange = onCompletionChange,
-            checkedIcon = painterResource(R.drawable.widgetly_circle_check_on_18),
-            uncheckedIcon = painterResource(R.drawable.widgetly_circle_check_off_18)
-        )
+        if (task.isDeviceEvent) {
+            DeviceCalendarIcon()
+        } else {
+            SpiritsTodoCheckbox(
+                checked = task.isCompleted,
+                onCheckedChange = onCompletionChange,
+                checkedIcon = painterResource(R.drawable.widgetly_circle_check_on_18),
+                uncheckedIcon = painterResource(R.drawable.widgetly_circle_check_off_18)
+            )
+        }
 
         Spacer(modifier = Modifier.width(8.dp))
 
@@ -204,7 +209,8 @@ private fun HomeTodayTaskItem(
             modifier = Modifier
                 .weight(1f)
                 .height(20.dp)
-                .noRippleClickable(onClick = onClick),
+                // 기기 캘린더 일정은 삭제/수정할 수 없어 상세를 띄우지 않는다.
+                .let { if (task.isDeviceEvent) it else it.noRippleClickable(onClick = onClick) },
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

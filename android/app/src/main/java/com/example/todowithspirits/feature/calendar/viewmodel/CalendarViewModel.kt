@@ -1,15 +1,20 @@
 package com.example.todowithspirits.feature.calendar.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.viewModelScope
+import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
+import com.example.domain.model.DeviceCalendarEvent
 import com.example.domain.model.PlanSortOption
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTaskSearchHistoriesUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
+import com.example.domain.usecase.GetDeviceCalendarEventsUseCase
 import com.example.domain.usecase.GetDisplaySettingUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
 import com.example.domain.usecase.GetTaskSearchHistoriesUseCase
+import com.example.todowithspirits.feature.calendar.model.PlanItemData
 import com.example.todowithspirits.feature.calendar.model.toPlanItemData
 import com.example.todowithspirits.feature.calendar.state.CalendarEffect
 import com.example.todowithspirits.feature.calendar.state.CalendarEvent
@@ -39,7 +44,8 @@ class CalendarViewModel @Inject constructor(
     private val taskRefreshBus: TaskRefreshBus,
     private val getTaskSearchHistoriesUseCase: GetTaskSearchHistoriesUseCase,
     private val deleteTaskSearchHistoriesUseCase: DeleteTaskSearchHistoriesUseCase,
-    private val getDisplaySettingUseCase: GetDisplaySettingUseCase
+    private val getDisplaySettingUseCase: GetDisplaySettingUseCase,
+    private val getDeviceCalendarEventsUseCase: GetDeviceCalendarEventsUseCase
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(CalendarUiState())
     val uiState: StateFlow<CalendarUiState> get() = _uiState.asStateFlow()
@@ -47,10 +53,14 @@ class CalendarViewModel @Inject constructor(
     private val _effect = Channel<CalendarEffect>(Channel.BUFFERED)
     val effect: Flow<CalendarEffect> = _effect.receiveAsFlow()
 
+    // 기기 캘린더 일정 전체(최근 3개월 ~ 1년 후). 날짜를 바꿀 때마다 기기에 다시 묻지 않도록 화면에 들어올 때 한 번 받아 둔다.
+    private var deviceEvents: List<DeviceCalendarEvent> = emptyList()
+
     init {
         loadPlans()
         loadCalendarEvents()
         loadDdayVisibility()
+        loadDeviceEvents()
 
         taskRefreshBus.events
             .onEach {
@@ -127,9 +137,29 @@ class CalendarViewModel @Inject constructor(
     }
 
     private fun selectDate(date: LocalDate) {
-        _uiState.update { it.copy(selectedDate = date, expandedTaskId = null) }
+        _uiState.update { it.copy(selectedDate = date, expandedTaskId = null, devicePlans = devicePlansOn(date)) }
         loadPlans()
     }
+
+    // 연동이 꺼져 있으면 빈 목록이 온다. 실패해도 앱 일정은 그대로 보여준다.
+    private fun loadDeviceEvents() {
+        viewModelScope.launch {
+            getDeviceCalendarEventsUseCase()
+                .onSuccess { events ->
+                    deviceEvents = events
+                    _uiState.update {
+                        it.copy(
+                            devicePlans = devicePlansOn(it.selectedDate),
+                            deviceEventDates = events.flatMap { event -> event.dates }.toSet()
+                        )
+                    }
+                }
+                .onFailure { Log.e(TAG, "getDeviceCalendarEvents failed!", it) }
+        }
+    }
+
+    private fun devicePlansOn(date: LocalDate): List<PlanItemData> =
+        deviceEvents.filter { it.occursOn(date) }.map { it.toPlanItemData(date) }
 
     private fun changeMonth(month: YearMonth) {
         if (month == _uiState.value.calendarMonth) return

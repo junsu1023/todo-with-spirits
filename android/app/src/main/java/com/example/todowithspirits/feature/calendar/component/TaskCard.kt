@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.todowithspirits.R
+import com.example.todowithspirits.component.DeviceCalendarIcon
 import com.example.todowithspirits.component.SpiritsTodoCheckbox
 import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.calendar.model.PlanItemData
@@ -60,13 +61,15 @@ fun TaskCard(
                 if(isExpanded) SpiritTodoTheme.color.font02 else SpiritTodoTheme.color.stroke01,
                 RoundedCornerShape(8.dp))
             .animateContentSize()
-            .noRippleClickable(onClick = onToggleExpanded)
+            // 기기 캘린더 일정은 삭제/수정할 수 없어 펼치지 않는다.
+            .let { if (item.isDeviceEvent) it else it.noRippleClickable(onClick = onToggleExpanded) }
             .padding(12.dp)
     ) {
         TaskCardHeader(
             title = item.title,
             isDone = item.isDone,
             isImportant = item.isImportant,
+            isDeviceEvent = item.isDeviceEvent,
             dday = item.endDate?.takeIf { isDdayVisible }?.let { ddayLabel(it) },
             isExpanded = isExpanded,
             onToggleComplete = onToggleComplete
@@ -94,6 +97,7 @@ private fun TaskCardHeader(
     title: String,
     isDone: Boolean,
     isImportant: Boolean,
+    isDeviceEvent: Boolean,
     dday: String?,
     isExpanded: Boolean,
     onToggleComplete: () -> Unit
@@ -104,12 +108,16 @@ private fun TaskCardHeader(
     )
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        SpiritsTodoCheckbox(
-            checked = isDone,
-            onCheckedChange = { onToggleComplete() },
-            checkedIcon = painterResource(R.drawable.widgetly_circle_check_on_18),
-            uncheckedIcon = painterResource(R.drawable.widgetly_circle_check_off_18)
-        )
+        if (isDeviceEvent) {
+            DeviceCalendarIcon()
+        } else {
+            SpiritsTodoCheckbox(
+                checked = isDone,
+                onCheckedChange = { onToggleComplete() },
+                checkedIcon = painterResource(R.drawable.widgetly_circle_check_on_18),
+                uncheckedIcon = painterResource(R.drawable.widgetly_circle_check_off_18)
+            )
+        }
 
         TaskTitle(
             modifier = Modifier.weight(1f),
@@ -127,11 +135,13 @@ private fun TaskCardHeader(
             )
         }
 
-        Image(
-            painter = painterResource(R.drawable.widgetly_down_18),
-            contentDescription = null,
-            modifier = Modifier.rotate(arrowRotation)
-        )
+        if (!isDeviceEvent) {
+            Image(
+                painter = painterResource(R.drawable.widgetly_down_18),
+                contentDescription = null,
+                modifier = Modifier.rotate(arrowRotation)
+            )
+        }
     }
 }
 
