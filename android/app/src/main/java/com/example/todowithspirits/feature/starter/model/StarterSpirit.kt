@@ -13,10 +13,9 @@ enum class StarterSpirit(
     @StringRes val descriptionRes: Int,
     @DrawableRes val imageRes: Int
 ) {
-    WIND(SpiritElement.WIND, R.string.starter_spirit_wind_name, R.string.starter_spirit_wind_description, R.drawable.widgetly_wind_spirit),
-    // TODO: 물의 정령 기본 표정 이미지가 없어 슬픈 표정을 임시로 쓴다. 디자인 에셋을 받으면 교체한다.
-    WATER(SpiritElement.WATER, R.string.starter_spirit_water_name, R.string.starter_spirit_water_description, R.drawable.widgetly_water_sad),
-    FIRE(SpiritElement.FIRE, R.string.starter_spirit_fire_name, R.string.starter_spirit_fire_description, R.drawable.fire_spirit);
+    WIND(SpiritElement.WIND, R.string.starter_spirit_wind_name, R.string.starter_spirit_wind_description, R.drawable.widgetly_start_wind),
+    WATER(SpiritElement.WATER, R.string.starter_spirit_water_name, R.string.starter_spirit_water_description, R.drawable.widgetly_start_water),
+    FIRE(SpiritElement.FIRE, R.string.starter_spirit_fire_name, R.string.starter_spirit_fire_description, R.drawable.widgetly_start_fire);
 
     companion object {
         fun fromAssetKey(key: String?): StarterSpirit? =
