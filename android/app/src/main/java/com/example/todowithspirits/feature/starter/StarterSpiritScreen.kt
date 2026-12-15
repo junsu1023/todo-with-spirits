@@ -110,6 +110,7 @@ fun StarterSpiritScreen(
                 uiState.options.forEach { option ->
                     StarterSpiritCard(
                         spirit = option.spirit,
+                        imageUrl = option.imageUrl,
                         isSelected = uiState.selectedSlot == option.slot,
                         onClick = { onEvent(StarterSpiritEvent.SpiritSelected(option.slot)) }
                     )

@@ -26,5 +26,6 @@ enum class StarterSpirit(
 // 화면에 보여줄 카드와 그 카드를 고를 때 서버에 보낼 후보 slot
 data class StarterSpiritOption(
     val slot: Int,
-    val spirit: StarterSpirit
+    val spirit: StarterSpirit,
+    val imageUrl: String? = null // 알 속 정령 종류 이미지. 없으면 카드의 기본 이미지를 쓴다
 )

@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.todowithspirits.R
 import com.example.todowithspirits.feature.starter.model.StarterSpirit
 import com.example.todowithspirits.theme.SpiritTodoTheme
@@ -33,6 +34,7 @@ private val CardShape = RoundedCornerShape(8.dp)
 @Composable
 fun StarterSpiritCard(
     spirit: StarterSpirit,
+    imageUrl: String?,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -52,9 +54,14 @@ fun StarterSpiritCard(
             .border(1.dp, borderColor, CardShape)
             .clickable(onClick = onClick)
     ) {
-        Image(
-            painter = painterResource(spirit.imageRes),
+        // 서버 이미지가 없거나 불러오지 못하면 카드의 기본 이미지를 보여준다.
+        val defaultImage = painterResource(spirit.imageRes)
+        AsyncImage(
+            model = imageUrl,
             contentDescription = null,
+            placeholder = defaultImage,
+            error = defaultImage,
+            fallback = defaultImage,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 12.dp)
