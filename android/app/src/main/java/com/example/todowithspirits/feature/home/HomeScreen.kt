@@ -157,7 +157,7 @@ fun HomeScreen(
                 HomeTodaySummaryCard(
                     completedCount = uiState.todayCompletedCount,
                     totalCount = uiState.todayTotalCount,
-                    tasks = uiState.todayTasks,
+                    tasks = uiState.todayListTasks,
                     isExpanded = uiState.isTodayTasksExpanded,
                     onToggleExpanded = { onEvent(HomeEvent.TodayTasksToggled) },
                     onTaskCompletionChange = { id, isCompleted ->

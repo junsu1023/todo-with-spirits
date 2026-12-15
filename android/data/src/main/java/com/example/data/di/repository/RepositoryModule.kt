@@ -3,6 +3,7 @@ package com.example.data.di.repository
 import com.example.core.auth.TokenStorage
 import com.example.data.datasource.AuthRemoteDataSource
 import com.example.data.datasource.CheckSystemHealthRemoteDataSource
+import com.example.data.datasource.DeviceCalendarLocalDataSource
 import com.example.data.datasource.NotificationRemoteDataSource
 import com.example.data.datasource.SettingRemoteDataSource
 import com.example.data.datasource.SpiritRemoteDataSource
@@ -12,6 +13,7 @@ import com.example.data.repository.AuthRepositoryImpl
 import com.example.data.repository.CheckSystemHealthRepositoryImpl
 import com.example.data.repository.CurrencyRepositoryImpl
 import com.example.data.repository.DecorationRepositoryImpl
+import com.example.data.repository.DeviceCalendarRepositoryImpl
 import com.example.data.repository.DisplaySettingRepositoryImpl
 import com.example.data.repository.NotificationRepositoryImpl
 import com.example.data.repository.NotificationSettingRepositoryImpl
@@ -23,6 +25,7 @@ import com.example.domain.repository.AuthRepository
 import com.example.domain.repository.CheckSystemHealthRepository
 import com.example.domain.repository.CurrencyRepository
 import com.example.domain.repository.DecorationRepository
+import com.example.domain.repository.DeviceCalendarRepository
 import com.example.domain.repository.DisplaySettingRepository
 import com.example.domain.repository.NotificationRepository
 import com.example.domain.repository.NotificationSettingRepository
@@ -105,4 +108,10 @@ object RepositoryModule {
     fun provideSupportRepository(
         supportRemoteDataSource: SupportRemoteDataSource
     ): SupportRepository = SupportRepositoryImpl(supportRemoteDataSource)
+
+    @Provides
+    @Singleton
+    fun provideDeviceCalendarRepository(
+        deviceCalendarLocalDataSource: DeviceCalendarLocalDataSource
+    ): DeviceCalendarRepository = DeviceCalendarRepositoryImpl(deviceCalendarLocalDataSource)
 }

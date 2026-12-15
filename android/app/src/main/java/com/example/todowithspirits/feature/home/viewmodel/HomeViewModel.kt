@@ -4,10 +4,12 @@ import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
+import com.example.domain.model.DeviceCalendarEvent
 import com.example.domain.model.TaskSummary
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
 import com.example.domain.usecase.DeleteTasksUseCase
+import com.example.domain.usecase.GetDeviceCalendarEventsUseCase
 import com.example.domain.usecase.GetCurrentSpiritUseCase
 import com.example.domain.usecase.GetNotificationsUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
@@ -40,6 +42,7 @@ class HomeViewModel @Inject constructor(
     private val deleteTasksUseCase: DeleteTasksUseCase,
     private val getNotificationsUseCase: GetNotificationsUseCase,
     private val getCurrentSpiritUseCase: GetCurrentSpiritUseCase,
+    private val getDeviceCalendarEventsUseCase: GetDeviceCalendarEventsUseCase,
     private val taskRefreshBus: TaskRefreshBus
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -61,6 +64,7 @@ class HomeViewModel @Inject constructor(
             HomeEvent.ScreenResumed -> {
                 loadUnreadNotificationCount()
                 loadRepresentativeSpirit()
+                loadDeviceTodayTasks()
             }
             HomeEvent.SettingClicked -> sendEffect(HomeEffect.NavigateToMyPage)
             HomeEvent.AlarmClicked -> sendEffect(HomeEffect.NavigateToAlarm)
@@ -106,6 +110,21 @@ class HomeViewModel @Inject constructor(
                 .onFailure {
                     emitErrorMsg(it.localizedMessage ?: "오늘 일정을 불러오지 못했습니다")
                 }
+        }
+    }
+
+    // 설정에서 캘린더 연동을 켜고 끄거나 기기 캘린더에서 일정을 바꾸고 돌아올 수 있어 화면에 돌아올 때마다 다시 읽는다.
+    // 연동이 꺼져 있으면 빈 목록이 온다. 실패해도 앱 일정은 그대로 보여준다.
+    private fun loadDeviceTodayTasks() {
+        viewModelScope.launch {
+            val today = LocalDate.now()
+
+            getDeviceCalendarEventsUseCase(from = today, to = today)
+                .onSuccess { events ->
+                    val tasks = events.filter { it.occursOn(today) }.map { it.toHomeTodayTask(today) }
+                    _uiState.update { it.copy(deviceTodayTasks = tasks) }
+                }
+                .onFailure { Log.e(TAG, "getDeviceCalendarEvents failed!", it) }
         }
     }
 
@@ -202,4 +221,16 @@ private fun TaskSummary.toHomeTodayTask(): HomeTodayTask = HomeTodayTask(
     isImportant = isImportant,
     date = occurrenceDate,
     time = endTime.takeUnless { isAllDay }
+)
+
+// 여러 날에 걸친 일정은 시작한 날이 아니면 시각 없이(종일처럼) 보여준다.
+private fun DeviceCalendarEvent.toHomeTodayTask(today: LocalDate): HomeTodayTask = HomeTodayTask(
+    id = eventId,
+    title = title,
+    isCompleted = false,
+    isImportant = false,
+    date = today,
+    time = begin.toLocalTime().takeIf { !isAllDay && begin.toLocalDate() == today },
+    isDeviceEvent = true,
+    key = "device-$eventId-$begin"
 )

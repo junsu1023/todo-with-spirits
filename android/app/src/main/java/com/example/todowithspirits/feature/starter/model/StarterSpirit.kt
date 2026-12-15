@@ -13,10 +13,9 @@ enum class StarterSpirit(
     @StringRes val descriptionRes: Int,
     @DrawableRes val imageRes: Int
 ) {
-    WIND(SpiritElement.WIND, R.string.starter_spirit_wind_name, R.string.starter_spirit_wind_description, R.drawable.widgetly_wind_spirit),
-    // TODO: 물의 정령 기본 표정 이미지가 없어 슬픈 표정을 임시로 쓴다. 디자인 에셋을 받으면 교체한다.
-    WATER(SpiritElement.WATER, R.string.starter_spirit_water_name, R.string.starter_spirit_water_description, R.drawable.widgetly_water_sad),
-    FIRE(SpiritElement.FIRE, R.string.starter_spirit_fire_name, R.string.starter_spirit_fire_description, R.drawable.fire_spirit);
+    WIND(SpiritElement.WIND, R.string.starter_spirit_wind_name, R.string.starter_spirit_wind_description, R.drawable.widgetly_start_wind),
+    WATER(SpiritElement.WATER, R.string.starter_spirit_water_name, R.string.starter_spirit_water_description, R.drawable.widgetly_start_water),
+    FIRE(SpiritElement.FIRE, R.string.starter_spirit_fire_name, R.string.starter_spirit_fire_description, R.drawable.widgetly_start_fire);
 
     companion object {
         fun fromAssetKey(key: String?): StarterSpirit? =
@@ -27,5 +26,6 @@ enum class StarterSpirit(
 // 화면에 보여줄 카드와 그 카드를 고를 때 서버에 보낼 후보 slot
 data class StarterSpiritOption(
     val slot: Int,
-    val spirit: StarterSpirit
+    val spirit: StarterSpirit,
+    val imageUrl: String? = null // 알 속 정령 종류 이미지. 없으면 카드의 기본 이미지를 쓴다
 )

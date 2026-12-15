@@ -1,5 +1,6 @@
 package com.example.todowithspirits.feature.home.viewmodel
 
+import com.example.domain.model.DeviceCalendarEvent
 import com.example.domain.model.TaskCalendar
 import com.example.domain.model.TaskSummary
 import com.example.domain.usecase.CancelTaskCompletionUseCase
@@ -10,10 +11,12 @@ import com.example.domain.model.NotificationItem
 import com.example.domain.model.NotificationPage
 import com.example.domain.model.Spirit
 import com.example.domain.usecase.GetCurrentSpiritUseCase
+import com.example.domain.usecase.GetDeviceCalendarEventsUseCase
 import com.example.domain.usecase.GetNotificationsUseCase
 import com.example.domain.usecase.GetTaskCalendarUseCase
 import com.example.todowithspirits.feature.home.state.HomeEffect
 import com.example.todowithspirits.feature.home.state.HomeEvent
+import com.example.todowithspirits.testutil.FakeDeviceCalendarRepository
 import com.example.todowithspirits.testutil.FakeNotificationRepository
 import com.example.todowithspirits.testutil.FakeSpiritRepository
 import com.example.todowithspirits.testutil.FakeTaskRepository
@@ -76,7 +79,8 @@ class HomeViewModelEventTest {
     }
 
     private fun buildViewModel(
-        notificationRepository: FakeNotificationRepository = FakeNotificationRepository()
+        notificationRepository: FakeNotificationRepository = FakeNotificationRepository(),
+        deviceEvents: List<DeviceCalendarEvent> = emptyList()
     ) = HomeViewModel(
         getTaskCalendarUseCase = GetTaskCalendarUseCase(repository),
         completeTaskUseCase = CompleteTaskUseCase(repository),
@@ -84,6 +88,9 @@ class HomeViewModelEventTest {
         deleteTasksUseCase = DeleteTasksUseCase(repository),
         getNotificationsUseCase = GetNotificationsUseCase(notificationRepository),
         getCurrentSpiritUseCase = GetCurrentSpiritUseCase(spiritRepository),
+        getDeviceCalendarEventsUseCase = GetDeviceCalendarEventsUseCase(
+            FakeDeviceCalendarRepository(savedSyncEnabled = true, events = deviceEvents)
+        ),
         taskRefreshBus = TaskRefreshBus()
     )
 
@@ -306,5 +313,26 @@ class HomeViewModelEventTest {
 
         assertEquals(100, viewModel.uiState.value.unreadNotificationCount)
         assertTrue(notificationRepository.requestedCursors.isEmpty())
+    }
+
+    @Test fun screenResumedAddsTodayDeviceEventsWithoutChangingCounts() = runTest(testDispatcher) {
+        val viewModel = buildViewModel(
+            deviceEvents = listOf(
+                DeviceCalendarEvent(1, "치과", today.atTime(15, 0), today.atTime(16, 0), isAllDay = false, calendarName = "내 캘린더"),
+                DeviceCalendarEvent(2, "내일 약속", today.plusDays(1).atTime(12, 0), today.plusDays(1).atTime(13, 0), isAllDay = false, calendarName = "내 캘린더")
+            )
+        )
+        advanceUntilIdle()
+
+        viewModel.onEvent(HomeEvent.ScreenResumed)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        val deviceTask = state.todayListTasks.single { it.isDeviceEvent }
+        assertEquals("치과", deviceTask.title)
+        assertEquals(LocalTime.of(15, 0), deviceTask.time)
+        assertEquals(4, state.todayListTasks.size)
+        assertEquals(3, state.todayTotalCount)
+        assertEquals(1, state.todayCompletedCount)
     }
 }

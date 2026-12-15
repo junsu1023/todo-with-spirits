@@ -93,7 +93,9 @@ class StarterSpiritViewModel @Inject constructor(
             emptyList()
         } else {
             mapNotNull { egg ->
-                StarterSpirit.fromAssetKey(egg.species?.imageKey)?.let { StarterSpiritOption(egg.slot, it) }
+                StarterSpirit.fromAssetKey(egg.species?.imageKey)?.let {
+                    StarterSpiritOption(egg.slot, it, egg.species?.imageUrl)
+                }
             }.sortedBy { it.spirit.ordinal }
         }
         if (matched.isNotEmpty()) return matched
