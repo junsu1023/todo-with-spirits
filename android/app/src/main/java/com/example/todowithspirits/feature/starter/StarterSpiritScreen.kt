@@ -95,12 +95,12 @@ fun StarterSpiritScreen(
                 color = SpiritTodoTheme.color.font01
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(14.dp))
 
             Text(
                 text = stringResource(R.string.starter_spirit_subtitle),
-                fontSize = 12.sp,
-                lineHeight = 18.sp,
+                fontSize = 14.sp,
+                lineHeight = 16.sp,
                 color = SpiritTodoTheme.color.fontGrey
             )
 
@@ -128,7 +128,7 @@ fun StarterSpiritScreen(
                     text = stringResource(R.string.check),
                     onClick = { onEvent(StarterSpiritEvent.ConfirmClicked) },
                     enabled = uiState.canConfirm,
-                    disabledContainerColor = SpiritTodoTheme.color.back02,
+                    disabledContainerColor = SpiritTodoTheme.color.back01,
                     disabledContentColor = SpiritTodoTheme.color.fontGrey
                 )
             }

@@ -27,7 +27,7 @@ import com.example.todowithspirits.R
 import com.example.todowithspirits.feature.starter.model.StarterSpirit
 import com.example.todowithspirits.theme.SpiritTodoTheme
 
-private val CardShape = RoundedCornerShape(4.dp)
+private val CardShape = RoundedCornerShape(8.dp)
 
 // 정령 선택 카드. 고르면 정령 속성 색으로 테두리와 배경을 칠한다.
 @Composable
@@ -40,12 +40,12 @@ fun StarterSpiritCard(
     val elementColor = spirit.element.color
     val borderColor = if (isSelected) elementColor.border else SpiritTodoTheme.color.stroke01
     val backgroundColor = if (isSelected) elementColor.border.copy(alpha = 0.08f) else SpiritTodoTheme.color.white
-    val descriptionColor = if (isSelected) elementColor.accent else SpiritTodoTheme.color.fontGrey
+    val descriptionColor = SpiritTodoTheme.color.font02
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(90.dp)
+            .height(92.dp)
             .clip(CardShape)
             .background(SpiritTodoTheme.color.white)
             .background(backgroundColor)
@@ -60,24 +60,24 @@ fun StarterSpiritCard(
                 .padding(end = 12.dp)
         )
 
-        Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp)) {
+        Column(modifier = Modifier.padding(start = 18.dp, top = 15.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(R.drawable.widgetly_lotus_20),
                     contentDescription = null,
                 )
 
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(6.dp))
 
                 Text(
                     text = stringResource(spirit.nameRes),
-                    fontSize = 18.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Medium,
                     color = SpiritTodoTheme.color.font01
                 )
             }
 
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
 
             Text(
                 text = stringResource(spirit.descriptionRes),
