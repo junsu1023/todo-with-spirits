@@ -34,7 +34,7 @@ public class GoogleTokenValidator {
 
     @Autowired
     public GoogleTokenValidator(@Value("${oauth.google.client-ids:}") String clientIds) {
-        this(new RestTemplate(), clientIds);
+        this(OAuthRestTemplates.create(), clientIds);
     }
 
     GoogleTokenValidator(RestTemplate restTemplate, String clientIds) {

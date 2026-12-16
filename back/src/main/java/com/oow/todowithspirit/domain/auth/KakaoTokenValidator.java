@@ -34,7 +34,7 @@ public class KakaoTokenValidator {
 
     @Autowired
     public KakaoTokenValidator(@Value("${oauth.kakao.app-ids:}") String appIds) {
-        this(new RestTemplate(), appIds);
+        this(OAuthRestTemplates.create(), appIds);
     }
 
     KakaoTokenValidator(RestTemplate restTemplate, String appIds) {
