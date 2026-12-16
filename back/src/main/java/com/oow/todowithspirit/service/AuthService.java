@@ -27,7 +27,6 @@ public class AuthService {
     private final UserRepository userRepository;
     private final UserSocialAccountRepository userSocialAccountRepository;
     private final RefreshTokenRepository refreshTokenRepository;
-    private final SpiritService spiritService;
     private final EmailVerificationService emailVerificationService;
     private final PasswordEncoder passwordEncoder;
     private final JwtProvider jwtProvider;
@@ -51,7 +50,6 @@ public class AuthService {
         User user = User.ofLocalSignup(request.getEmail(), encodedPassword, nickname);
         userRepository.save(user);
 
-        spiritService.createDefaultSpirit(user);
         emailVerificationService.consumeVerification(request.getEmail());
 
         return SignupResponse.from(user);
@@ -81,19 +79,20 @@ public class AuthService {
         String refreshTokenValue = jwtProvider.generateRefreshToken();
         refreshTokenRepository.save(RefreshToken.create(user.getId(), refreshTokenValue, refreshTokenExpiresAt()));
 
-        return LoginResponse.of(accessToken, refreshTokenValue, user);
+        return LoginResponse.of(accessToken, refreshTokenValue, user, false);
     }
 
     @Transactional
     public LoginResponse socialLogin(SocialLoginRequest request, String verifiedEmail) {
-        User user = findOrCreate(request, verifiedEmail);
+        SocialUser socialUser = findOrCreate(request, verifiedEmail);
+        User user = socialUser.user();
 
         String accessToken = jwtProvider.generateAccessToken(user.getId(), user.getEmail());
         String refreshTokenValue = jwtProvider.generateRefreshToken();
         refreshTokenRepository.save(RefreshToken.create(user.getId(), refreshTokenValue, refreshTokenExpiresAt()));
 
-        log.info("[socialLogin] Login successful for userId={}", user.getId());
-        return LoginResponse.of(accessToken, refreshTokenValue, user);
+        log.info("[socialLogin] Login successful for userId={}, newUser={}", user.getId(), socialUser.newUser());
+        return LoginResponse.of(accessToken, refreshTokenValue, user, socialUser.newUser());
     }
 
     @Transactional
@@ -128,7 +127,7 @@ public class AuthService {
         refreshTokenRepository.deleteAllByUserId(userId);
     }
 
-    private User findOrCreate(SocialLoginRequest request, String verifiedEmail) {
+    private SocialUser findOrCreate(SocialLoginRequest request, String verifiedEmail) {
         String providerLower = request.getProvider().toLowerCase();
         validateProvider(providerLower);
         OAuthProvider provider = OAuthProvider.valueOf(providerLower.toUpperCase());
@@ -139,10 +138,10 @@ public class AuthService {
         log.debug("[findOrCreate] provider: {}, providerUserId: {}", provider, request.getProviderUserId());
         return userSocialAccountRepository
                 .findByProviderAndProviderUserId(provider, request.getProviderUserId())
-                .map(UserSocialAccount::getUser)
+                .map(account -> new SocialUser(account.getUser(), false))
                 .orElseGet(() -> {
                     log.info("[findOrCreate] No existing user found, creating new social user");
-                    return createSocialUser(request, provider, isVerified);
+                    return new SocialUser(createSocialUser(request, provider, isVerified), true);
                 });
     }
 
@@ -161,7 +160,6 @@ public class AuthService {
         User user = User.ofSocialSignup(request.getEmail(), nickname, isVerified);
         userRepository.save(user);
         userSocialAccountRepository.save(new UserSocialAccount(user, provider, request.getProviderUserId()));
-        spiritService.createDefaultSpirit(user);
         return user;
     }
 
@@ -193,5 +191,9 @@ public class AuthService {
             log.warn("[validateProvider] Invalid provider [{}]", provider);
             throw new ApiException(ErrorCode.INVALID_PROVIDER, "provider", provider);
         }
+    }
+
+    // newUser: 이번 소셜 로그인 요청에서 계정을 새로 만들었는지
+    private record SocialUser(User user, boolean newUser) {
     }
 }

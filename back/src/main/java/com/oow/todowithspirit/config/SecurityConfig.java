@@ -71,7 +71,9 @@ public class SecurityConfig {
                 "http://localhost:5173",
                 "http://127.0.0.1:3000",
                 "http://127.0.0.1:5173",
-                "https://todo-with-spirits.vercel.app"
+                "https://todo-with-spirits.vercel.app",
+                "https://todorit.cloud",
+                "https://www.todorit.cloud"
         ));
 
         // 전송할 HTTP 메서드 허용

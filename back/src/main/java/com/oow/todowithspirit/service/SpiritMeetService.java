@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
  * "정령 만나기": 재화를 내고 후보 알(기본 3개, 남은 종류가 적으면 그 수만큼)을 받은 뒤, 그중 1개를 골라 만난다.
  * 알마다 들어 있는 정령은 서버가 미리 정해 저장하고, 고르기 전에는 알 모양만 알려준다.
  * 고르기 전에 다시 요청하면 재화를 더 받지 않고 같은 후보를 돌려준다 (다시 뽑기 방지).
+ * 처음 만나기(가입 후 첫 정령 고르기)는 재화를 받지 않고, 마스터 데이터 순서대로 후보를 정하며 알 속 정령을 공개한다.
  * 가격·후보 수는 application.yml의 spirit.meet.* (환경변수 SPIRIT_MEET_COST, SPIRIT_MEET_CANDIDATE_COUNT)
  */
 @Service
@@ -58,6 +59,7 @@ public class SpiritMeetService {
 
         Set<Long> ownedSpeciesIds = spiritService.ownedSpiritsBySpecies(userId, user.getRepresentativeSpiritId()).keySet();
         List<Long> unmetSpeciesIds = new ArrayList<>(spiritSpeciesRepository.findAllByOrderBySortOrderAsc().stream()
+                .filter(species -> !species.isBasic())
                 .map(SpiritSpecies::getId)
                 .filter(id -> !ownedSpeciesIds.contains(id))
                 .toList());
@@ -67,10 +69,17 @@ public class SpiritMeetService {
 
         List<Long> eggOptionIds = eggOptionIdsForCandidates();
 
-        currencyService.debit(userId, meetCost, CurrencyReason.SPIRIT_MEET);
+        boolean isFirstMeet = !spiritMeetRepository.existsByUserId(userId);
+        long cost = isFirstMeet ? 0 : meetCost;
+        if (cost > 0) {
+            currencyService.debit(userId, cost, CurrencyReason.SPIRIT_MEET);
+        }
 
-        // 알 속 정령: 만나지 않은 종류 중 무작위 (서로 다르게). 알 모양: 정령과 무관하게 무작위
-        Collections.shuffle(unmetSpeciesIds);
+        // 알 속 정령: 만나지 않은 종류 중 서로 다르게. 처음 만나기는 마스터 데이터 순서, 이후는 무작위
+        // 알 모양: 정령과 무관하게 무작위
+        if (!isFirstMeet) {
+            Collections.shuffle(unmetSpeciesIds);
+        }
         Collections.shuffle(eggOptionIds);
         int count = Math.min(Math.max(candidateCount, 1), unmetSpeciesIds.size());
         List<SpiritMeetCandidate> candidates = new ArrayList<>();
@@ -80,7 +89,7 @@ public class SpiritMeetService {
 
         SpiritMeet meet;
         try {
-            meet = spiritMeetRepository.saveAndFlush(SpiritMeet.start(userId, meetCost, candidates));
+            meet = spiritMeetRepository.saveAndFlush(SpiritMeet.start(userId, cost, candidates));
         } catch (DataIntegrityViolationException e) {
             // 동시에 들어온 다른 요청이 먼저 후보를 만듦. 이 요청의 재화 차감은 함께 롤백된다
             throw new ApiException(ErrorCode.MEET_IN_PROGRESS, "Spirit meet is already in progress");
@@ -122,6 +131,7 @@ public class SpiritMeetService {
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Spirit species not found"));
 
         Spirit spirit = spiritRepository.save(new Spirit(user, species));
+        spiritService.assignRandomTraits(spirit.getId());
         user.setRepresentativeSpiritId(spirit.getId());
         meet.complete(speciesId, spirit.getId());
 
@@ -144,6 +154,12 @@ public class SpiritMeetService {
         List<Long> eggOptionIds = meet.getCandidates().stream().map(SpiritMeetCandidate::getEggOptionId).toList();
         Map<Long, SpiritEggOption> eggOptionById = spiritEggOptionRepository.findAllById(eggOptionIds).stream()
                 .collect(Collectors.toMap(SpiritEggOption::getId, Function.identity()));
-        return SpiritMeetResponse.of(meet, eggOptionById, currencyService.getBalance(userId));
+        // 처음 만나기(무료)는 알 속 정령을 보여주고 고르게 한다
+        Map<Long, SpiritSpecies> speciesById = meet.getCost() == 0
+                ? spiritSpeciesRepository.findAllById(meet.getCandidates().stream().map(SpiritMeetCandidate::getSpeciesId).toList())
+                        .stream()
+                        .collect(Collectors.toMap(SpiritSpecies::getId, Function.identity()))
+                : Map.of();
+        return SpiritMeetResponse.of(meet, eggOptionById, speciesById, currencyService.getBalance(userId));
     }
 }
