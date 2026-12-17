@@ -54,6 +54,24 @@ public class SpiritSpecies {
     @Column(name = "sad_image_file_name", nullable = false, length = 150)
     private String sadImageFileName;
 
+    // 정령 만나기 화면용(잘린) 이미지. 세 값이 모두 있을 때만 사용하고, 아니면 기본 이미지를 쓴다
+    @Column(name = "meet_asset_key", length = 100)
+    private String meetAssetKey;
+
+    @Column(name = "meet_image_url")
+    private String meetImageUrl;
+
+    @Column(name = "meet_image_file_name", length = 150)
+    private String meetImageFileName;
+
+    public boolean hasMeetImage() {
+        return hasText(meetAssetKey) && hasText(meetImageUrl) && hasText(meetImageFileName);
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
+
     public boolean isBasic() {
         return BASIC_CODE.equals(code);
     }
