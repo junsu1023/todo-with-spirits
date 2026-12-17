@@ -1,7 +1,8 @@
 -- ============================================================
 --  마스터 데이터
 --  대상: spirit_action_places, spirit_place_actions, category_spirit_actions,
---        spirit_home_objects, spirit_egg_options, spirit_species, decorations
+--        spirit_home_objects, spirit_egg_options, decorations
+--  (spirit_species 는 운영 DB에 직접 등록. 6-0 참고)
 --  전제: ddl.sql 이 먼저 실행되어 모든 테이블이 생성되어 있어야 함
 --
 --  재실행 주의:
@@ -174,15 +175,9 @@ ON CONFLICT (code) DO NOTHING;
 
 -- ------------------------------------------------------------
 -- 6-0. 정령 종류 (spirit_species)
--- 이름/이미지는 기획 확정 전 임시(placeholder) 콘텐츠. 첫 출시는 정령 1종
--- image_url 은 CDN 업로드 전까지 더미(placehold.co) URL. todo: 실제 CDN URL로 교체
+-- 정령 종류는 이 파일에 넣지 않고 운영 DB에 직접 등록한다 (이미지가 Object Storage에 올라간 뒤 실제 URL로 등록).
+-- 예전 기본 정령(BASIC)은 더 이상 사용하지 않아 제거함
 -- ------------------------------------------------------------
-INSERT INTO spirit_species (code, species_name, description, sort_order, asset_key, image_url, image_file_name,
-                            sad_asset_key, sad_image_url, sad_image_file_name)
-VALUES ('BASIC', '기본 정령', '처음 만나는 정령', 0, 'spirit_species_basic',
-        'https://placehold.co/256x256/png?text=BASIC', 'spirit_species_basic.png',
-        'spirit_species_basic_sad', 'https://placehold.co/256x256/png?text=BASIC_SAD', 'spirit_species_basic_sad.png')
-ON CONFLICT (code) DO NOTHING;
 
 -- ------------------------------------------------------------
 -- 7. 장식 (decorations)

@@ -288,7 +288,10 @@ CREATE TABLE spirit_species
     image_file_name VARCHAR(150) NOT NULL, -- 이미지 파일명 (asset_key 기반)
     sad_asset_key       VARCHAR(100) NOT NULL, -- 슬픈 표정 (회원탈퇴 화면 등). Unity 번들 식별자
     sad_image_url       TEXT         NOT NULL, -- 슬픈 표정 웹용 이미지 URL (CDN 업로드 전에는 더미 URL)
-    sad_image_file_name VARCHAR(150) NOT NULL  -- 슬픈 표정 이미지 파일명
+    sad_image_file_name VARCHAR(150) NOT NULL, -- 슬픈 표정 이미지 파일명
+    meet_asset_key       VARCHAR(100),          -- 정령 만나기 화면용(잘린) 이미지. Unity 번들 식별자. 없으면 기본 이미지 사용
+    meet_image_url       TEXT,                  -- 정령 만나기 화면용 웹 이미지 URL. 없으면 기본 이미지 사용
+    meet_image_file_name VARCHAR(150)           -- 정령 만나기 화면용 이미지 파일명. 없으면 기본 이미지 사용
 );
 
 -- spirits 테이블 확장: 알/종류/호감도

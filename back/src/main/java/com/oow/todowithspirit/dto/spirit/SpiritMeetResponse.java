@@ -51,11 +51,10 @@ public class SpiritMeetResponse {
     public static class Species {
         private final Long speciesId;
         private final String speciesName;
-        private final AssetResponse image;
+        private final AssetResponse image; // 정령 만나기 화면용(잘린) 이미지. 없으면 기본 이미지
 
         static Species from(SpiritSpecies species) {
-            return new Species(species.getId(), species.getSpeciesName(),
-                    AssetResponse.of(species.getAssetKey(), species.getImageUrl(), species.getImageFileName()));
+            return new Species(species.getId(), species.getSpeciesName(), SpiritImages.meet(species));
         }
     }
 }

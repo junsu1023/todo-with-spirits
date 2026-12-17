@@ -17,11 +17,10 @@ public class SpiritMeetSelectResponse {
     private final String spiritName;
     private final Long speciesId;
     private final String speciesName;
-    private final AssetResponse image;
+    private final AssetResponse image; // 정령 만나기 화면용(잘린) 이미지. 없으면 기본 이미지
 
     public static SpiritMeetSelectResponse of(Spirit spirit, SpiritSpecies species) {
         return new SpiritMeetSelectResponse(spirit.getId(), spirit.getSpiritName(), species.getId(),
-                species.getSpeciesName(),
-                AssetResponse.of(species.getAssetKey(), species.getImageUrl(), species.getImageFileName()));
+                species.getSpeciesName(), SpiritImages.meet(species));
     }
 }
