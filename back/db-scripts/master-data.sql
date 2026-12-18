@@ -1,8 +1,8 @@
 -- ============================================================
 --  마스터 데이터
 --  대상: spirit_action_places, spirit_place_actions, category_spirit_actions,
---        spirit_home_objects, spirit_egg_options, decorations
---  (spirit_species 는 운영 DB에 직접 등록. 6-0 참고)
+--        spirit_home_objects, spirit_egg_options
+--  (spirit_species, decorations 는 운영 DB에 직접 등록. 6-0, 7 참고)
 --  전제: ddl.sql 이 먼저 실행되어 모든 테이블이 생성되어 있어야 함
 --
 --  재실행 주의:
@@ -180,14 +180,6 @@ ON CONFLICT (code) DO NOTHING;
 -- ------------------------------------------------------------
 
 -- ------------------------------------------------------------
--- 7. 장식 (decorations)
--- 이름/가격/이미지는 기획 확정 전 임시(placeholder) 콘텐츠.
--- 기존 spirit_home_objects(무료)를 대체하는 유료 버전 — 같은 가구를 유료로 재정의함
--- ------------------------------------------------------------
-INSERT INTO decorations (code, decoration_name, price, asset_key)
-VALUES ('BOOKSHELF_MAIN', '책장', 200, 'decoration_bookshelf_main'),
-       ('SMALL_DESK', '작은 책상', 150, 'decoration_small_desk'),
-       ('WORKBENCH_MAIN', '공작대', 250, 'decoration_workbench_main'),
-       ('TEA_TABLE_MAIN', '티테이블', 150, 'decoration_tea_table_main'),
-       ('BED_MAIN', '침상', 200, 'decoration_bed_main')
-ON CONFLICT (code) DO NOTHING;
+-- 7. 상점 아이템 (decorations)
+-- 옷장 아이템(CLOTHES / ACCESSORY / COLOR)은 이 파일에 넣지 않고 운영 DB에 직접 등록한다 (이미지 업로드 후 실제 URL로 등록).
+-- 예전 숲 가구(유료) 아이템은 기능을 쓰지 않아 제거함

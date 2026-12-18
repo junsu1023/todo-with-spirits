@@ -29,6 +29,7 @@ public class SpiritService {
     private final UserRepository userRepository; // 유저의 대표 정령 ID를 가져오기 위함
     private final SpiritTraitTagRepository spiritTraitTagRepository;
     private final SpiritSpeciesRepository spiritSpeciesRepository;
+    private final WardrobeService wardrobeService; // 대표 정령 조회 시 착용 아이템
 
     /**
      * 정령도감 조회.
@@ -115,7 +116,8 @@ public class SpiritService {
                 .or(spiritSpeciesRepository::findFirstByOrderBySortOrderAscIdAsc)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Spirit species not found"));
 
-        return RepresentativeSpiritResponse.from(spirit, species, traitsOf(spirit.getId()));
+        return RepresentativeSpiritResponse.from(spirit, species, traitsOf(spirit.getId()),
+                wardrobeService.getEquippedItems(spirit.getId()));
     }
 
     @Transactional

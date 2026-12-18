@@ -2,6 +2,8 @@ package com.oow.todowithspirit.domain.decoration;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -37,4 +39,11 @@ public class Decoration {
 
     @Column(name = "image_file_name", length = 150)
     private String imageFileName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private DecorationCategory category;
+
+    @Column(name = "sort_order", nullable = false)
+    private int sortOrder;
 }
