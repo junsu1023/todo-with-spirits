@@ -557,7 +557,8 @@ CREATE INDEX idx_currency_transactions_user ON currency_transactions (user_id, c
 -- ============================================================
 --  5-2. 장식(숲 꾸미기) 테이블
 -- ============================================================
--- 장식 마스터. home-objects(무료)를 대체하는 유료 버전 — 재화로 구매해야 설치 가능
+-- 상점 아이템(옷장 아이템) 마스터. 재화로 구매하면 계정에 보유되고, 옷장에서 정령별로 착용한다 (분류마다 1개)
+-- category: CLOTHES(옷) | ACCESSORY(안경 등 소품) | COLOR(정령 색상)
 CREATE TABLE decorations
 (
     id              BIGSERIAL PRIMARY KEY,
@@ -566,18 +567,31 @@ CREATE TABLE decorations
     price           BIGINT       NOT NULL,
     asset_key       VARCHAR(100) NOT NULL,
     image_url       TEXT,
-    image_file_name VARCHAR(150)
+    image_file_name VARCHAR(150),
+    category        VARCHAR(20)  NOT NULL,
+    sort_order      INT          NOT NULL DEFAULT 0 -- 같은 category 안에서 표시 순서 (작을수록 앞)
 );
 
--- 유저가 구매·설치한 장식
+-- 유저가 구매(보유)한 상점 아이템
 CREATE TABLE user_decorations
 (
     id            BIGSERIAL PRIMARY KEY,
     user_id       BIGINT  NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     decoration_id BIGINT  NOT NULL REFERENCES decorations (id),
     purchased_at  TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    is_installed  BOOLEAN NOT NULL         DEFAULT FALSE,
+    is_favorite   BOOLEAN NOT NULL         DEFAULT FALSE, -- 옷장 즐겨찾기(★)
     CONSTRAINT uq_user_decoration UNIQUE (user_id, decoration_id)
+);
+
+-- 정령별 착용 아이템 (옷장 저장). 정령 1마리당 category마다 1개. 행이 없으면 그 category는 착용 안 함
+CREATE TABLE spirit_equipments
+(
+    id            BIGSERIAL PRIMARY KEY,
+    spirit_id     BIGINT      NOT NULL REFERENCES spirits (id) ON DELETE CASCADE,
+    category      VARCHAR(20) NOT NULL, -- CLOTHES | ACCESSORY | COLOR
+    decoration_id BIGINT      NOT NULL REFERENCES decorations (id),
+    updated_at    TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_spirit_equipment UNIQUE (spirit_id, category)
 );
 
 -- ============================================================

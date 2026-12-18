@@ -34,21 +34,17 @@ public class UserDecoration {
     @Column(name = "purchased_at")
     private LocalDateTime purchasedAt;
 
-    @Column(name = "is_installed", nullable = false)
-    private boolean installed;
+    // 옷장 즐겨찾기(★)
+    @Column(name = "is_favorite", nullable = false)
+    private boolean favorite;
 
     public UserDecoration(Long userId, Long decorationId) {
         this.userId = userId;
         this.decorationId = decorationId;
         this.purchasedAt = LocalDateTime.now();
-        this.installed = false;
     }
 
-    public void install() {
-        this.installed = true;
-    }
-
-    public void uninstall() {
-        this.installed = false;
+    public void changeFavorite(boolean favorite) {
+        this.favorite = favorite;
     }
 }

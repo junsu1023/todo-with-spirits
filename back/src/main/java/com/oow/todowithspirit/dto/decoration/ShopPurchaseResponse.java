@@ -5,8 +5,8 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public class DecorationPurchaseResponse {
+public class ShopPurchaseResponse {
 
-    private final Long decorationId;
-    private final long balance;
+    private final Long itemId;
+    private final long balance; // 구매 후 남은 재화
 }

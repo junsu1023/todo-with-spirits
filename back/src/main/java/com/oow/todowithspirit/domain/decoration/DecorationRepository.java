@@ -9,4 +9,9 @@ import java.util.List;
 public interface DecorationRepository extends JpaRepository<Decoration, Long> {
 
     List<Decoration> findAllByOrderByIdAsc();
+
+    // 상점 목록: 분류 순서 → sort_order → id
+    List<Decoration> findAllByOrderByCategoryAscSortOrderAscIdAsc();
+
+    List<Decoration> findAllByCategoryOrderBySortOrderAscIdAsc(DecorationCategory category);
 }
