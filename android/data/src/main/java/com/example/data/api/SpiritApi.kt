@@ -5,23 +5,27 @@ import com.example.data.request.ChangeCurrentSpiritRequest
 import com.example.data.request.RenameSpiritRequest
 import com.example.data.request.SpiritImportantRequest
 import com.example.data.request.SpiritMeetSelectRequest
+import com.example.data.request.WardrobeEquipmentRequest
+import com.example.data.request.WardrobeFavoriteRequest
 import com.example.data.response.ApiResponse
 import com.example.data.response.CurrencyResponse
-import com.example.data.response.DecorationPurchaseResponse
-import com.example.data.response.DecorationResponse
 import com.example.data.response.MeetSpiritResponse
 import com.example.data.response.SelectSpiritCandidateResponse
+import com.example.data.response.ShopItemResponse
+import com.example.data.response.ShopPurchaseResponse
 import com.example.data.response.SpiritCollectionResponse
 import com.example.data.response.SpiritResponse
+import com.example.data.response.WardrobeResponse
 import retrofit2.Response
 import retrofit2.http.Body
-import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
-// API 문서의 Spirit 구분(정령, 장식, 재화)을 한 인터페이스로 묶는다.
+// API 문서의 Spirit 구분(정령, 상점·옷장, 재화)을 한 인터페이스로 묶는다.
 interface SpiritApi {
     @GET(URLConstant.SPIRIT.SPIRIT)
     suspend fun getSpiritCollection(): Response<ApiResponse<List<SpiritCollectionResponse>>>
@@ -57,19 +61,30 @@ interface SpiritApi {
         @Body request: SpiritMeetSelectRequest
     ): Response<ApiResponse<SelectSpiritCandidateResponse>>
 
-    @GET(URLConstant.DECORATION.DECORATION)
-    suspend fun getDecorations(): Response<ApiResponse<List<DecorationResponse>>>
+    // category(CLOTHES | ACCESSORY | COLOR)가 null이면 전체
+    @GET(URLConstant.SHOP.SHOP_ITEMS)
+    suspend fun getShopItems(@Query("category") category: String?): Response<ApiResponse<List<ShopItemResponse>>>
 
-    @POST(URLConstant.DECORATION.DECORATION_PURCHASE)
-    suspend fun purchaseDecoration(
-        @Path("decorationId") decorationId: Long
-    ): Response<ApiResponse<DecorationPurchaseResponse>>
+    @POST(URLConstant.SHOP.SHOP_PURCHASE)
+    suspend fun purchaseShopItem(@Path("itemId") itemId: Long): Response<ApiResponse<ShopPurchaseResponse>>
 
-    @POST(URLConstant.DECORATION.DECORATION_INSTALL)
-    suspend fun installDecoration(@Path("decorationId") decorationId: Long): Response<ApiResponse<Unit?>>
+    @GET(URLConstant.WARDROBE.WARDROBE)
+    suspend fun getRepresentativeWardrobe(): Response<ApiResponse<WardrobeResponse>>
 
-    @DELETE(URLConstant.DECORATION.DECORATION_INSTALL)
-    suspend fun uninstallDecoration(@Path("decorationId") decorationId: Long): Response<ApiResponse<Unit?>>
+    @GET(URLConstant.WARDROBE.WARDROBE_SPIRIT)
+    suspend fun getWardrobe(@Path("spiritId") spiritId: Long): Response<ApiResponse<WardrobeResponse>>
+
+    @PUT(URLConstant.WARDROBE.WARDROBE_SPIRIT)
+    suspend fun saveWardrobeEquipment(
+        @Path("spiritId") spiritId: Long,
+        @Body request: WardrobeEquipmentRequest
+    ): Response<ApiResponse<WardrobeResponse>>
+
+    @PUT(URLConstant.WARDROBE.WARDROBE_FAVORITE)
+    suspend fun setWardrobeFavorite(
+        @Path("itemId") itemId: Long,
+        @Body request: WardrobeFavoriteRequest
+    ): Response<ApiResponse<Unit?>>
 
     @GET(URLConstant.CURRENCY.CURRENCY)
     suspend fun getCurrencyHistory(): Response<ApiResponse<CurrencyResponse>>

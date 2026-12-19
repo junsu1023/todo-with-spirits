@@ -8,13 +8,16 @@ import com.example.data.request.ChangeCurrentSpiritRequest
 import com.example.data.request.RenameSpiritRequest
 import com.example.data.request.SpiritImportantRequest
 import com.example.data.request.SpiritMeetSelectRequest
+import com.example.data.request.WardrobeEquipmentRequest
+import com.example.data.request.WardrobeFavoriteRequest
 import com.example.data.response.CurrencyResponse
-import com.example.data.response.DecorationPurchaseResponse
-import com.example.data.response.DecorationResponse
 import com.example.data.response.MeetSpiritResponse
 import com.example.data.response.SelectSpiritCandidateResponse
+import com.example.data.response.ShopItemResponse
+import com.example.data.response.ShopPurchaseResponse
 import com.example.data.response.SpiritCollectionResponse
 import com.example.data.response.SpiritResponse
+import com.example.data.response.WardrobeResponse
 import javax.inject.Inject
 
 class SpiritRemoteDataSource @Inject constructor(
@@ -41,16 +44,21 @@ class SpiritRemoteDataSource @Inject constructor(
     suspend fun selectMeetCandidate(meetId: Long, slot: Int): Result<SelectSpiritCandidateResponse> =
         apiCall { spiritApi.selectMeetCandidate(meetId, SpiritMeetSelectRequest(slot)) }
 
-    suspend fun getDecorations(): Result<List<DecorationResponse>> = apiCall { spiritApi.getDecorations() }
+    suspend fun getShopItems(category: String?): Result<List<ShopItemResponse>> =
+        apiCall { spiritApi.getShopItems(category) }
 
-    suspend fun purchaseDecoration(decorationId: Long): Result<DecorationPurchaseResponse> =
-        apiCall { spiritApi.purchaseDecoration(decorationId) }
+    suspend fun purchaseShopItem(itemId: Long): Result<ShopPurchaseResponse> =
+        apiCall { spiritApi.purchaseShopItem(itemId) }
 
-    suspend fun installDecoration(decorationId: Long): Result<Unit> =
-        apiCallUnit { spiritApi.installDecoration(decorationId) }
+    // spiritId가 null이면 대표 정령의 옷장
+    suspend fun getWardrobe(spiritId: Long?): Result<WardrobeResponse> =
+        apiCall { if (spiritId == null) spiritApi.getRepresentativeWardrobe() else spiritApi.getWardrobe(spiritId) }
 
-    suspend fun uninstallDecoration(decorationId: Long): Result<Unit> =
-        apiCallUnit { spiritApi.uninstallDecoration(decorationId) }
+    suspend fun saveWardrobeEquipment(spiritId: Long, request: WardrobeEquipmentRequest): Result<WardrobeResponse> =
+        apiCall { spiritApi.saveWardrobeEquipment(spiritId, request) }
+
+    suspend fun setWardrobeFavorite(itemId: Long, isFavorite: Boolean): Result<Unit> =
+        apiCallUnit { spiritApi.setWardrobeFavorite(itemId, WardrobeFavoriteRequest(isFavorite)) }
 
     suspend fun getCurrencyHistory(): Result<CurrencyResponse> = apiCall { spiritApi.getCurrencyHistory() }
 }

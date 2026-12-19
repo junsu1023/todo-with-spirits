@@ -1,13 +1,14 @@
 package com.example.domain.model
 
-// 대표 정령. 이미지는 정령 종류의 이미지다.
+// 대표 정령. 이미지는 정령 종류의 이미지이고, 착용 아이템은 그 위에 그린다.
 data class Spirit(
     val id: Long,
     val spiritName: String,
     val exp: Int,
     val imageKey: String?, // Unity 에셋 키
     val imageUrl: String?, // 웹용 에셋이 아직 없으면 null
-    val traits: List<SpiritTrait>
+    val traits: List<SpiritTrait>,
+    val equipped: EquippedItems = EquippedItems() // 옷장에서 저장한 착용 아이템
 )
 
 // 정령 성격
