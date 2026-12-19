@@ -3,10 +3,11 @@ package com.example.data.mapper
 import com.example.data.request.CreateTodoRequest
 import com.example.data.response.CurrencyResponse
 import com.example.data.response.CurrencyTransactionResponse
-import com.example.data.response.DecorationPurchaseResponse
-import com.example.data.response.DecorationResponse
+import com.example.data.request.WardrobeEquipmentRequest
 import com.example.data.response.DisplaySettingResponse
 import com.example.data.response.EmailAvailabilityResponse
+import com.example.data.response.EquippedItemResponse
+import com.example.data.response.EquippedItemsResponse
 import com.example.data.response.FaqResponse
 import com.example.data.response.GuideResponse
 import com.example.data.response.GuideSummaryResponse
@@ -22,6 +23,8 @@ import com.example.data.response.PolicyResponse
 import com.example.data.response.PolicySummaryResponse
 import com.example.data.response.PolicyVersionResponse
 import com.example.data.response.SelectSpiritCandidateResponse
+import com.example.data.response.ShopItemResponse
+import com.example.data.response.ShopPurchaseResponse
 import com.example.data.response.SignUpResponse
 import com.example.data.response.SocialLoginResponse
 import com.example.data.response.SpiritCollectionResponse
@@ -37,14 +40,18 @@ import com.example.data.response.TaskSearchHistoryResponse
 import com.example.data.response.TaskSearchItemResponse
 import com.example.data.response.TaskSearchResponse
 import com.example.data.response.UserProfileResponse
+import com.example.data.response.WardrobeEquipmentResponse
+import com.example.data.response.WardrobeItemResponse
+import com.example.data.response.WardrobeResponse
 import com.example.data.response.WithdrawalInfoResponse
 import com.example.domain.model.AlarmOption
 import com.example.domain.model.AppLanguage
 import com.example.domain.model.CurrencyHistory
 import com.example.domain.model.CurrencyReason
 import com.example.domain.model.CurrencyTransaction
-import com.example.domain.model.Decoration
-import com.example.domain.model.DecorationPurchase
+import com.example.domain.model.DecorationCategory
+import com.example.domain.model.EquippedItem
+import com.example.domain.model.EquippedItems
 import com.example.domain.model.DisplaySetting
 import com.example.domain.model.EmailAvailability
 import com.example.domain.model.Faq
@@ -66,6 +73,8 @@ import com.example.domain.model.Policy
 import com.example.domain.model.PolicySummary
 import com.example.domain.model.PolicyVersion
 import com.example.domain.model.PolicyVersionStatus
+import com.example.domain.model.ShopItem
+import com.example.domain.model.ShopPurchase
 import com.example.domain.model.SignUpResult
 import com.example.domain.model.SocialLoginSession
 import com.example.domain.model.SocialProvider
@@ -85,6 +94,9 @@ import com.example.domain.model.TaskSearchPage
 import com.example.domain.model.TaskSummary
 import com.example.domain.model.UserProfile
 import com.example.domain.model.UserRole
+import com.example.domain.model.Wardrobe
+import com.example.domain.model.WardrobeEquipment
+import com.example.domain.model.WardrobeItem
 import com.example.domain.model.WithdrawalInfo
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -241,7 +253,21 @@ fun SpiritResponse.toDomain(): Spirit = Spirit(
     exp = exp,
     imageKey = image?.key,
     imageUrl = image?.url,
-    traits = trait.orEmpty().map(SpiritTrait::fromApiValue)
+    traits = trait.orEmpty().map(SpiritTrait::fromApiValue),
+    equipped = equipped?.toDomain() ?: EquippedItems()
+)
+
+fun EquippedItemsResponse.toDomain(): EquippedItems = EquippedItems(
+    clothes = clothes?.toDomain(),
+    accessory = accessory?.toDomain(),
+    color = color?.toDomain()
+)
+
+fun EquippedItemResponse.toDomain(): EquippedItem = EquippedItem(
+    id = itemId,
+    name = name,
+    imageKey = image?.key,
+    imageUrl = image?.url
 )
 
 fun SpiritCollectionResponse.toDomain(): SpiritCollectionItem = SpiritCollectionItem(
@@ -380,20 +406,51 @@ fun PolicyVersionResponse.toDomain(): PolicyVersion = PolicyVersion(
     status = PolicyVersionStatus.entries.find { it.name == status } ?: PolicyVersionStatus.PAST
 )
 
-fun DecorationResponse.toDomain(): Decoration = Decoration(
-    id = id,
+fun ShopItemResponse.toDomain(): ShopItem = ShopItem(
+    id = itemId,
     code = code,
+    category = DecorationCategory.fromApiValue(category),
     name = name,
     price = price,
     imageKey = image?.key,
     imageUrl = image?.url,
-    purchased = purchased,
-    installed = installed
+    isOwned = isOwned
 )
 
-fun DecorationPurchaseResponse.toDomain(): DecorationPurchase = DecorationPurchase(
-    decorationId = decorationId,
+fun ShopPurchaseResponse.toDomain(): ShopPurchase = ShopPurchase(
+    itemId = itemId,
     balance = balance
+)
+
+fun WardrobeResponse.toDomain(): Wardrobe = Wardrobe(
+    spiritId = spiritId,
+    spiritName = spiritName,
+    spiritImageKey = spiritImage?.key,
+    spiritImageUrl = spiritImage?.url,
+    equipment = equipped?.toDomain() ?: WardrobeEquipment(),
+    items = items.orEmpty().map { it.toDomain() }
+)
+
+fun WardrobeEquipmentResponse.toDomain(): WardrobeEquipment = WardrobeEquipment(
+    clothesId = clothesId,
+    accessoryId = accessoryId,
+    colorId = colorId
+)
+
+fun WardrobeItemResponse.toDomain(): WardrobeItem = WardrobeItem(
+    id = itemId,
+    category = DecorationCategory.fromApiValue(category),
+    name = name,
+    imageKey = image?.key,
+    imageUrl = image?.url,
+    isFavorite = isFavorite,
+    isEquipped = isEquipped
+)
+
+fun WardrobeEquipment.toRequest(): WardrobeEquipmentRequest = WardrobeEquipmentRequest(
+    clothesId = clothesId,
+    accessoryId = accessoryId,
+    colorId = colorId
 )
 
 fun CurrencyResponse.toDomain(): CurrencyHistory = CurrencyHistory(

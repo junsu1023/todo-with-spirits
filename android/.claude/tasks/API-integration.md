@@ -39,6 +39,12 @@ Confluence API database(`7340080`)의 [Archive] 제외 항목 중 코드에 없�
 | ~~23~~ | 업적 별 진행률 조회 | `GET /api/achievements/progress` | - | ⏸ | |
 | ~~24~~ | 공유 카드 생성 | `POST /api/share-cards` | - | ⏸ | |
 | ~~25~~ | 공유 카드 다운로드 URL 생성 | `GET /api/share-cards/download` | - | ⏸ | |
+| 26 | 상점 목록 조회 | `GET /api/shop/items` | `GetShopItemsUseCase` | ✅ | 보류 (상점 화면 없음) |
+| 27 | 상점 아이템 구매 | `POST /api/shop/items/{itemId}/purchase` | `PurchaseShopItemUseCase` | ✅ | 보류 (상점 화면 없음) |
+| 28 | 옷장 조회 | `GET /api/wardrobe`, `GET /api/wardrobe/{spiritId}` | `GetWardrobeUseCase` | ✅ | 옷장 화면 - 진입 시 대표 정령 옷장 조회 |
+| 29 | 착용 상태 저장 | `PUT /api/wardrobe/{spiritId}` | `SaveWardrobeEquipmentUseCase` | ✅ | 옷장 화면 - 확인(✓) 버튼 |
+| 30 | 즐겨찾기 설정/해제 | `PUT /api/wardrobe/items/{itemId}/favorite` | `SetWardrobeFavoriteUseCase` | ✅ | 옷장 화면 - 아이템 별 |
+| 31 | 대표 정령 착용 아이템 | `GET /api/spirits/current`의 `equipped` | `GetCurrentSpiritUseCase` (기존) | ✅ | 보류 (홈·옷장 미리보기에 겹쳐 그리는 방식 미정) |
 
 ## 메모
 
@@ -54,3 +60,5 @@ Confluence API database(`7340080`)의 [Archive] 제외 항목 중 코드에 없�
 - **21~25** 백엔드에 아직 구현되지 않은 API라 제외한다.
 - **대표 정령 조회** (`GET /api/spirits/current`) 응답을 백엔드 `RepresentativeSpiritResponse`(`id, spiritName, exp, image, trait`)에 맞췄다. 예전 필드(`stage`, `focusExp` 등 속성별 성장값, `imageUrl`)는 백엔드에 없어 지웠다.
 - 최근 검색어는 서버(7, 8)로 바꾸고 로컬 저장(`RecentSearchRepository`, SharedPreferences)은 지웠다. 서버가 계정별로 저장하므로 로그아웃·탈퇴 때 따로 지울 필요가 없다.
+- **26~31** 2026-12-18 백엔드 변경(`origin/feature/back`의 `ShopController`, `WardrobeController`)에 맞췄다. 예전 장식 API(`/api/decorations`, 구매·설치·해제)는 백엔드에서 지워져 Android에서도 지웠다. 분류는 `DecorationCategory`(CLOTHES, ACCESSORY, COLOR)이고, 앱이 모르는 값은 `UNKNOWN`으로 받아 옷장에서 뺀다.
+- **29** 세 분류를 모두 보내고 null은 착용 해제다. 응답이 저장 후의 옷장이라 그대로 화면에 반영한다.

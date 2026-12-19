@@ -6,7 +6,8 @@ data class SpiritResponse(
     val spiritName: String,
     val exp: Int,
     val image: AssetResponse?,
-    val trait: List<String>?
+    val trait: List<String>?,
+    val equipped: EquippedItemsResponse?
 )
 
 // 정령도감의 한 칸 (정령 종류 1개). 미보유 종류는 정령 개체 관련 값이 모두 null이다.

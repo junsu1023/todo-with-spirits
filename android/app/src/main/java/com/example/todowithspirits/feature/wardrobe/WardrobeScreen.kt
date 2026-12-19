@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -19,10 +20,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.todowithspirits.R
+import com.example.todowithspirits.component.LoadingOverlay
 import com.example.todowithspirits.component.TopNaviBar
 import com.example.todowithspirits.component.noRippleClickable
 import com.example.todowithspirits.feature.wardrobe.component.WardrobeItemCell
@@ -43,9 +48,13 @@ import com.example.todowithspirits.feature.wardrobe.state.WardrobeUiState
 import com.example.todowithspirits.feature.wardrobe.viewmodel.WardrobeViewModel
 import com.example.todowithspirits.theme.SpiritTodoTheme
 import com.example.todowithspirits.util.ObserveAsEffect
+import com.example.todowithspirits.util.ToastUtil
 
 private const val GridColumnCount = 4
 private val TabRowHeight = 38.dp
+// 예전 세로 배치(위 34 + 정령 180 + 버튼 위 53 + 버튼 44 + 아래 16)와 같은 높이
+private val PreviewHeight = 327.dp
+private val SpiritTopPadding = 120.dp
 
 @Composable
 fun WardrobeRoute(
@@ -53,6 +62,12 @@ fun WardrobeRoute(
     viewModel: WardrobeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.errorMsg.collect { message -> ToastUtil.show(context, message) }
+    }
 
     ObserveAsEffect(viewModel.effect) { effect ->
         when (effect) {
@@ -60,13 +75,25 @@ fun WardrobeRoute(
         }
     }
 
-    WardrobeScreen(uiState = uiState, onEvent = viewModel::onEvent)
+    WardrobeScreen(uiState = uiState, isLoading = isLoading, onEvent = viewModel::onEvent)
 }
 
 // 정령 미리보기와 버튼은 스크롤되면 위로 사라지고, 탭은 상단에 고정된 채 아이템 그리드만 이어서 스크롤된다.
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WardrobeScreen(
+    uiState: WardrobeUiState,
+    isLoading: Boolean,
+    onEvent: (WardrobeEvent) -> Unit
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        WardrobeContent(uiState = uiState, onEvent = onEvent)
+        LoadingOverlay(isLoading = isLoading)
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun WardrobeContent(
     uiState: WardrobeUiState,
     onEvent: (WardrobeEvent) -> Unit
 ) {
@@ -116,6 +143,7 @@ fun WardrobeScreen(
     }
 }
 
+// 정령과 버튼을 겹쳐 놓아, 영역 크기를 바꾸지 않고 정령을 옷걸이 아래(아래 선반 위)에 세운다.
 @Composable
 private fun WardrobePreview(
     spiritName: String,
@@ -123,27 +151,37 @@ private fun WardrobePreview(
     isConfirmEnabled: Boolean,
     onEvent: (WardrobeEvent) -> Unit
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 34.dp, bottom = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .height(PreviewHeight)
     ) {
+        // 옷장 배경은 미리보기 영역(약 11:10)과 같은 비율로 만든 이미지라 거의 잘리지 않는다.
+        Image(
+            painter = painterResource(R.drawable.widgetly_wardrobe_background),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize()
+        )
+
         // TODO: 착용 아이템을 입힌 정령 이미지로 바꾼다. 지금은 홈과 같은 대표 정령 이미지다.
         // 대표 정령을 받기 전에는 다른 정령이 잠깐 보이지 않도록 비워 둔다.
         AsyncImage(
             model = spiritImageUrl,
             contentDescription = spiritName,
             modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = SpiritTopPadding)
                 .size(180.dp)
                 .padding(horizontal = 19.dp, vertical = 10.dp)
         )
 
         Row(
             modifier = Modifier
+                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .padding(top = 53.dp)
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 14.dp)
+                .padding(bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             WardrobeActionButton(

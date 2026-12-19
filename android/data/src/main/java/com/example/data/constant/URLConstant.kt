@@ -68,10 +68,18 @@ object URLConstant {
         const val SPIRIT_MEET_SELECT = "$SPIRIT_MEET/{meetId}/select"
     }
 
-    object DECORATION {
-        const val DECORATION = "$API/decorations"
-        const val DECORATION_PURCHASE = "$DECORATION/{decorationId}/purchase"
-        const val DECORATION_INSTALL = "$DECORATION/{decorationId}/install"
+    object SHOP {
+        private const val SHOP = "$API/shop"
+        const val SHOP_ITEMS = "$SHOP/items"
+        const val SHOP_PURCHASE = "$SHOP_ITEMS/{itemId}/purchase"
+    }
+
+    object WARDROBE {
+        // 대표 정령의 옷장 조회(GET)
+        const val WARDROBE = "$API/wardrobe"
+        // 옷장 조회(GET)·착용 상태 저장(PUT)이 같은 경로를 쓴다.
+        const val WARDROBE_SPIRIT = "$WARDROBE/{spiritId}"
+        const val WARDROBE_FAVORITE = "$WARDROBE/items/{itemId}/favorite"
     }
 
     object CURRENCY {

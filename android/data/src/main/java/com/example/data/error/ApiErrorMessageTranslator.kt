@@ -48,8 +48,10 @@ object ApiErrorMessageTranslator {
         "Title is required" to "제목을 입력하세요.",
         "Spirit name is required" to "정령 이름을 입력하세요.",
         "You do not own this spirit" to "보유하지 않은 정령입니다.",
-        "Decoration not found" to "장식을 찾을 수 없습니다.",
-        "You do not own this decoration" to "보유하지 않았거나 설치되지 않은 장식입니다.",
+        "Representative spirit is not set" to "대표 정령이 없습니다.",
+        "Item not found" to "아이템을 찾을 수 없습니다.",
+        "You do not own this item" to "보유하지 않은 아이템입니다.",
+        "Already purchased" to "이미 구매한 아이템입니다.",
         "Already installed" to "이미 설치된 장식입니다."
     )
 
@@ -57,7 +59,8 @@ object ApiErrorMessageTranslator {
     private val prefixTranslations: List<Pair<String, String>> = listOf(
         "Invalid date." to "유효하지 않은 날짜입니다.",
         "Task already completed" to "이미 완료된 일정입니다.",
-        "Task is not completed" to "완료되지 않은 일정입니다."
+        "Task is not completed" to "완료되지 않은 일정입니다.",
+        "Item is not " to "착용할 수 없는 분류의 아이템입니다."
     )
 
     // message로 못 찾으면 errorCode로 한 번 더 시도한다(메시지 없이 코드만 내려오는 경우 대비).
