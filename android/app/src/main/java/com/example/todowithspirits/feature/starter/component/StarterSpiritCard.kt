@@ -64,7 +64,7 @@ fun StarterSpiritCard(
             fallback = defaultImage,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 12.dp)
+                .padding(end = 12.dp, top = 10.dp)
         )
 
         Column(modifier = Modifier.padding(start = 18.dp, top = 15.dp)) {
@@ -88,7 +88,7 @@ fun StarterSpiritCard(
 
             Text(
                 text = stringResource(spirit.descriptionRes),
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 lineHeight = 14.sp,
                 color = descriptionColor
             )

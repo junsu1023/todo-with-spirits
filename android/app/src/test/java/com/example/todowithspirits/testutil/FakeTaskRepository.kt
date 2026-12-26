@@ -28,15 +28,22 @@ class FakeTaskRepository : TaskRepository {
     var lastDeletedTaskIds: List<Long>? = null
     var lastCreatedTodo: NewTodo? = null
     var lastUpdatedTodo: Pair<Long, NewTodo>? = null
+    // 기간·요청마다 다른 응답이 필요할 때 쓴다. 정하면 위의 고정 응답보다 먼저 쓴다.
+    var taskCalendarResultFor: ((LocalDate?, LocalDate?) -> Result<TaskCalendar>)? = null
+    var createTodoResultFor: ((NewTodo) -> Result<Task>)? = null
+    val calendarRanges = mutableListOf<Pair<LocalDate?, LocalDate?>>()
+    val createdTodos = mutableListOf<NewTodo>()
 
     override suspend fun getTask(taskId: Long): Result<Task> = getTaskResult ?: error("not used")
     override suspend fun getTaskCalendar(from: LocalDate?, to: LocalDate?): Result<TaskCalendar> {
         lastCalendarRange = from to to
-        return taskCalendarResult
+        calendarRanges += from to to
+        return taskCalendarResultFor?.invoke(from, to) ?: taskCalendarResult
     }
     override suspend fun createTodo(todo: NewTodo): Result<Task> {
         lastCreatedTodo = todo
-        return createTodoResult ?: error("not used")
+        createdTodos += todo
+        return createTodoResultFor?.invoke(todo) ?: createTodoResult ?: error("not used")
     }
     override suspend fun completeTask(taskId: Long, date: LocalDate): Result<TaskCompletionReward> {
         lastCompletedTask = taskId to date

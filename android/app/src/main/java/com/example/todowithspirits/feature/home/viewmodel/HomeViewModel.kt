@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.core.tag.TAG
 import com.example.core.viewmodel.BaseViewModel
 import com.example.domain.model.DeviceCalendarEvent
+import com.example.domain.model.Spirit
 import com.example.domain.model.TaskSummary
 import com.example.domain.usecase.CancelTaskCompletionUseCase
 import com.example.domain.usecase.CompleteTaskUseCase
@@ -19,6 +20,7 @@ import com.example.todowithspirits.feature.home.state.HomeTodayTask
 import com.example.todowithspirits.feature.home.state.HomeUiState
 import com.example.todowithspirits.feature.bestiary.model.SpiritElement
 import com.example.todowithspirits.feature.home.state.SpiritInfo
+import com.example.todowithspirits.util.RepresentativeSpiritCache
 import com.example.todowithspirits.util.TaskRefreshBus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -43,9 +45,13 @@ class HomeViewModel @Inject constructor(
     private val getNotificationsUseCase: GetNotificationsUseCase,
     private val getCurrentSpiritUseCase: GetCurrentSpiritUseCase,
     private val getDeviceCalendarEventsUseCase: GetDeviceCalendarEventsUseCase,
-    private val taskRefreshBus: TaskRefreshBus
+    private val taskRefreshBus: TaskRefreshBus,
+    representativeSpiritCache: RepresentativeSpiritCache
 ) : BaseViewModel() {
-    private val _uiState = MutableStateFlow(HomeUiState())
+    // 스플래시에서 대표 정령을 미리 받아 왔으면 첫 화면부터 바로 보여준다.
+    private val _uiState = MutableStateFlow(
+        HomeUiState(spiritInfo = representativeSpiritCache.take()?.toSpiritInfo() ?: SpiritInfo())
+    )
     val uiState: StateFlow<HomeUiState> get() = _uiState.asStateFlow()
 
     private val _effect = Channel<HomeEffect>(Channel.BUFFERED)
@@ -133,14 +139,7 @@ class HomeViewModel @Inject constructor(
     private fun loadRepresentativeSpirit() {
         viewModelScope.launch {
             getCurrentSpiritUseCase()
-                .onSuccess { spirit ->
-                    val spiritInfo = SpiritInfo(
-                        name = spirit.spiritName,
-                        imageUrl = spirit.imageUrl,
-                        isImageFacingRight = SpiritElement.fromAssetKey(spirit.imageKey)?.isImageFacingRight ?: false
-                    )
-                    _uiState.update { it.copy(spiritInfo = spiritInfo) }
-                }
+                .onSuccess { spirit -> _uiState.update { it.copy(spiritInfo = spirit.toSpiritInfo()) } }
                 .onFailure { Log.e(TAG, "getCurrentSpirit failed!", it) }
         }
     }
@@ -213,6 +212,12 @@ class HomeViewModel @Inject constructor(
 
 private const val NotificationPageSize = 50
 private const val MaxBadgeCount = 99
+
+private fun Spirit.toSpiritInfo(): SpiritInfo = SpiritInfo(
+    name = spiritName,
+    imageUrl = imageUrl,
+    isImageFacingRight = SpiritElement.fromAssetKey(imageKey)?.isImageFacingRight ?: false
+)
 
 private fun TaskSummary.toHomeTodayTask(): HomeTodayTask = HomeTodayTask(
     id = taskId,

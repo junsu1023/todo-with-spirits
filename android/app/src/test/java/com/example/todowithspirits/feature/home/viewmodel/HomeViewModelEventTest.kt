@@ -20,6 +20,7 @@ import com.example.todowithspirits.testutil.FakeDeviceCalendarRepository
 import com.example.todowithspirits.testutil.FakeNotificationRepository
 import com.example.todowithspirits.testutil.FakeSpiritRepository
 import com.example.todowithspirits.testutil.FakeTaskRepository
+import com.example.todowithspirits.util.RepresentativeSpiritCache
 import com.example.todowithspirits.util.TaskRefreshBus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,6 +33,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -91,13 +93,26 @@ class HomeViewModelEventTest {
         getDeviceCalendarEventsUseCase = GetDeviceCalendarEventsUseCase(
             FakeDeviceCalendarRepository(savedSyncEnabled = true, events = deviceEvents)
         ),
-        taskRefreshBus = TaskRefreshBus()
+        taskRefreshBus = TaskRefreshBus(),
+        representativeSpiritCache = representativeSpiritCache
     )
 
     private val spiritRepository = FakeSpiritRepository()
+    private val representativeSpiritCache = RepresentativeSpiritCache()
 
     private fun spirit(name: String, imageUrl: String?, imageKey: String? = null) =
         Spirit(id = 50, spiritName = name, exp = 0, imageKey = imageKey, imageUrl = imageUrl, traits = emptyList())
+
+    @Test fun preloadedSpiritIsShownBeforeScreenResumed() = runTest(testDispatcher) {
+        representativeSpiritCache.put(spirit("파이", "https://img/fire.png"))
+
+        val viewModel = buildViewModel()
+
+        assertEquals("파이", viewModel.uiState.value.spiritInfo.name)
+        assertEquals("https://img/fire.png", viewModel.uiState.value.spiritInfo.imageUrl)
+        // 한 번 쓰면 비워서 다음 로그인에 이전 정령이 남지 않는다.
+        assertNull(representativeSpiritCache.take())
+    }
 
     @Test fun spiritImageFacingFollowsSpecies() = runTest(testDispatcher) {
         spiritRepository.currentSpiritResponse = Result.success(spirit("파이", null, "spirit_species_fire_main"))

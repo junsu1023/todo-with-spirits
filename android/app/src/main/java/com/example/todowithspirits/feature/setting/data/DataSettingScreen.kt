@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,6 +29,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.todowithspirits.R
 import com.example.todowithspirits.component.ConfirmDialog
+import com.example.todowithspirits.component.LoadingOverlay
 import com.example.todowithspirits.component.SettingActionRow
 import com.example.todowithspirits.component.SpiritsTodoPrimaryButton
 import com.example.todowithspirits.component.TopNaviBar
@@ -47,8 +49,22 @@ fun DataSettingRoute(
 ) {
     val context = LocalContext.current
     val uiState by dataSettingViewModel.uiState.collectAsStateWithLifecycle()
+    val isLoading by dataSettingViewModel.isLoading.collectAsStateWithLifecycle()
     val calendarPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
         dataSettingViewModel.onEvent(DataSettingEvent.CalendarPermissionResulted(isGranted))
+    }
+    val backupFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BackupMimeType)) { uri ->
+        dataSettingViewModel.onEvent(DataSettingEvent.BackupFileCreated(uri?.toString()))
+    }
+    val csvFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(CsvMimeType)) { uri ->
+        dataSettingViewModel.onEvent(DataSettingEvent.CsvFileCreated(uri?.toString()))
+    }
+    val backupFilePickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        dataSettingViewModel.onEvent(DataSettingEvent.BackupFilePicked(uri?.toString()))
+    }
+
+    LaunchedEffect(dataSettingViewModel) {
+        dataSettingViewModel.errorMsg.collect { message -> ToastUtil.show(context, message) }
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -61,15 +77,36 @@ fun DataSettingRoute(
             DataSettingEffect.RequestCalendarPermission -> calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
             DataSettingEffect.ShowCalendarPermissionDenied ->
                 ToastUtil.show(context, context.getString(R.string.device_calendar_permission_denied))
+            is DataSettingEffect.CreateBackupFile -> backupFileLauncher.launch(effect.fileName)
+            is DataSettingEffect.CreateCsvFile -> csvFileLauncher.launch(effect.fileName)
+            DataSettingEffect.PickBackupFile -> backupFilePickerLauncher.launch(BackupPickMimeTypes)
+            is DataSettingEffect.ShowBackupCompleted ->
+                ToastUtil.show(context, context.getString(R.string.backup_completed, effect.taskCount))
+            is DataSettingEffect.ShowExportCompleted ->
+                ToastUtil.show(context, context.getString(R.string.export_data_completed, effect.taskCount))
+            is DataSettingEffect.ShowSyncCompleted -> {
+                val message = if (effect.failedCount == 0) {
+                    context.getString(R.string.sync_completed, effect.restoredCount)
+                } else {
+                    context.getString(R.string.sync_partially_failed, effect.restoredCount, effect.failedCount)
+                }
+                ToastUtil.show(context, message)
+            }
         }
     }
 
-    DataSettingScreen(uiState = uiState, onEvent = dataSettingViewModel::onEvent)
+    DataSettingScreen(uiState = uiState, isLoading = isLoading, onEvent = dataSettingViewModel::onEvent)
 }
+
+private const val BackupMimeType = "application/json"
+private const val CsvMimeType = "text/csv"
+// 파일 앱에 따라 .json을 application/octet-stream이나 text/plain으로 알려주기도 해서 함께 고를 수 있게 한다.
+private val BackupPickMimeTypes = arrayOf(BackupMimeType, "application/octet-stream", "text/plain")
 
 @Composable
 fun DataSettingScreen(
     uiState: DataSettingUiState,
+    isLoading: Boolean,
     onEvent: (DataSettingEvent) -> Unit
 ) {
     BackHandler { onEvent(DataSettingEvent.BackClicked) }
@@ -129,5 +166,17 @@ fun DataSettingScreen(
                 onConfirm = { onEvent(DataSettingEvent.DeviceCalendarDialogConfirmed) }
             )
         }
+
+        uiState.syncTaskCount?.let { taskCount ->
+            ConfirmDialog(
+                title = stringResource(R.string.sync),
+                message = stringResource(R.string.sync_dialog_message, taskCount),
+                confirmText = stringResource(R.string.check),
+                onCancel = { onEvent(DataSettingEvent.SyncDialogCanceled) },
+                onConfirm = { onEvent(DataSettingEvent.SyncDialogConfirmed) }
+            )
+        }
+
+        LoadingOverlay(isLoading = isLoading)
     }
 }

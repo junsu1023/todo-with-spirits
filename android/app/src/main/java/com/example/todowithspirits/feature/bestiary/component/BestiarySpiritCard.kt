@@ -79,7 +79,7 @@ fun BestiarySpiritCard(
 
         Text(
             text = if (spirit.isOwned) {
-                spirit.spiritName ?: spirit.speciesName
+                spirit.speciesName
             } else {
                 stringResource(R.string.undiscovered_spirit_name)
             },

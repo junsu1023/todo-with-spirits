@@ -8,6 +8,7 @@ import com.example.data.datasource.NotificationRemoteDataSource
 import com.example.data.datasource.SettingRemoteDataSource
 import com.example.data.datasource.SpiritRemoteDataSource
 import com.example.data.datasource.SupportRemoteDataSource
+import com.example.data.datasource.TaskFileLocalDataSource
 import com.example.data.datasource.TaskRemoteDataSource
 import com.example.data.repository.AuthRepositoryImpl
 import com.example.data.repository.CheckSystemHealthRepositoryImpl
@@ -19,6 +20,7 @@ import com.example.data.repository.NotificationRepositoryImpl
 import com.example.data.repository.NotificationSettingRepositoryImpl
 import com.example.data.repository.SpiritRepositoryImpl
 import com.example.data.repository.SupportRepositoryImpl
+import com.example.data.repository.TaskFileRepositoryImpl
 import com.example.data.repository.TaskRepositoryImpl
 import com.example.data.repository.TaskSearchRepositoryImpl
 import com.example.domain.repository.AuthRepository
@@ -31,6 +33,7 @@ import com.example.domain.repository.NotificationRepository
 import com.example.domain.repository.NotificationSettingRepository
 import com.example.domain.repository.SpiritRepository
 import com.example.domain.repository.SupportRepository
+import com.example.domain.repository.TaskFileRepository
 import com.example.domain.repository.TaskRepository
 import com.example.domain.repository.TaskSearchRepository
 import dagger.Module
@@ -114,4 +117,10 @@ object RepositoryModule {
     fun provideDeviceCalendarRepository(
         deviceCalendarLocalDataSource: DeviceCalendarLocalDataSource
     ): DeviceCalendarRepository = DeviceCalendarRepositoryImpl(deviceCalendarLocalDataSource)
+
+    @Provides
+    @Singleton
+    fun provideTaskFileRepository(
+        taskFileLocalDataSource: TaskFileLocalDataSource
+    ): TaskFileRepository = TaskFileRepositoryImpl(taskFileLocalDataSource)
 }
