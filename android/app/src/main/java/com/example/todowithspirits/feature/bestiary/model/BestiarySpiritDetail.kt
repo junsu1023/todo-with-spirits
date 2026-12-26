@@ -13,16 +13,16 @@ import java.time.LocalDate
 // isImageFacingRight: 서버 정령 이미지(*_main)가 기본으로 오른쪽을 보고 있는지. 홈에서 움직이는 방향으로 돌려 세울 때 쓴다
 enum class SpiritElement(
     val color: SpiritElementColor,
-    @DrawableRes val traitIconRes: Int,
+    val traitIcon: TraitIconShape,
     @DrawableRes val sadImageRes: Int,
     val isImageFacingRight: Boolean,
     private val assetKeyPrefixes: List<String>
 ) {
     // TODO: 나무 정령 슬픈 표정이 어떤 리소스인지, 이미지가 어느 쪽을 보는지 확인 전이라 flower / 왼쪽으로 둔다.
-    NATURE(SpiritElementColors.nature, R.drawable.widgetly_wind_spirit, R.drawable.widgetly_flower_sad, false, listOf("tree", "nature")),
-    WIND(SpiritElementColors.wind, R.drawable.widgetly_wind_spirit, R.drawable.widgetly_wind_sad, false, listOf("wind")),
-    WATER(SpiritElementColors.water, R.drawable.widgetly_wind_spirit, R.drawable.widgetly_water_sad, true, listOf("drop", "water")),
-    FIRE(SpiritElementColors.fire, R.drawable.widgetly_wind_spirit, R.drawable.widgetly_fire_sad, true, listOf("fire"));
+    NATURE(SpiritElementColors.nature, TraitIconShape.CLOVER, R.drawable.widgetly_flower_sad, false, listOf("tree", "nature")),
+    WIND(SpiritElementColors.wind, TraitIconShape.CLOUD, R.drawable.widgetly_wind_sad, false, listOf("wind")),
+    WATER(SpiritElementColors.water, TraitIconShape.DROP, R.drawable.widgetly_water_sad, true, listOf("drop", "water")),
+    FIRE(SpiritElementColors.fire, TraitIconShape.FLAME, R.drawable.widgetly_fire_sad, true, listOf("fire"));
 
     companion object {
         private const val SPECIES_ASSET_KEY_PREFIX = "spirit_species_"
@@ -45,7 +45,7 @@ sealed interface BestiarySpiritDetail {
         val acquiredDate: LocalDate,
         val affectionLevel: Int,
         val element: SpiritElement,
-        val traitLevel: Int, // 특성 경험치 단계 (0~3), 3칸 중 채울 칸 수
+        val traitProgress: Float, // 특성 경험치 진행률 (0~1). 아이콘 3칸이 한 칸에 1/3씩 차오른다
         val hobby: String,
         val personality: String,
         val benefit: String,
@@ -75,7 +75,7 @@ fun SpiritCollectionItem.toDummyDetail(): BestiarySpiritDetail {
         acquiredDate = LocalDate.of(2026, 11, 29),
         affectionLevel = affectionLevel,
         element = element,
-        traitLevel = dummy.traitLevel,
+        traitProgress = dummy.traitLevel / TraitSlotCount.toFloat(),
         hobby = dummy.hobby,
         personality = dummy.personality,
         benefit = dummy.benefit,

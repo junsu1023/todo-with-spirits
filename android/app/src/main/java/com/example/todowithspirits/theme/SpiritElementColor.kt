@@ -10,8 +10,10 @@ data class SpiritElementColor(
     val border: Color, // 카드 바깥 테두리
     val frame: Color, // 테두리 안쪽 두꺼운 틀
     val gradientStops: List<Pair<Float, Color>>, // 카드 안쪽 배경 세로 그라데이션 (위 → 아래, 피그마 중지점)
-    val accent: Color, // 닫기 아이콘, 라벨/혜택 문구, 진한 태그, 채워진 특성 아이콘
-    val accentLight: Color // 연한 태그, 빈 특성 아이콘
+    val accent: Color, // 닫기 아이콘, 라벨/혜택 문구, 진한 태그
+    val accentLight: Color, // 연한 태그
+    val traitFilled: Color, // 특성 경험치 아이콘의 찬 부분과 외곽선 (피그마 아이콘 색)
+    val traitEmpty: Color // 특성 경험치 아이콘의 빈 부분
 )
 
 object SpiritElementColors {
@@ -25,7 +27,9 @@ object SpiritElementColors {
             1f to Color(0xFFCCDBBE)
         ),
         accent = Color(0xFF8AA17A),
-        accentLight = Color(0xFFD0DEAA)
+        accentLight = Color(0xFFD0DEAA),
+        traitFilled = Color(0xFF84A276),
+        traitEmpty = Color(0xFFCDDEA4)
     )
     val wind = SpiritElementColor(
         border = Color(0xFFCC99B1),
@@ -36,7 +40,9 @@ object SpiritElementColors {
             1f to Color(0xFFFBC9E9)
         ),
         accent = Color(0xFFC795AC),
-        accentLight = Color(0xFFF3C6DD)
+        accentLight = Color(0xFFF3C6DD),
+        traitFilled = Color(0xFFD08DAA),
+        traitEmpty = Color(0xFFF5BCD5)
     )
     val water = SpiritElementColor(
         border = Color(0xFF82C0D2),
@@ -47,7 +53,9 @@ object SpiritElementColors {
             1f to Color(0xFFB9DFE7)
         ),
         accent = Color(0xFF6FB4C6),
-        accentLight = Color(0xFFCFE0E7)
+        accentLight = Color(0xFFCFE0E7),
+        traitFilled = Color(0xFF69BBCD),
+        traitEmpty = Color(0xFFC7E0E7)
     )
     val fire = SpiritElementColor(
         border = Color(0xFFD97038),
@@ -58,6 +66,8 @@ object SpiritElementColors {
             1f to Color(0xFFFCA77D)
         ),
         accent = Color(0xFFD2642C),
-        accentLight = Color(0xFFF4B98F)
+        accentLight = Color(0xFFF4B98F),
+        traitFilled = Color(0xFFE25B0F),
+        traitEmpty = Color(0xFFFFB688)
     )
 }

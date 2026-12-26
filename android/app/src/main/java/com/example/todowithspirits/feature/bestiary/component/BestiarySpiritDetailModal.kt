@@ -218,7 +218,7 @@ private fun OwnedSpiritHeader(
     }
 }
 
-// 왼쪽은 특성 경험치(단계만큼 진하게 채운 아이콘 3칸), 오른쪽은 취미(진한 태그) / 성격(연한 태그).
+// 왼쪽은 특성 경험치(진행률만큼 차오르는 아이콘 3칸), 오른쪽은 취미(진한 태그) / 성격(연한 태그).
 @Composable
 private fun SpiritTraitRow(
     detail: BestiarySpiritDetail.Owned,
@@ -237,13 +237,14 @@ private fun SpiritTraitRow(
             modifier = Modifier.weight(1f)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                // GUI 가이드처럼 오른쪽 칸부터 차오른다. 한 칸이 전체의 1/3이다.
                 repeat(TraitSlotCount) { index ->
-                    Image(
-                        painter = painterResource(detail.element.traitIconRes),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(
-                            if (index < detail.traitLevel) colors.accent else colors.accentLight
-                        ),
+                    val slotFromRight = TraitSlotCount - 1 - index
+                    TraitProgressIcon(
+                        shape = detail.element.traitIcon,
+                        progress = detail.traitProgress * TraitSlotCount - slotFromRight,
+                        filledColor = colors.traitFilled,
+                        emptyColor = colors.traitEmpty,
                         modifier = Modifier.size(26.dp)
                     )
                 }
