@@ -25,6 +25,14 @@ enum class AlarmOption(val displayName: String) {
             return entries.find { it.displayName == name } ?: NONE
         }
         fun getAllDisplayNames() = entries.map { it.displayName }
+
+        // 서버가 내려주는 알림 시각(마감 몇 분 전)
+        fun fromMinutes(minutes: Int?): AlarmOption = when (minutes) {
+            10 -> TEN_MINUTES
+            30 -> THIRTY_MINUTES
+            60 -> ONE_HOUR
+            else -> NONE
+        }
     }
 }
 

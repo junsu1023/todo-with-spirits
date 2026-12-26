@@ -61,6 +61,7 @@ import com.example.domain.model.LoginSession
 import com.example.domain.model.LoginType
 import com.example.domain.model.MetSpirit
 import com.example.domain.model.NewTodo
+import com.example.domain.model.RepeatOption
 import com.example.domain.model.Notice
 import com.example.domain.model.NoticePage
 import com.example.domain.model.NoticeSummary
@@ -185,13 +186,21 @@ fun TaskListItemResponse.toDomain(): TaskSummary = TaskSummary(
     updatedAt = LocalDateTime.parse(updatedAt)
 )
 
-fun NewTodo.toRequest(): CreateTodoRequest = CreateTodoRequest(
-    title = title,
-    isAllDay = isAllDay,
-    endDateTime = endDateTime,
-    isImportant = isImportant,
-    notificationType = notificationType.toApiValue()
-)
+fun NewTodo.toRequest(): CreateTodoRequest {
+    val isRepeating = repeatType != RepeatOption.NONE
+    return CreateTodoRequest(
+        title = title,
+        isAllDay = isAllDay,
+        endDateTime = endDateTime,
+        isImportant = isImportant,
+        notificationType = notificationType.toApiValue(),
+        repeatType = repeatType.name.takeIf { isRepeating },
+        repeatEndDate = repeatEndDate?.toString()?.takeIf { isRepeating },
+        repeatDaysOfWeek = repeatDaysOfWeek.map { it.name }.takeIf { isRepeating },
+        repeatDaysOfMonth = repeatDaysOfMonth.takeIf { isRepeating },
+        excludeHoliday = excludeHoliday.takeIf { isRepeating }
+    )
+}
 
 fun NotificationPageResponse.toDomain(): NotificationPage = NotificationPage(
     items = content.map { it.toDomain() },

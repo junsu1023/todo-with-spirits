@@ -104,6 +104,11 @@
     <string name="export_data">데이터 내보내기</string>
     <string name="device_calendar_sync">삼성/구글 캘린더 연동</string>
     <string name="device_calendar_sync_dialog_message">기기에 저장된 캘린더 일정 중 최근 3개월부터 1년 후까지의 일정을 함께 보여줘요.\n가져온 일정은 보기만 할 수 있고, 완료해도 보상이 지급되지 않아요.</string>
+    <string name="backup_completed">일정 %d개를 백업했어요</string>
+    <string name="sync_dialog_message">백업 파일의 일정 %d개를 지금 계정에 추가할까요?\n이미 있는 일정과 같아도 새로 추가되고, 완료 기록은 가져오지 않아요.</string>
+    <string name="sync_completed">일정 %d개를 가져왔어요</string>
+    <string name="sync_partially_failed">일정 %1$d개를 가져왔고, %2$d개는 가져오지 못했어요</string>
+    <string name="export_data_completed">일정 %d개를 내보냈어요</string>
     <string name="device_calendar_permission_denied">캘린더 권한이 필요해요. 설정에서 권한을 허용해 주세요.</string>
     <string name="current_password">기존 비밀번호</string>
     <string name="new_password">새로운 비밀번호</string>

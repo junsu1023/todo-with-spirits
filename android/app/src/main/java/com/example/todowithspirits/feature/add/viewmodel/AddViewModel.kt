@@ -83,7 +83,7 @@ class AddViewModel @Inject constructor(
                             date = task.occurrenceDate ?: it.date,
                             isTimeEnabled = task.endTime != null,
                             dueTime = task.endTime ?: it.dueTime,
-                            alarmOption = task.notificationMinutes.toAlarmOption()
+                            alarmOption = AlarmOption.fromMinutes(task.notificationMinutes)
                         )
                     }
                 }
@@ -141,10 +141,3 @@ private fun AddUiState.toNewTodo(): NewTodo = NewTodo(
 
 private fun Pair<LocalDate, LocalTime>.concatenating(): String =
     "%sT%02d:%02d:%02d".format(first, second.hour, second.minute, second.second)
-
-private fun Int?.toAlarmOption(): AlarmOption = when (this) {
-    10 -> AlarmOption.TEN_MINUTES
-    30 -> AlarmOption.THIRTY_MINUTES
-    60 -> AlarmOption.ONE_HOUR
-    else -> AlarmOption.NONE
-}
