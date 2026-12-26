@@ -29,14 +29,14 @@ enum class SpiritTrait {
     }
 }
 
-// 정령도감의 한 칸 (정령 종류 1개). 미보유 종류는 spiritId, spiritName이 null이다.
+// 정령도감의 한 칸 (정령 종류 1개). 미보유 종류는 spiritId가 null이다. 이름은 종류 이름(speciesName)을 보여준다.
 data class SpiritCollectionItem(
     val speciesId: Long,
     val speciesName: String,
+    val imageKey: String?, // 종류 에셋 키 (예: spirit_species_fire_main). 속성을 판별할 때 쓴다
     val imageUrl: String?, // 웹용 에셋이 아직 없으면 null
     val isOwned: Boolean,
     val spiritId: Long?, // 보유한 정령 개체 id. 만난 순서대로 커진다
-    val spiritName: String?,
     val affectionLevel: Int, // 호감도 단계 (1~5), 미보유면 0
     val isRepresentative: Boolean
 )

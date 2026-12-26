@@ -282,10 +282,10 @@ fun EquippedItemResponse.toDomain(): EquippedItem = EquippedItem(
 fun SpiritCollectionResponse.toDomain(): SpiritCollectionItem = SpiritCollectionItem(
     speciesId = speciesId,
     speciesName = speciesName,
+    imageKey = image?.key,
     imageUrl = image?.url,
     isOwned = isOwned,
     spiritId = spiritId,
-    spiritName = spiritName,
     affectionLevel = affectionLevel ?: 0,
     isRepresentative = isRepresentative ?: false
 )

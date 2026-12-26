@@ -89,11 +89,7 @@ private fun OwnedSpiritCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    brush = Brush.verticalGradient(
-                        0.24f to SpiritTodoTheme.color.white,
-                        0.69f to colors.gradientMiddle,
-                        1f to colors.gradientBottom
-                    ),
+                    brush = Brush.verticalGradient(*colors.gradientStops.toTypedArray()),
                     shape = InnerShape
                 )
                 .padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 8.dp),

@@ -41,10 +41,10 @@ class BestiaryViewModelEventTest {
     private fun spirit(speciesId: Long, affectionLevel: Int, isOwned: Boolean = true) = SpiritCollectionItem(
         speciesId = speciesId,
         speciesName = "종류$speciesId",
+        imageKey = null,
         imageUrl = null,
         isOwned = isOwned,
         spiritId = if (isOwned) speciesId else null,
-        spiritName = null,
         affectionLevel = affectionLevel,
         isRepresentative = false
     )

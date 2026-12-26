@@ -57,18 +57,20 @@ sealed interface BestiarySpiritDetail {
 
 const val TraitSlotCount = 3
 
-// TODO: 서버 도감 응답에 속성 / 획득일 / 특성 경험치 / 취미·성격 / 혜택 / 설명 / 힌트가 추가되면 그 값으로 바꾸고,
-//  이 더미 매핑은 지운다. 지금은 speciesId 순서대로 속성을 돌려 가며 붙이고 문구는 속성별 예시를 쓴다.
+// 속성은 종류 에셋 키로 판별한다.
+// TODO: 서버 도감 응답에 획득일 / 특성 경험치 / 취미·성격 / 혜택 / 설명 / 힌트가 추가되면 그 값으로 바꾸고,
+//  이 더미 매핑은 지운다. 지금은 문구로 속성별 예시를 쓴다.
 fun SpiritCollectionItem.toDummyDetail(): BestiarySpiritDetail {
     val ownedSpiritId = spiritId
     if (!isOwned || ownedSpiritId == null) return BestiarySpiritDetail.Undiscovered(hint = "작심삼일을 무사히 넘기던 날의 손님")
 
-    val element = SpiritElement.entries[(speciesId % SpiritElement.entries.size).toInt()]
+    // TODO: 앱에 없는 속성(예: 별)의 키가 오면 우선 NATURE 색으로 보여준다. 속성이 추가되면 SpiritElement에 넣는다.
+    val element = SpiritElement.fromAssetKey(imageKey) ?: SpiritElement.NATURE
     val dummy = DummyElementTexts.getValue(element)
     return BestiarySpiritDetail.Owned(
         spiritId = ownedSpiritId,
         isRepresentative = isRepresentative,
-        name = spiritName ?: speciesName,
+        name = speciesName,
         imageUrl = imageUrl,
         acquiredDate = LocalDate.of(2026, 11, 29),
         affectionLevel = affectionLevel,
