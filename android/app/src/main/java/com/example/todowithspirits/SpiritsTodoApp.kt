@@ -73,7 +73,12 @@ fun SpiritsTodoApp(mainViewModel: MainViewModel = hiltViewModel()) {
                 }
             )
         },
-        containerColor = SpiritTodoTheme.color.back01
+        // 상태바 영역은 Scaffold 배경이 보이므로 스플래시에서는 스플래시 배경색과 맞춘다. (첫 프레임은 route가 null)
+        containerColor = if (currentRoute == null || currentRoute == Screen.Splash.route) {
+            SpiritTodoTheme.color.key02Op
+        } else {
+            SpiritTodoTheme.color.back01
+        }
     ) { innerPadding ->
         SpiritsTodoNavigation(
             navController = navController,

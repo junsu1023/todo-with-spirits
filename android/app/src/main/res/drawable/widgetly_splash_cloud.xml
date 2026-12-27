@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="360dp"
+    android:height="277dp"
+    android:viewportWidth="360"
+    android:viewportHeight="277">
+    <!-- 피그마 스플래시 프레임의 y 395~672 구간. 그 아래는 화면 배경색과 같아 잘라냈다. -->
+    <group android:translateY="-395">
+        <path
+            android:pathData="M0,416.655C27.6536,395.076 69.3855,398.59 92.4402,418.948C102.126,427.5 105.359,434.393 109.378,441.188C136.364,432.539 156.172,442.115 171.1,460.958C184.689,447.778 202.01,442.424 223.062,444.895C230.279,421.673 262.961,405.634 287.943,409.681C305.742,412.564 319.617,420.698 329.569,434.084C341.053,428.935 351.196,430.789 360,439.644V511H0V416.655Z"
+            android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M0,439.219C38.4373,415.512 70.4317,417.205 94.9881,438.649L108.564,455.741C135.405,447.039 156.617,458.306 171.465,477.263C182.967,468.067 209.646,460.341 230.586,466.971C245.589,440.452 266.789,429.276 292.487,433.316C309.81,435.595 318.715,442.904 328.994,455.542C335.995,446.45 352.243,444.142 361,452.843L360.066,852H0L0,439.219Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="360.997"
+                    android:startY="672.751"
+                    android:endX="359.972"
+                    android:endY="435.474">
+                    <item android:offset="0" android:color="#FFFFE6F6" />
+                    <item android:offset="0.740891" android:color="#FFFFF5FB" />
+                    <item android:offset="1" android:color="#FFFFFFFF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>
