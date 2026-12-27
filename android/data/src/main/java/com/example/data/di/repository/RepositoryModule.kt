@@ -4,6 +4,7 @@ import com.example.core.auth.TokenStorage
 import com.example.data.datasource.AuthRemoteDataSource
 import com.example.data.datasource.CheckSystemHealthRemoteDataSource
 import com.example.data.datasource.DeviceCalendarLocalDataSource
+import com.example.data.datasource.OnboardingLocalDataSource
 import com.example.data.datasource.NotificationRemoteDataSource
 import com.example.data.datasource.SettingRemoteDataSource
 import com.example.data.datasource.SpiritRemoteDataSource
@@ -16,6 +17,7 @@ import com.example.data.repository.CurrencyRepositoryImpl
 import com.example.data.repository.DecorationRepositoryImpl
 import com.example.data.repository.DeviceCalendarRepositoryImpl
 import com.example.data.repository.DisplaySettingRepositoryImpl
+import com.example.data.repository.OnboardingRepositoryImpl
 import com.example.data.repository.NotificationRepositoryImpl
 import com.example.data.repository.NotificationSettingRepositoryImpl
 import com.example.data.repository.SpiritRepositoryImpl
@@ -29,6 +31,7 @@ import com.example.domain.repository.CurrencyRepository
 import com.example.domain.repository.DecorationRepository
 import com.example.domain.repository.DeviceCalendarRepository
 import com.example.domain.repository.DisplaySettingRepository
+import com.example.domain.repository.OnboardingRepository
 import com.example.domain.repository.NotificationRepository
 import com.example.domain.repository.NotificationSettingRepository
 import com.example.domain.repository.SpiritRepository
@@ -123,4 +126,10 @@ object RepositoryModule {
     fun provideTaskFileRepository(
         taskFileLocalDataSource: TaskFileLocalDataSource
     ): TaskFileRepository = TaskFileRepositoryImpl(taskFileLocalDataSource)
+
+    @Provides
+    @Singleton
+    fun provideOnboardingRepository(
+        onboardingLocalDataSource: OnboardingLocalDataSource
+    ): OnboardingRepository = OnboardingRepositoryImpl(onboardingLocalDataSource)
 }

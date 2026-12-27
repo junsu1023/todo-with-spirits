@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.core.auth.TokenHolder
 import com.example.domain.usecase.GetCurrentSpiritUseCase
+import com.example.domain.usecase.IsOnboardingCompletedUseCase
 import com.example.domain.usecase.NeedsStarterSpiritUseCase
 import com.example.domain.usecase.RestoreSessionUseCase
 import com.example.todowithspirits.util.RepresentativeSpiritCache
@@ -18,13 +19,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
-enum class SplashDestination { LOGIN, STARTER_SPIRIT, HOME }
+enum class SplashDestination { ONBOARDING, LOGIN, STARTER_SPIRIT, HOME }
 
 @HiltViewModel
 class SplashViewModel @Inject constructor(
     private val restoreSessionUseCase: RestoreSessionUseCase,
     private val needsStarterSpiritUseCase: NeedsStarterSpiritUseCase,
     private val getCurrentSpiritUseCase: GetCurrentSpiritUseCase,
+    private val isOnboardingCompletedUseCase: IsOnboardingCompletedUseCase,
     private val representativeSpiritCache: RepresentativeSpiritCache,
     private val spiritImagePrefetcher: SpiritImagePrefetcher
 ) : ViewModel() {
@@ -39,7 +41,9 @@ class SplashViewModel @Inject constructor(
             TokenHolder.markBootstrapCompleted()
 
             // 첫 정령을 고르기 전에 앱을 종료한 계정은 정령 고르기로 돌려보낸다.
+            // 온보딩은 처음 설치한 기기에만 띄운다. 업데이트로 들어온 로그인 사용자에게는 띄우지 않는다.
             val destination = when {
+                !restored && !isOnboardingCompletedUseCase() -> SplashDestination.ONBOARDING
                 !restored -> SplashDestination.LOGIN
                 needsStarterSpiritUseCase() -> SplashDestination.STARTER_SPIRIT
                 else -> SplashDestination.HOME
