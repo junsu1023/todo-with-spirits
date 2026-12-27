@@ -6,7 +6,7 @@ import com.example.core.auth.TokenHolder
 import com.example.domain.usecase.IsOnboardingCompletedUseCase
 import com.example.domain.usecase.NeedsStarterSpiritUseCase
 import com.example.domain.usecase.RestoreSessionUseCase
-import com.example.todowithspirits.util.RepresentativeSpiritPreloader
+import com.example.todowithspirits.util.HomePreloader
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +22,7 @@ class SplashViewModel @Inject constructor(
     private val restoreSessionUseCase: RestoreSessionUseCase,
     private val needsStarterSpiritUseCase: NeedsStarterSpiritUseCase,
     private val isOnboardingCompletedUseCase: IsOnboardingCompletedUseCase,
-    private val representativeSpiritPreloader: RepresentativeSpiritPreloader
+    private val homePreloader: HomePreloader
 ) : ViewModel() {
     // null: 아직 판단 중
     private val _destination = MutableStateFlow<SplashDestination?>(null)
@@ -42,7 +42,7 @@ class SplashViewModel @Inject constructor(
                 needsStarterSpiritUseCase() -> SplashDestination.STARTER_SPIRIT
                 else -> SplashDestination.HOME
             }
-            if (destination == SplashDestination.HOME) representativeSpiritPreloader.preload()
+            if (destination == SplashDestination.HOME) homePreloader.preload()
             _destination.update { destination }
         }
     }

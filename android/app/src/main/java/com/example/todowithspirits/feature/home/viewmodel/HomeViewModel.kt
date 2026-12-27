@@ -20,7 +20,8 @@ import com.example.todowithspirits.feature.home.state.HomeTodayTask
 import com.example.todowithspirits.feature.home.state.HomeUiState
 import com.example.todowithspirits.feature.bestiary.model.SpiritElement
 import com.example.todowithspirits.feature.home.state.SpiritInfo
-import com.example.todowithspirits.util.RepresentativeSpiritCache
+import com.example.todowithspirits.util.HomePreload
+import com.example.todowithspirits.util.HomePreloadCache
 import com.example.todowithspirits.util.TaskRefreshBus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -46,11 +47,20 @@ class HomeViewModel @Inject constructor(
     private val getCurrentSpiritUseCase: GetCurrentSpiritUseCase,
     private val getDeviceCalendarEventsUseCase: GetDeviceCalendarEventsUseCase,
     private val taskRefreshBus: TaskRefreshBus,
-    representativeSpiritCache: RepresentativeSpiritCache
+    homePreloadCache: HomePreloadCache
 ) : BaseViewModel() {
-    // 스플래시에서 대표 정령을 미리 받아 왔으면 첫 화면부터 바로 보여준다.
+    // 스플래시·첫 정령 선택에서 미리 받아 온 대표 정령과 오늘 일정이 있으면 첫 화면부터 바로 보여준다.
+    private val preload: HomePreload? = homePreloadCache.take()?.let { preload ->
+        // 미리 받은 뒤 날짜가 바뀌었으면 일정은 어제 것이므로 버린다.
+        if (preload.date == LocalDate.now()) preload else preload.copy(todayTasks = null, deviceEvents = null)
+    }
+
     private val _uiState = MutableStateFlow(
-        HomeUiState(spiritInfo = representativeSpiritCache.take()?.toSpiritInfo() ?: SpiritInfo())
+        HomeUiState(
+            spiritInfo = preload?.spirit?.toSpiritInfo() ?: SpiritInfo(),
+            todayTasks = preload?.todayTasks?.map { it.toHomeTodayTask() }.orEmpty(),
+            deviceTodayTasks = preload?.deviceEvents?.toDeviceTodayTasks(LocalDate.now()).orEmpty()
+        )
     )
     val uiState: StateFlow<HomeUiState> get() = _uiState.asStateFlow()
 
@@ -58,7 +68,7 @@ class HomeViewModel @Inject constructor(
     val effect: Flow<HomeEffect> = _effect.receiveAsFlow()
 
     init {
-        loadTodayTasks()
+        if (preload?.todayTasks == null) loadTodayTasks()
 
         taskRefreshBus.events
             .onEach { loadTodayTasks() }
@@ -126,10 +136,7 @@ class HomeViewModel @Inject constructor(
             val today = LocalDate.now()
 
             getDeviceCalendarEventsUseCase(from = today, to = today)
-                .onSuccess { events ->
-                    val tasks = events.filter { it.occursOn(today) }.map { it.toHomeTodayTask(today) }
-                    _uiState.update { it.copy(deviceTodayTasks = tasks) }
-                }
+                .onSuccess { events -> _uiState.update { it.copy(deviceTodayTasks = events.toDeviceTodayTasks(today)) } }
                 .onFailure { Log.e(TAG, "getDeviceCalendarEvents failed!", it) }
         }
     }
@@ -229,6 +236,9 @@ private fun TaskSummary.toHomeTodayTask(): HomeTodayTask = HomeTodayTask(
 )
 
 // 여러 날에 걸친 일정은 시작한 날이 아니면 시각 없이(종일처럼) 보여준다.
+private fun List<DeviceCalendarEvent>.toDeviceTodayTasks(today: LocalDate): List<HomeTodayTask> =
+    filter { it.occursOn(today) }.map { it.toHomeTodayTask(today) }
+
 private fun DeviceCalendarEvent.toHomeTodayTask(today: LocalDate): HomeTodayTask = HomeTodayTask(
     id = eventId,
     title = title,
