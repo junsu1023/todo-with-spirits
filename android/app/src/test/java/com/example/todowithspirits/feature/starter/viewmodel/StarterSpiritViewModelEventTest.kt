@@ -6,6 +6,10 @@ import com.example.domain.model.SpiritEggSpecies
 import com.example.domain.model.SpiritMeet
 import com.example.domain.model.Spirit
 import com.example.domain.usecase.GetCurrentSpiritUseCase
+import com.example.todowithspirits.testutil.FakeTaskRepository
+import com.example.todowithspirits.testutil.FakeDeviceCalendarRepository
+import com.example.domain.usecase.GetTaskCalendarUseCase
+import com.example.domain.usecase.GetDeviceCalendarEventsUseCase
 import com.example.domain.usecase.MeetSpiritUseCase
 import com.example.domain.usecase.SelectSpiritCandidateUseCase
 import com.example.todowithspirits.feature.starter.model.StarterSpirit
@@ -13,8 +17,8 @@ import com.example.todowithspirits.feature.starter.model.StarterSpiritOption
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEffect
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEvent
 import com.example.todowithspirits.testutil.FakeSpiritRepository
-import com.example.todowithspirits.util.RepresentativeSpiritCache
-import com.example.todowithspirits.util.RepresentativeSpiritPreloader
+import com.example.todowithspirits.util.HomePreloadCache
+import com.example.todowithspirits.util.HomePreloader
 import com.example.todowithspirits.util.SpiritImagePrefetcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -65,7 +69,8 @@ class StarterSpiritViewModelEventTest {
         Dispatchers.resetMain()
     }
 
-    private val representativeSpiritCache = RepresentativeSpiritCache()
+    private val homePreloadCache = HomePreloadCache()
+    private val taskRepository = FakeTaskRepository()
     private val prefetchedImageUrls = mutableListOf<String>()
     private val spiritImagePrefetcher = object : SpiritImagePrefetcher {
         override suspend fun prefetch(imageUrl: String) {
@@ -76,8 +81,12 @@ class StarterSpiritViewModelEventTest {
     private fun buildViewModel() = StarterSpiritViewModel(
         meetSpiritUseCase = MeetSpiritUseCase(spiritRepository),
         selectSpiritCandidateUseCase = SelectSpiritCandidateUseCase(spiritRepository),
-        representativeSpiritPreloader = RepresentativeSpiritPreloader(
-            GetCurrentSpiritUseCase(spiritRepository), representativeSpiritCache, spiritImagePrefetcher
+        homePreloader = HomePreloader(
+            GetCurrentSpiritUseCase(spiritRepository),
+            GetTaskCalendarUseCase(taskRepository),
+            GetDeviceCalendarEventsUseCase(FakeDeviceCalendarRepository()),
+            homePreloadCache,
+            spiritImagePrefetcher
         )
     )
 
@@ -196,7 +205,7 @@ class StarterSpiritViewModelEventTest {
         viewModel.onEvent(StarterSpiritEvent.ConfirmClicked)
 
         assertEquals(StarterSpiritEffect.NavigateToHome, viewModel.effect.first())
-        assertEquals(spirit, representativeSpiritCache.take())
+        assertEquals(spirit, homePreloadCache.take()?.spirit)
         assertEquals(listOf("https://img/drop.png"), prefetchedImageUrls)
     }
 }

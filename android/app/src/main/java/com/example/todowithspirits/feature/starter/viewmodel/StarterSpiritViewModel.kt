@@ -12,7 +12,7 @@ import com.example.todowithspirits.feature.starter.model.StarterSpiritOption
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEffect
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEvent
 import com.example.todowithspirits.feature.starter.state.StarterSpiritUiState
-import com.example.todowithspirits.util.RepresentativeSpiritPreloader
+import com.example.todowithspirits.util.HomePreloader
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -31,7 +31,7 @@ import javax.inject.Inject
 class StarterSpiritViewModel @Inject constructor(
     private val meetSpiritUseCase: MeetSpiritUseCase,
     private val selectSpiritCandidateUseCase: SelectSpiritCandidateUseCase,
-    private val representativeSpiritPreloader: RepresentativeSpiritPreloader
+    private val homePreloader: HomePreloader
 ) : BaseViewModel() {
     private val _uiState = MutableStateFlow(StarterSpiritUiState())
     val uiState: StateFlow<StarterSpiritUiState> = _uiState.asStateFlow()
@@ -80,8 +80,8 @@ class StarterSpiritViewModel @Inject constructor(
         viewModelScope.launchWithLoading {
             selectSpiritCandidateUseCase(meetId, slot)
                 .onSuccess {
-                    // 자동 로그인과 같이, 로딩을 유지한 채 대표 정령을 받아 두고 홈으로 간다.
-                    representativeSpiritPreloader.preload()
+                    // 자동 로그인과 같이, 로딩을 유지한 채 홈 첫 화면 데이터(대표 정령·오늘 일정)를 받아 두고 홈으로 간다.
+                    homePreloader.preload()
                     sendEffect(StarterSpiritEffect.NavigateToHome)
                 }
                 .onFailure { error ->

@@ -20,7 +20,8 @@ import com.example.todowithspirits.testutil.FakeDeviceCalendarRepository
 import com.example.todowithspirits.testutil.FakeNotificationRepository
 import com.example.todowithspirits.testutil.FakeSpiritRepository
 import com.example.todowithspirits.testutil.FakeTaskRepository
-import com.example.todowithspirits.util.RepresentativeSpiritCache
+import com.example.todowithspirits.util.HomePreload
+import com.example.todowithspirits.util.HomePreloadCache
 import com.example.todowithspirits.util.TaskRefreshBus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -94,24 +95,24 @@ class HomeViewModelEventTest {
             FakeDeviceCalendarRepository(savedSyncEnabled = true, events = deviceEvents)
         ),
         taskRefreshBus = TaskRefreshBus(),
-        representativeSpiritCache = representativeSpiritCache
+        homePreloadCache = homePreloadCache
     )
 
     private val spiritRepository = FakeSpiritRepository()
-    private val representativeSpiritCache = RepresentativeSpiritCache()
+    private val homePreloadCache = HomePreloadCache()
 
     private fun spirit(name: String, imageUrl: String?, imageKey: String? = null) =
         Spirit(id = 50, spiritName = name, exp = 0, imageKey = imageKey, imageUrl = imageUrl, traits = emptyList())
 
     @Test fun preloadedSpiritIsShownBeforeScreenResumed() = runTest(testDispatcher) {
-        representativeSpiritCache.put(spirit("파이", "https://img/fire.png"))
+        homePreloadCache.put(HomePreload(date = LocalDate.now(), spirit = spirit("파이", "https://img/fire.png")))
 
         val viewModel = buildViewModel()
 
         assertEquals("파이", viewModel.uiState.value.spiritInfo.name)
         assertEquals("https://img/fire.png", viewModel.uiState.value.spiritInfo.imageUrl)
         // 한 번 쓰면 비워서 다음 로그인에 이전 정령이 남지 않는다.
-        assertNull(representativeSpiritCache.take())
+        assertNull(homePreloadCache.take())
     }
 
     @Test fun spiritImageFacingFollowsSpecies() = runTest(testDispatcher) {
@@ -349,5 +350,28 @@ class HomeViewModelEventTest {
         assertEquals(4, state.todayListTasks.size)
         assertEquals(3, state.todayTotalCount)
         assertEquals(1, state.todayCompletedCount)
+    }
+
+    @Test fun preloadedTodayTasksAreShownWithoutLoading() = runTest(testDispatcher) {
+        val preloaded = listOf(task(9, "미리 받은 일정", completed = false, important = false))
+        homePreloadCache.put(HomePreload(date = LocalDate.now(), todayTasks = preloaded))
+
+        val viewModel = buildViewModel()
+
+        assertEquals(listOf(9L), viewModel.uiState.value.todayTasks.map { it.id })
+        advanceUntilIdle()
+        // 미리 받았으면 첫 진입에서 다시 받지 않는다.
+        assertEquals(listOf(9L), viewModel.uiState.value.todayTasks.map { it.id })
+        assertNull(repository.lastCalendarRange)
+    }
+
+    @Test fun preloadFromPreviousDayIgnoresTasks() = runTest(testDispatcher) {
+        val preloaded = listOf(task(9, "어제 받은 일정", completed = false, important = false))
+        homePreloadCache.put(HomePreload(date = LocalDate.now().minusDays(1), todayTasks = preloaded))
+
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        assertEquals(todayTasks.map { it.taskId }, viewModel.uiState.value.todayTasks.map { it.id })
     }
 }
