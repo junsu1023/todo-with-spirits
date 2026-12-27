@@ -23,11 +23,13 @@ import com.example.todowithspirits.feature.calendar.state.CalendarEffect
 import com.example.todowithspirits.feature.calendar.state.CalendarEvent
 import com.example.todowithspirits.testutil.FakeTaskRepository
 import com.example.todowithspirits.util.TaskRefreshBus
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -74,9 +76,10 @@ class CalendarViewModelEventTest {
     private fun buildViewModel(
         vararg tasks: TaskSummary,
         ddayEnabled: Boolean = false,
-        deviceEvents: List<DeviceCalendarEvent> = emptyList()
+        deviceEvents: List<DeviceCalendarEvent> = emptyList(),
+        repository: FakeTaskRepository = FakeTaskRepository()
     ): CalendarViewModel {
-        val repository = FakeTaskRepository().apply {
+        repository.apply {
             taskCalendarResult = Result.success(
                 TaskCalendar(
                     completedCount = 0, inCompleteCount = 0,
@@ -313,5 +316,93 @@ class CalendarViewModelEventTest {
 
         assertTrue(viewModel.uiState.value.hasPlans)
         assertEquals(0, viewModel.uiState.value.calendarMarkers[now])
+    }
+
+    private fun CalendarViewModel.isDone(taskId: Int) = uiState.value.plans.first { it.id == taskId }.isDone
+
+    @Test fun completionToggleIsShownImmediatelyWithoutLoading() = runTest(testDispatcher) {
+        val repository = FakeTaskRepository()
+        val viewModel = buildViewModel(task(1, "운동"), repository = repository)
+        advanceUntilIdle()
+
+        viewModel.onEvent(CalendarEvent.TaskCompletionToggled(1, false, today))
+
+        assertTrue(viewModel.isDone(1))
+        assertFalse(viewModel.isLoading.value)
+
+        // 성공하면 목록을 다시 받는다. 서버는 완료된 상태를 돌려준다.
+        repository.taskCalendarResult = Result.success(
+            TaskCalendar(completedCount = 1, inCompleteCount = 0, totalCount = 1, items = listOf(task(1, "운동", completed = true)))
+        )
+        advanceUntilIdle()
+        assertFalse(viewModel.isLoading.value)
+        assertTrue(viewModel.isDone(1))
+        assertEquals(1L to today, repository.lastCompletedTask)
+    }
+
+    @Test fun failedCompletionRollsBackCheck() = runTest(testDispatcher) {
+        val repository = FakeTaskRepository().apply { completeTaskResult = Result.failure(IllegalStateException("fail")) }
+        val viewModel = buildViewModel(task(1, "운동"), repository = repository)
+        advanceUntilIdle()
+
+        viewModel.onEvent(CalendarEvent.TaskCompletionToggled(1, false, today))
+        assertTrue(viewModel.isDone(1))
+
+        advanceUntilIdle()
+        assertFalse(viewModel.isDone(1))
+    }
+
+    @Test fun failedCancelRollsBackToChecked() = runTest(testDispatcher) {
+        val repository = FakeTaskRepository().apply { cancelTaskCompletionResult = Result.failure(IllegalStateException("fail")) }
+        val viewModel = buildViewModel(task(1, "운동", completed = true), repository = repository)
+        advanceUntilIdle()
+
+        viewModel.onEvent(CalendarEvent.TaskCompletionToggled(1, true, today))
+        assertFalse(viewModel.isDone(1))
+
+        advanceUntilIdle()
+        assertTrue(viewModel.isDone(1))
+    }
+
+    @Test fun rapidTogglesAreShownImmediatelyAndSyncToLastState() = runTest(testDispatcher) {
+        val repository = FakeTaskRepository()
+        val viewModel = buildViewModel(task(1, "운동"), repository = repository)
+        advanceUntilIdle()
+
+        viewModel.onEvent(CalendarEvent.TaskCompletionToggled(1, false, today))
+        viewModel.onEvent(CalendarEvent.TaskCompletionToggled(1, true, today))
+        assertFalse(viewModel.isDone(1))
+        viewModel.onEvent(CalendarEvent.TaskCompletionToggled(1, false, today))
+        assertTrue(viewModel.isDone(1))
+
+        repository.taskCalendarResult = Result.success(
+            TaskCalendar(completedCount = 1, inCompleteCount = 0, totalCount = 1, items = listOf(task(1, "운동", completed = true)))
+        )
+        advanceUntilIdle()
+
+        // 첫 요청 중에 두 번 눌러 원래 요청과 같은 상태가 됐으므로 요청은 한 번만 나간다.
+        assertTrue(viewModel.isDone(1))
+        assertEquals(1L to today, repository.lastCompletedTask)
+        assertNull(repository.lastCanceledTask)
+    }
+
+    @Test fun toggledBackDuringRequestSendsFollowUpRequest() = runTest(testDispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        val repository = FakeTaskRepository().apply { completeTaskGate = gate }
+        val viewModel = buildViewModel(task(1, "운동"), repository = repository)
+        advanceUntilIdle()
+
+        viewModel.onEvent(CalendarEvent.TaskCompletionToggled(1, false, today))
+        runCurrent()
+        viewModel.onEvent(CalendarEvent.TaskCompletionToggled(1, true, today))
+        assertFalse(viewModel.isDone(1))
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        // 완료 요청 후 마지막 상태(미완료)에 맞춰 취소 요청을 이어서 보낸다.
+        assertFalse(viewModel.isDone(1))
+        assertEquals(1L to today, repository.lastCompletedTask)
+        assertEquals(1L to today, repository.lastCanceledTask)
     }
 }
