@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">TodoWithSpirits</string>
     <!-- NOTE 임시 스플래시 타이틀. 정식 앱 이름이 정해지면 교체 -->
-    <string name="splash_app_name">Spirits</string>
     <string name="one_more_back">뒤로 버튼을 한 번 더 누르면 종료됩니다</string>
     <string name="today_task">오늘 일정</string>
     <string name="has_important">중요 일정이 %d건 있어요!</string>
@@ -163,4 +162,16 @@
     <string name="task_alarm_message_all_day">오늘까지인 \'%1$s\'이(가) 아직 남아있어요.\n잊지 말고 마무리해볼까요? 💪</string>
     <string name="task_alarm_minutes">%1$d분</string>
     <string name="task_alarm_hours">%1$d시간</string>
+
+    <!-- 온보딩 -->
+    <string name="onboarding_start">시작하기</string>
+    <string name="onboarding_title_1">일정을 한 눈에, 더 간편하게</string>
+    <string name="onboarding_description_1">메인 화면에서 일정을 쉽게 확인하고\n정령과 함께 달성하며 성취감을 느껴보세요.</string>
+    <string name="onboarding_title_2">모든 계획을 하나의 캘린더로</string>
+    <string name="onboarding_description_2">기존에 사용하던 캘린더와 연동해\n나의 모든 일정을 한곳에서 관리해 보세요.</string>
+    <string name="onboarding_title_3">하나둘 늘어나는 정령 친구들</string>
+    <string name="onboarding_description_3">일상을 채워갈수록\n새로운 정령을 만날 기회가 늘어나요.</string>
+    <string name="onboarding_title_4">모으는 재미, 나만의 정령 컬렉션</string>
+    <string name="onboarding_description_4">다양한 정령 카드를 수집하고\n각자의 특성을 활용해 다양한 활동을 즐겨보세요.</string>
+    <string name="onboarding_title_5">지금 투두릿에서\n나만의 Todo 정령을 만나봐요!</string>
 </resources>

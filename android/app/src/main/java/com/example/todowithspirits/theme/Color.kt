@@ -23,7 +23,6 @@ val spiritsLightColor = SpiritColor(
     colorSub01 = Color(0xFF76D8F6),
     colorSub02 = Color(0xFFF79090),
     transparent = Color(0x00000000),
-    temporaryColor1 = Color(0xFFD9D9D9),
 
     surfaceColor4 = Color(0xFFF6F6F6),
     surfaceColor16 = Color(0xFFF7F7F7),
@@ -45,6 +44,7 @@ val spiritsLightColor = SpiritColor(
     kakaoBg = Color(0xFFFEE500),
     kakaoText = Color(0xD9000000),
     googleText = Color(0xFF1F1F1F),
+    loginBackground = Color(0xFFFFE2F6),
 )
 
 class SpiritColor(
@@ -65,7 +65,6 @@ class SpiritColor(
     colorSub01: Color,
     colorSub02: Color,
     transparent: Color,
-    temporaryColor1: Color,
 
     surfaceColor4: Color,
     surfaceColor16: Color,
@@ -86,7 +85,8 @@ class SpiritColor(
     pointPink: Color,
     kakaoBg: Color,
     kakaoText: Color,
-    googleText: Color
+    googleText: Color,
+    loginBackground: Color
 ) {
     var white by mutableStateOf(white)
         private set
@@ -138,10 +138,6 @@ class SpiritColor(
 
     var transparent by mutableStateOf(transparent)
         private set
-
-    var temporaryColor1 by mutableStateOf(temporaryColor1)
-        private set
-
 
     var surfaceColor4 by mutableStateOf(surfaceColor4)
         private set
@@ -200,5 +196,8 @@ class SpiritColor(
         private set
 
     var googleText by mutableStateOf(googleText)
+        private set
+
+    var loginBackground by mutableStateOf(loginBackground)
         private set
 }

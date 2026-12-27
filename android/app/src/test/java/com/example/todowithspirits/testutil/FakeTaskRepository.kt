@@ -5,6 +5,7 @@ import com.example.domain.model.Task
 import com.example.domain.model.TaskCalendar
 import com.example.domain.model.TaskCompletionReward
 import com.example.domain.repository.TaskRepository
+import kotlinx.coroutines.CompletableDeferred
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -23,6 +24,10 @@ class FakeTaskRepository : TaskRepository {
     var createTodoResult: Result<Task>? = null
     var updateTodoResult: Result<Task>? = null
     var lastCalendarRange: Pair<LocalDate?, LocalDate?>? = null
+    var completeTaskResult: Result<TaskCompletionReward> = Result.success(TaskCompletionReward(currencyEarned = 10, balance = 10))
+    var cancelTaskCompletionResult: Result<Unit> = Result.success(Unit)
+    // 정하면 완료 요청이 이 값이 완료될 때까지 응답하지 않는다. (요청 중 상태를 테스트할 때)
+    var completeTaskGate: CompletableDeferred<Unit>? = null
     var lastCompletedTask: Pair<Long, LocalDate>? = null
     var lastCanceledTask: Pair<Long, LocalDate>? = null
     var lastDeletedTaskIds: List<Long>? = null
@@ -47,11 +52,12 @@ class FakeTaskRepository : TaskRepository {
     }
     override suspend fun completeTask(taskId: Long, date: LocalDate): Result<TaskCompletionReward> {
         lastCompletedTask = taskId to date
-        return Result.success(TaskCompletionReward(currencyEarned = 10, balance = 10))
+        completeTaskGate?.await()
+        return completeTaskResult
     }
     override suspend fun cancelTaskCompletion(taskId: Long, date: LocalDate): Result<Unit> {
         lastCanceledTask = taskId to date
-        return Result.success(Unit)
+        return cancelTaskCompletionResult
     }
     override suspend fun deleteTasks(taskIds: List<Long>): Result<Int> {
         lastDeletedTaskIds = taskIds

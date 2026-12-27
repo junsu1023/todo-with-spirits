@@ -29,6 +29,7 @@ import com.example.todowithspirits.feature.setting.changepw.ChangePasswordRoute
 import com.example.todowithspirits.feature.setting.editprofile.EditProfileRoute
 import com.example.todowithspirits.feature.login.EmailLoginRoute
 import com.example.todowithspirits.feature.login.LoginRoute
+import com.example.todowithspirits.feature.onboarding.OnboardingRoute
 import com.example.todowithspirits.feature.signup.SignUpScreen
 import com.example.todowithspirits.feature.splash.SplashScreen
 import com.example.todowithspirits.feature.splash.viewmodel.SplashDestination
@@ -107,12 +108,23 @@ fun SpiritsTodoNavigation(
             SplashScreen(
                 onSplashFinished = { splashDestination ->
                     val destination = when (splashDestination) {
+                        SplashDestination.ONBOARDING -> Screen.Onboarding.route
                         SplashDestination.LOGIN -> Screen.Login.route
                         SplashDestination.STARTER_SPIRIT -> Screen.StarterSpirit.route
                         SplashDestination.HOME -> Screen.Home.route
                     }
                     navController.navigate(destination) {
                         popUpTo(Screen.Splash.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Screen.Onboarding.route) {
+            OnboardingRoute(
+                navigateToLogin = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(Screen.Onboarding.route) { inclusive = true }
                     }
                 }
             )

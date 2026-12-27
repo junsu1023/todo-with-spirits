@@ -1,12 +1,15 @@
 package com.example.todowithspirits.feature.splash.viewmodel
 
 import com.example.domain.model.Spirit
+import com.example.domain.repository.OnboardingRepository
 import com.example.domain.usecase.GetCurrentSpiritUseCase
+import com.example.domain.usecase.IsOnboardingCompletedUseCase
 import com.example.domain.usecase.NeedsStarterSpiritUseCase
 import com.example.domain.usecase.RestoreSessionUseCase
 import com.example.todowithspirits.testutil.FakeAuthRepository
 import com.example.todowithspirits.testutil.FakeSpiritRepository
 import com.example.todowithspirits.util.RepresentativeSpiritCache
+import com.example.todowithspirits.util.RepresentativeSpiritPreloader
 import com.example.todowithspirits.util.SpiritImagePrefetcher
 import com.example.todowithspirits.testutil.testUserProfile
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +32,13 @@ class SplashViewModelTest {
     private val authRepository = FakeAuthRepository()
     private val spiritRepository = FakeSpiritRepository()
     private val representativeSpiritCache = RepresentativeSpiritCache()
+    private var onboardingCompleted = true
+    private val onboardingRepository = object : OnboardingRepository {
+        override fun isCompleted(): Boolean = onboardingCompleted
+        override fun complete() {
+            onboardingCompleted = true
+        }
+    }
     private val prefetchedImageUrls = mutableListOf<String>()
     private val spiritImagePrefetcher = object : SpiritImagePrefetcher {
         override suspend fun prefetch(imageUrl: String) {
@@ -52,9 +62,10 @@ class SplashViewModelTest {
     private fun buildViewModel() = SplashViewModel(
         restoreSessionUseCase = RestoreSessionUseCase(authRepository),
         needsStarterSpiritUseCase = NeedsStarterSpiritUseCase(authRepository),
-        getCurrentSpiritUseCase = GetCurrentSpiritUseCase(spiritRepository),
-        representativeSpiritCache = representativeSpiritCache,
-        spiritImagePrefetcher = spiritImagePrefetcher
+        isOnboardingCompletedUseCase = IsOnboardingCompletedUseCase(onboardingRepository),
+        representativeSpiritPreloader = RepresentativeSpiritPreloader(
+            GetCurrentSpiritUseCase(spiritRepository), representativeSpiritCache, spiritImagePrefetcher
+        )
     )
 
     @Test fun noSessionGoesToLogin() = runTest(testDispatcher) {
@@ -64,6 +75,27 @@ class SplashViewModelTest {
         runCurrent()
 
         assertEquals(SplashDestination.LOGIN, viewModel.destination.value)
+    }
+
+    @Test fun firstInstallWithoutSessionGoesToOnboarding() = runTest(testDispatcher) {
+        authRepository.restoreSessionResult = false
+        onboardingCompleted = false
+
+        val viewModel = buildViewModel()
+        runCurrent()
+
+        assertEquals(SplashDestination.ONBOARDING, viewModel.destination.value)
+    }
+
+    @Test fun loggedInSkipsOnboardingEvenIfNotCompleted() = runTest(testDispatcher) {
+        authRepository.restoreSessionResult = true
+        onboardingCompleted = false
+        authRepository.userProfileResponse.complete(Result.success(testUserProfile(representativeSpiritId = null)))
+
+        val viewModel = buildViewModel()
+        runCurrent()
+
+        assertEquals(SplashDestination.STARTER_SPIRIT, viewModel.destination.value)
     }
 
     @Test fun loggedInWithoutRepresentativeSpiritGoesToStarterSpirit() = runTest(testDispatcher) {

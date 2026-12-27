@@ -147,6 +147,7 @@ private fun CalendarMonthGrid(
     modifier: Modifier = Modifier
 ) {
     val calendarDays = remember(month, firstDayOfWeek) { calendarDaysOf(month, firstDayOfWeek) }
+    val today = LocalDate.now()
 
     Column(modifier = modifier.fillMaxWidth()) {
         val chunks = calendarDays.chunked(7)
@@ -172,6 +173,7 @@ private fun CalendarMonthGrid(
                     ) {
                         DayArea(
                             isSelected = isSelected,
+                            isToday = date == today,
                             isCurrentMonth = calendarDay.isCurrentMonth,
                             day = date.dayOfMonth.toString()
                         )
@@ -197,6 +199,7 @@ private fun CalendarMonthGrid(
 @Composable
 private fun DayArea(
     isSelected: Boolean,
+    isToday: Boolean,
     isCurrentMonth: Boolean,
     day: String
 ) {
@@ -206,23 +209,29 @@ private fun DayArea(
             .size(16.dp),
         contentAlignment = Alignment.Center
     ) {
-        if (isSelected) {
+        // 선택한 날짜는 key01, 선택하지 않은 오늘은 fontGrey 원으로 표시한다.
+        val circleColor = when {
+            isSelected -> SpiritTodoTheme.color.key01
+            isToday -> SpiritTodoTheme.color.fontGrey
+            else -> null
+        }
+        if (circleColor != null) {
             Box(
                 modifier = Modifier
                     .requiredSize(14.dp)
-                    .background(SpiritTodoTheme.color.key01, CircleShape)
+                    .background(circleColor, CircleShape)
             )
         }
 
         Text(
             text = day,
             color = when {
-                isSelected -> SpiritTodoTheme.color.white
+                circleColor != null -> SpiritTodoTheme.color.white
                 !isCurrentMonth -> SpiritTodoTheme.color.fontGrey
                 else -> SpiritTodoTheme.color.font01
             },
             fontSize = when {
-                isSelected -> 10.sp
+                circleColor != null -> 10.sp
                 else -> 12.sp
             },
             fontWeight = FontWeight.Medium,

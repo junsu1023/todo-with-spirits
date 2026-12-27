@@ -21,6 +21,8 @@ import com.example.todowithspirits.feature.calendar.state.CalendarEvent
 import com.example.todowithspirits.feature.calendar.state.CalendarUiState
 import com.example.todowithspirits.util.TaskRefreshBus
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,16 +58,21 @@ class CalendarViewModel @Inject constructor(
     // 기기 캘린더 일정 전체(최근 3개월 ~ 1년 후). 날짜를 바꿀 때마다 기기에 다시 묻지 않도록 화면에 들어올 때 한 번 받아 둔다.
     private var deviceEvents: List<DeviceCalendarEvent> = emptyList()
 
+    // 서버와 맞추는 중인 완료 토글 (taskId → 사용자가 마지막으로 누른 완료 상태).
+    // 응답 전에 목록을 다시 받아도 화면의 체크가 되돌아가지 않게 덮어쓴다.
+    private val pendingCompletions = mutableMapOf<Long, Boolean>()
+
     init {
         loadPlans()
         loadCalendarEvents()
         loadDdayVisibility()
         loadDeviceEvents()
 
+        // 이미 화면에 목록이 있으므로 다른 화면·완료 토글로 인한 갱신은 로딩 없이 받는다.
         taskRefreshBus.events
             .onEach {
-                loadPlans()
-                loadCalendarEvents()
+                loadPlans(showLoading = false)
+                loadCalendarEvents(showLoading = false)
             }
             .launchIn(viewModelScope)
     }
@@ -181,22 +188,64 @@ class CalendarViewModel @Inject constructor(
         }
     }
 
+    // 체크는 바로 반영하고 서버 요청은 로딩 없이 보낸다.
+    // 요청 중에 다시 눌러도 화면은 바로 바꾸고, 일정마다 요청을 하나씩 보내며 마지막으로 누른 상태에 맞춘다.
     private fun toggleTaskCompletion(taskId: Long, isDone: Boolean, taskDate: LocalDate?) {
-        val date = taskDate ?: _uiState.value.selectedDate
-        if (isDone) cancelTaskCompletion(taskId, date) else completeTask(taskId, date)
+        val targetDone = !isDone
+        val isSyncing = taskId in pendingCompletions
+        pendingCompletions[taskId] = targetDone
+        setPlanDone(taskId, targetDone)
+
+        if (!isSyncing) syncTaskCompletion(taskId, serverDone = isDone, date = taskDate ?: _uiState.value.selectedDate)
+    }
+
+    private fun syncTaskCompletion(taskId: Long, serverDone: Boolean, date: LocalDate) {
+        viewModelScope.launch {
+            var confirmedDone = serverDone
+            var failure: Throwable? = null
+
+            while (failure == null) {
+                val targetDone = pendingCompletions[taskId] ?: break
+                if (targetDone == confirmedDone) break
+
+                val result = if (targetDone) completeTaskUseCase(taskId, date).map { } else cancelTaskCompletionUseCase(taskId, date)
+                result
+                    .onSuccess { confirmedDone = targetDone }
+                    .onFailure { failure = it }
+            }
+            pendingCompletions.remove(taskId)
+
+            // 실패하면 서버에 마지막으로 반영된 상태로 되돌린다.
+            failure?.let {
+                setPlanDone(taskId, confirmedDone)
+                val fallback = if (confirmedDone) "완료 취소에 실패했습니다" else "완료 처리에 실패했습니다"
+                emitErrorMsg(it.localizedMessage ?: fallback)
+            }
+            if (confirmedDone != serverDone) taskRefreshBus.notifyTaskChanged()
+        }
+    }
+
+    private fun setPlanDone(taskId: Long, isDone: Boolean) {
+        _uiState.update { state ->
+            state.copy(plans = state.plans.map { if (it.id.toLong() == taskId) it.copy(isDone = isDone) else it })
+        }
     }
 
     private fun sendEffect(effect: CalendarEffect) {
         viewModelScope.launch { _effect.send(effect) }
     }
 
-    private fun loadPlans() {
-        viewModelScope.launchWithLoading {
+    private fun loadPlans(showLoading: Boolean = true) {
+        launchLoadable(showLoading) {
             val selectedDate = _uiState.value.selectedDate
 
             getTaskCalendarUseCase(selectedDate, selectedDate)
                 .onSuccess { calendar ->
-                    _uiState.update { it.copy(plans = calendar.items.map { item -> item.toPlanItemData() }) }
+                    val plans = calendar.items.map { item ->
+                        val plan = item.toPlanItemData()
+                        pendingCompletions[item.taskId]?.let { plan.copy(isDone = it) } ?: plan
+                    }
+                    _uiState.update { it.copy(plans = plans) }
                 }
                 .onFailure {
                     emitErrorMsg(it.localizedMessage ?: "플랜을 불러오지 못했습니다")
@@ -216,30 +265,6 @@ class CalendarViewModel @Inject constructor(
         }
     }
 
-    private fun completeTask(taskId: Long, date: LocalDate) {
-        viewModelScope.launchWithLoading {
-            completeTaskUseCase(taskId, date)
-                .onSuccess {
-                    taskRefreshBus.notifyTaskChanged()
-                }
-                .onFailure {
-                    emitErrorMsg(it.localizedMessage ?: "완료 처리에 실패했습니다")
-                }
-        }
-    }
-
-    private fun cancelTaskCompletion(taskId: Long, date: LocalDate) {
-        viewModelScope.launchWithLoading {
-            cancelTaskCompletionUseCase(taskId, date)
-                .onSuccess {
-                    taskRefreshBus.notifyTaskChanged()
-                }
-                .onFailure {
-                    emitErrorMsg(it.localizedMessage ?: "완료 취소에 실패했습니다")
-                }
-        }
-    }
-
     // 디스플레이 설정의 "플랜 디데이 표시"를 따른다. 불러오지 못하면 표시하지 않는다.
     private fun loadDdayVisibility() {
         viewModelScope.launch {
@@ -248,8 +273,8 @@ class CalendarViewModel @Inject constructor(
         }
     }
 
-    private fun loadCalendarEvents() {
-        viewModelScope.launchWithLoading {
+    private fun loadCalendarEvents(showLoading: Boolean = true) {
+        launchLoadable(showLoading) {
             val month = _uiState.value.calendarMonth
             val monthStart = month.atDay(1)
             val monthEnd = month.atEndOfMonth()
@@ -265,6 +290,23 @@ class CalendarViewModel @Inject constructor(
                 .onFailure {
                     emitErrorMsg(it.localizedMessage ?: "캘린더 일정을 불러오지 못했습니다")
                 }
+        }
+    }
+
+    // launchWithLoading과 같은 에러 처리에서 로딩 표시만 뺀다.
+    private fun launchLoadable(showLoading: Boolean, block: suspend CoroutineScope.() -> Unit) {
+        if (showLoading) {
+            viewModelScope.launchWithLoading(block = block)
+            return
+        }
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emitErrorMsg(e.localizedMessage ?: "알 수 없는 에러 발생")
+            }
         }
     }
 }

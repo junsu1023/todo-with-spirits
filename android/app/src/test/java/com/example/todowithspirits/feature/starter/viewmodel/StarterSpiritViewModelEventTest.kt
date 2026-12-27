@@ -4,6 +4,8 @@ import com.example.domain.model.MetSpirit
 import com.example.domain.model.SpiritEgg
 import com.example.domain.model.SpiritEggSpecies
 import com.example.domain.model.SpiritMeet
+import com.example.domain.model.Spirit
+import com.example.domain.usecase.GetCurrentSpiritUseCase
 import com.example.domain.usecase.MeetSpiritUseCase
 import com.example.domain.usecase.SelectSpiritCandidateUseCase
 import com.example.todowithspirits.feature.starter.model.StarterSpirit
@@ -11,6 +13,9 @@ import com.example.todowithspirits.feature.starter.model.StarterSpiritOption
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEffect
 import com.example.todowithspirits.feature.starter.state.StarterSpiritEvent
 import com.example.todowithspirits.testutil.FakeSpiritRepository
+import com.example.todowithspirits.util.RepresentativeSpiritCache
+import com.example.todowithspirits.util.RepresentativeSpiritPreloader
+import com.example.todowithspirits.util.SpiritImagePrefetcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -60,9 +65,20 @@ class StarterSpiritViewModelEventTest {
         Dispatchers.resetMain()
     }
 
+    private val representativeSpiritCache = RepresentativeSpiritCache()
+    private val prefetchedImageUrls = mutableListOf<String>()
+    private val spiritImagePrefetcher = object : SpiritImagePrefetcher {
+        override suspend fun prefetch(imageUrl: String) {
+            prefetchedImageUrls += imageUrl
+        }
+    }
+
     private fun buildViewModel() = StarterSpiritViewModel(
         meetSpiritUseCase = MeetSpiritUseCase(spiritRepository),
-        selectSpiritCandidateUseCase = SelectSpiritCandidateUseCase(spiritRepository)
+        selectSpiritCandidateUseCase = SelectSpiritCandidateUseCase(spiritRepository),
+        representativeSpiritPreloader = RepresentativeSpiritPreloader(
+            GetCurrentSpiritUseCase(spiritRepository), representativeSpiritCache, spiritImagePrefetcher
+        )
     )
 
     @Test fun enteringShowsCardsInDesignOrderMatchedToRevealedSpecies() = runTest(testDispatcher) {
@@ -164,5 +180,23 @@ class StarterSpiritViewModelEventTest {
 
         assertFalse(viewModel.uiState.value.isLoadFailed)
         assertEquals(3, viewModel.uiState.value.options.size)
+    }
+
+    @Test fun confirmPreloadsRepresentativeSpiritBeforeNavigatingHome() = runTest(testDispatcher) {
+        val spirit = Spirit(
+            id = 10, spiritName = "아쿠", exp = 0, imageKey = null, imageUrl = "https://img/drop.png", traits = emptyList()
+        )
+        spiritRepository.meetResponses += Result.success(meet)
+        spiritRepository.selectResponse = Result.success(metSpirit)
+        spiritRepository.currentSpiritResponse = Result.success(spirit)
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(StarterSpiritEvent.SpiritSelected(2))
+        viewModel.onEvent(StarterSpiritEvent.ConfirmClicked)
+
+        assertEquals(StarterSpiritEffect.NavigateToHome, viewModel.effect.first())
+        assertEquals(spirit, representativeSpiritCache.take())
+        assertEquals(listOf("https://img/drop.png"), prefetchedImageUrls)
     }
 }
