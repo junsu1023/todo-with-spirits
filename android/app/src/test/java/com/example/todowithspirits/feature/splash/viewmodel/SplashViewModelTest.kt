@@ -9,6 +9,7 @@ import com.example.domain.usecase.RestoreSessionUseCase
 import com.example.todowithspirits.testutil.FakeAuthRepository
 import com.example.todowithspirits.testutil.FakeSpiritRepository
 import com.example.todowithspirits.util.RepresentativeSpiritCache
+import com.example.todowithspirits.util.RepresentativeSpiritPreloader
 import com.example.todowithspirits.util.SpiritImagePrefetcher
 import com.example.todowithspirits.testutil.testUserProfile
 import kotlinx.coroutines.Dispatchers
@@ -61,10 +62,10 @@ class SplashViewModelTest {
     private fun buildViewModel() = SplashViewModel(
         restoreSessionUseCase = RestoreSessionUseCase(authRepository),
         needsStarterSpiritUseCase = NeedsStarterSpiritUseCase(authRepository),
-        getCurrentSpiritUseCase = GetCurrentSpiritUseCase(spiritRepository),
         isOnboardingCompletedUseCase = IsOnboardingCompletedUseCase(onboardingRepository),
-        representativeSpiritCache = representativeSpiritCache,
-        spiritImagePrefetcher = spiritImagePrefetcher
+        representativeSpiritPreloader = RepresentativeSpiritPreloader(
+            GetCurrentSpiritUseCase(spiritRepository), representativeSpiritCache, spiritImagePrefetcher
+        )
     )
 
     @Test fun noSessionGoesToLogin() = runTest(testDispatcher) {
