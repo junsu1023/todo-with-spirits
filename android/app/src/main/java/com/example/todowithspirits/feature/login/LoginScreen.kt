@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +54,7 @@ import kotlinx.coroutines.launch
 
 private const val SOCIAL_LOGIN_TOP_RATIO = 388f / 800f
 private const val SIGN_UP_BOTTOM_RATIO = 102f / 800f
+private const val BACKGROUND_TOP_RATIO = 269f / 760f
 
 @Composable
 fun LoginRoute(
@@ -125,6 +127,12 @@ private fun LoginContent(
         val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val screenHeight = maxHeight + statusBarHeight
+        val brandAreaHeight = screenHeight * SOCIAL_LOGIN_TOP_RATIO - statusBarHeight
+
+        // 정령 아랫부분이 구름 배경에 가려지도록 브랜드 영역을 배경보다 먼저 그린다.
+        BrandArea(modifier = Modifier.height(brandAreaHeight))
+
+        LoginBackground(topOffset = screenHeight * BACKGROUND_TOP_RATIO - statusBarHeight)
 
         Column(
             modifier = Modifier
@@ -132,7 +140,7 @@ private fun LoginContent(
                 .padding(horizontal = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            BrandArea(modifier = Modifier.height(screenHeight * SOCIAL_LOGIN_TOP_RATIO - statusBarHeight))
+            Spacer(Modifier.height(brandAreaHeight))
 
             SocialLoginArea(
                 onKakaoLoginClick = onKakaoLoginClick,
@@ -150,30 +158,51 @@ private fun LoginContent(
 }
 
 @Composable
+private fun LoginBackground(topOffset: Dp) {
+    // 구름 이미지는 비율을 유지하고, 화면이 길어 남는 아래쪽은 그라데이션 끝 색으로 채운다.
+    Column(modifier = Modifier.fillMaxSize()) {
+        Spacer(Modifier.height(topOffset))
+
+        Image(
+            painter = painterResource(R.drawable.widgetly_login_background),
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth(),
+            contentScale = ContentScale.FillWidth,
+            alignment = Alignment.TopCenter
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(SpiritTodoTheme.color.loginBackground)
+        )
+    }
+}
+
+@Composable
 private fun BrandArea(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 위아래 여백은 피그마의 137 : 66 비율로 나눈다.
-        Spacer(Modifier.weight(137f))
+        // 위아래 여백은 피그마의 116 : 48 비율로 나눈다.
+        Spacer(Modifier.weight(116f))
 
-        Box(
-            modifier = Modifier
-                .size(100.dp)
-                .background(SpiritTodoTheme.color.temporaryColor1)
+        Image(
+            painter = painterResource(R.drawable.widgetly_todolit_logo),
+            contentDescription = stringResource(R.string.app_name)
         )
 
-        Spacer(Modifier.height(15.dp))
+        Spacer(Modifier.height(16.dp))
 
-        Text(
-            text = stringResource(R.string.app_name),
-            fontSize = 20.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = SpiritTodoTheme.color.font01
+        // 피그마에서 정령 프레임은 가운데보다 10만큼 오른쪽에 있다.
+        Image(
+            painter = painterResource(R.drawable.widgetly_login_spirit),
+            contentDescription = null,
+            modifier = Modifier.offset(x = 10.dp)
         )
 
-        Spacer(Modifier.weight(66f))
+        Spacer(Modifier.weight(48f))
     }
 }
 
@@ -220,7 +249,7 @@ private fun SignUpArea(onSignUpClick: () -> Unit) {
         Text(
             text = stringResource(R.string.no_account_question),
             fontSize = 14.sp,
-            color = SpiritTodoTheme.color.fontGrey
+            color = SpiritTodoTheme.color.key02
         )
 
         Spacer(Modifier.height(10.dp))
@@ -229,7 +258,8 @@ private fun SignUpArea(onSignUpClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(44.dp)
-                .background(SpiritTodoTheme.color.back02, RoundedCornerShape(6.dp))
+                .background(SpiritTodoTheme.color.key02Op, RoundedCornerShape(6.dp))
+                .border(1.dp, SpiritTodoTheme.color.key02, RoundedCornerShape(6.dp))
                 .noRippleClickable(onClick = onSignUpClick),
             contentAlignment = Alignment.Center
         ) {
@@ -237,7 +267,7 @@ private fun SignUpArea(onSignUpClick: () -> Unit) {
                 text = stringResource(R.string.sign_up_with_email),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
-                color = SpiritTodoTheme.color.font01
+                color = SpiritTodoTheme.color.key02
             )
         }
     }
